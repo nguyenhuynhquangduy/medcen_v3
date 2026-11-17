@@ -1,0 +1,29 @@
+{
+  "name": "medcen_v2",
+  "version": "1.0.0",
+  "description": "Du an phan mem nha may Medcen",
+  "main": "index.js",
+  "scripts": {
+    "test": "medcen softwave v2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nguyenhuynhquangduy/medcen_v2.git"
+  },
+  "keywords": [
+    "medcen",
+    "softwave",
+    "v2"
+  ],
+  "author": "Duy HeHe",
+  "license": "UNLICENSED",
+  "bugs": {
+    "url": "https://github.com/nguyenhuynhquangduy/medcen_v2/issues"
+  },
+  "homepage": "https://github.com/nguyenhuynhquangduy/medcen_v2#readme",
+  "dependencies": {
+    "dotenv": "18.0.10",
+    "edge.js": "6.5.1",
+    "express": "5.3.0"
+  }
+}
