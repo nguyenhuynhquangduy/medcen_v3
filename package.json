@@ -3,8 +3,10 @@
   "version": "1.0.0",
   "description": "Du an phan mem nha may Medcen",
   "main": "index.js",
+  "type": "commonjs",
   "scripts": {
-    "test": "medcen softwave v2"
+    "dev": "node --watch app.js",
+    "start": "node app.js"
   },
   "repository": {
     "type": "git",

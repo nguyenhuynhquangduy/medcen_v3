@@ -5,9 +5,6 @@ const app = express();
 require('dotenv').config();
 const PORT = process.env.PORT || 3000;
 
-//Cấu hình edge.js
-let edge;
-
 app.engine('edge', (filePath, options, callback) => {
     const template = path.relative(viewsPath, filePath)
         .replace(/\.edge$/, '')
@@ -24,6 +21,19 @@ const viewsPath = path.join(__dirname, 'views');
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'edge');
 
-app.listen(PORT, () => {
-    console.log(`[3] Server running: http://localhost:${PORT}`);
+app.get('/', (req, res) => {
+    res.render('./pages/home');
+});
+
+async function startServer() {
+    app.locals.edge = await configureEdge();
+
+    app.listen(PORT, () => {
+        console.log(`[3] Server running: http://localhost:${PORT}`);
+    });
+}
+
+startServer().catch(error => {
+    console.error('Failed to configure Edge.js:', error);
+    process.exitCode = 1;
 });
