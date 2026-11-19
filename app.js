@@ -48,14 +48,20 @@ async function startServer() {
 
     try {
         await db.sequelize.authenticate();
-        console.log('Database connected');
+        console.log('[1] Database connected');
     } catch (error) {
-        console.error('Database connection failed', error);
+        console.error('[1]Database connection failed', error);
     }
 
-    await migrationService.runPending();
+    const migrated = await migrationService.runPending();
+    console.log(
+        migrated.length
+            ? `[2] Migrations executed: ${migrated.join(', ')}`
+            : '[2] No pending migrations.'
+    );
 
-    await migrationService.getStatus();
+    const migrationStatus = await migrationService.getStatus();
+    console.log('Migration status:', migrationStatus);
 
 
     app.listen(PORT, () => {
@@ -69,6 +75,6 @@ async function startServer() {
 }
 
 startServer().catch(error => {
-    console.error('Failed to configure Edge.js:', error);
+    console.error('Failed to start server:', error);
     process.exitCode = 1;
 });

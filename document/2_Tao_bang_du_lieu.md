@@ -1,1 +1,1 @@
-npx sequelize model:generate --name taikhoan --attributes 
+npx sequelize model:generate --name taikhoan --attributes MATK:string,username:string,password:string,email:string,passwordEmail:string,phone:string,address:string,fullname:string,avatar:string,MAPB:string,tenPhongBan:string,chucVu:string,status:string,admin:integer,isDelete:boolean
