@@ -4,22 +4,48 @@ const configureEdge = require('./config/edge');
 const app = express();
 const session = require('express-session');
 require('dotenv').config();
+const flash = require('connect-flash');
 const PORT = process.env.PORT || 3000;
 const db = require('./db/models');
 //midelleware của umzug thay vì lấy trực tiếp umzug
 const migrationService = require('./services/migration.service');
 // Xữ lý storage cho session
 const SequelizeStore = require('connect-session-sequelize')(session.Store);
+const SECRET = process.env.SECRET || 'secret';
 
 app.use(express.static(path.resolve(__dirname, '../public')));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
+//Khai báo đường dẫn thư viện tabler
+app.use('/tabler', express.static(
+    path.resolve(__dirname, '../node_modules/@tabler/core/dist')));
+app.use('/tabler-icons', express.static(
+    path.resolve(__dirname, '../node_modules/@tabler/icons-webfont/dist')));
+// Alpine.js
+app.use('/alpine', express.static(
+    path.resolve(__dirname, '../node_modules/alpinejs/dist')
+));
 
+// HTMX
+app.use('/htmx', express.static(
+    path.resolve(__dirname, '../node_modules/htmx.org/dist')
+));
 const store = new SequelizeStore({
     db: db.sequelize,
     checkPeriod: 8 * 60 * 60 * 1000 // Thời gian kiểm tra và loại bỏ các phiên đã hết hạn (8 giờ)
 
 });
+store.sync();
+app.use(session({
+    secret: SECRET,
+    cookie: { maxAge: 8 * 60 * 60 * 1000 }, // Thời gian sống của cookie (8 giờ)
+    store: store,
+    resave: false, // Không lưu lại phiên nếu không có sự thay đổi
+    saveUninitialized: false //Chỉ lưu lại phiên khi có dữ liệu
+}));// session secret 
+
+// Sử dụng connect-flash
+app.use(flash());// ✅ Đặt sau session
 //cấu hình edge
 app.engine('edge', (filePath, options, callback) => {
     const template = path.relative(viewsPath, filePath)
@@ -38,10 +64,75 @@ app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'edge');
 
 //khởi tạo route
-app.get('/', (req, res) => {
+app.get('/test', (req, res) => {
     res.render('./pages/home');
 });
+const index = require('./routes/home');
+app.use('/', index)
+// session-based flash messages (Middleware để quản lý flash message)
+app.use(function (req, res, next) {
+    var err = req.session.error,
+        msg = req.session.notice,
+        success = req.session.success;
 
+    delete req.session.error;
+    delete req.session.success;
+    delete req.session.notice;
+
+    if (err) res.locals.error = err;
+    if (msg) res.locals.notice = msg;
+    if (success) res.locals.success = success;
+    next();
+});
+// Middleware để đặt flash messages vào res.locals
+app.use((req, res, next) => {
+    res.locals.successMessages = req.flash('success');
+    res.locals.errorMessages = req.flash('error');
+    // res.locger.infoals.user = req.user || null;  // Gán thông tin người dùng vào res.locals
+    next();
+});
+// Đặt trước middleware bắt 404 / error handler trong app.js
+app.get('/.well-known/appspecific/com.chrome.devtools.json', (req, res) => {
+    res.status(204).end();
+});
+// catch 404 and forward to error handler
+app.use(function (req, res, next) {
+    var err = new Error('Không tìm thấy đường dẫn này, vui lòng quay lại trang chủ để tiếp tục !');
+    console.warn('[404]', req.method, req.originalUrl);
+    err.status = 404;
+    next(err);
+});
+
+// // error handler for development environment
+// if (app.get('env') === 'development') {
+//     app.use(function (err, req, res, next) {
+//         res.status(err.status || 500);
+//         res.render('./patials/error', {
+//             message: err.message,
+//             error: err
+//         });
+//     });
+// }
+// // error handler for production environment
+// app.use(function (err, req, res, next) {
+//     res.status(err.status || 500);
+//     res.render('./patials/error', {
+//         message: err.message,
+//         error: {}
+//     });
+// });
+app.use(function (err, req, res, next) {
+    const isDev = app.get('env') === 'development';
+
+    console.error(err);
+
+    res.status(err.status || 500);
+
+    return res.render('./patials/error', {
+        message: isDev ? err.message : 'Đã xảy ra lỗi, vui lòng thử lại sau.',
+        error: isDev ? err : {}
+    });
+});
 
 async function startServer() {
     app.locals.edge = await configureEdge();
@@ -66,6 +157,15 @@ async function startServer() {
 
     app.listen(PORT, () => {
         console.log(`[3] Server running: http://localhost:${PORT}`);
+
+        const nowTime = new Date().toLocaleString();
+        if (process.env.NODE_ENV !== 'production') {
+            // logger.info(`Kết nối máy chủ development local at ${nowTime}`);
+            console.log(`Kết nối máy chủ development local at ${nowTime}`);
+        } else {
+            // logger.info(`Kết nối máy chủ sản xuất at ${nowTime}`);
+            console.log(`Kết nối máy chủ sản xuất at ${nowTime}`);
+        }
     });
     /*Vì configureEdge() là hàm bất đồng bộ: nó phải tải module Edge.js và tạo instance trước
      khi dùng được.

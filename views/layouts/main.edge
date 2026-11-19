@@ -1,0 +1,36 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{{ title || 'Management System' }}</title>
+
+    {{{ await $slots.meta?.() || '' }}}
+
+    <link rel="stylesheet" href="/tabler/css/tabler.min.css">
+    <link rel="stylesheet" href="/tabler-icons/tabler-icons.min.css">
+    <script src="/htmx/htmx.min.js"></script>
+    <script defer src="/alpine/cdn.min.js"></script>        
+    <script src="/tabler/js/tabler.min.js"></script>
+</head>
+
+<body>
+    @include('partials/header')
+
+    <div class="page">
+        @include('partials/sidebar')
+
+        <div class="page-wrapper">
+            <main class="page-body">
+                {{{ await $slots.main() }}}
+            </main>
+        </div>
+    </div>
+
+    @include('partials/footer')
+
+    <script src="/assets/tabler/js/tabler.min.js"></script>
+</body>
+</html>
