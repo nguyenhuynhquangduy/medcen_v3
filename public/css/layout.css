@@ -1,0 +1,219 @@
+.notification-menu {
+    position: relative;
+}
+
+.notification-menu>.nav-link {
+    position: relative;
+    cursor: pointer;
+}
+
+.notification-menu .fa-bell {
+    font-size: 20px;
+}
+
+.notification-badge {
+    position: absolute;
+    top: 2px;
+    right: 0px;
+
+    min-width: 18px;
+    height: 18px;
+
+    padding: 0 5px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #dc3545;
+    color: white;
+
+    border-radius: 50%;
+
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.notification-dropdown {
+    display: none;
+
+    position: absolute;
+    top: 100%;
+    right: 0;
+
+    width: 360px;
+
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+
+    z-index: 1000;
+
+    overflow: hidden;
+}
+
+.notification-dropdown.show {
+    display: block;
+}
+
+.notification-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 14px 16px;
+
+    border-bottom: 1px solid #eee;
+
+    font-weight: bold;
+}
+
+.notification-header a {
+    font-size: 13px;
+    font-weight: normal;
+}
+
+.notification-list {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.notification-item {
+    display: flex;
+
+    padding: 12px 16px;
+
+    color: #333;
+    text-decoration: none;
+
+    border-bottom: 1px solid #eee;
+}
+
+.notification-item:hover {
+    background: #f5f5f5;
+}
+
+.notification-icon {
+    width: 40px;
+    height: 40px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-right: 10px;
+
+    background: #eef4ff;
+    color: #0d6efd;
+
+    border-radius: 50%;
+}
+
+.notification-title {
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.notification-time {
+    margin-top: 4px;
+
+    color: #888;
+
+    font-size: 12px;
+}
+
+.notification-footer {
+    padding: 12px;
+
+    text-align: center;
+
+    border-top: 1px solid #eee;
+}
+
+.notification-footer a {
+    font-size: 13px;
+}
+
+
+/* layout css */
+body {
+    background: #f8f9fa;
+}
+
+#header .medcen .navbar {
+    height: auto;
+    min-height: 0;
+}
+
+.card {
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card:hover {
+    /* //- transform: translateY(-5px) scale(1.03); */
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.navbar-brand {
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.nav .btn {
+    border-radius: 5px !important;
+    color: #00009922;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 16px;
+    margin: 4px 2px;
+    border: solid 1px #00009922 !important;
+    /* //- cursor: pointer; */
+}
+
+.nav-item.dropdown {
+    position: relative;
+}
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    background: #fff;
+    background-color: rgb(18, 114, 98);
+    min-width: 120px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+    z-index: 9999;
+    left: 0;
+    top: 100%;
+    padding: 0;
+    margin: 0;
+    border-radius: 4px;
+    border: 1px solid rgb(19, 118, 141);
+}
+
+.dropdown-content li {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.dropdown-content li a {
+    display: block;
+    padding: 8px 16px;
+    color: rgb(22, 120, 53);
+    text-decoration: none;
+}
+
+.dropdown-content li a:hover {
+    background: rgb(22, 120, 53);
+}
+
+h1 {
+    margin-top: 10px;
+    font-size: 32px;
+    font-weight: bold;
+}

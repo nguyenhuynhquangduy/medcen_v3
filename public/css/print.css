@@ -1,0 +1,204 @@
+/* ==========================================================================
+   PRINT STYLESHEET — In phiếu ra khổ A4
+   --------------------------------------------------------------------------
+   NGUYÊN NHÂN VỠ FORM KHI IN:
+   Bootstrap chỉ gán width cho .col-md-* trong @media (min-width: 768px).
+   Khổ A4 (210mm) trừ lề 10mm hai bên chỉ còn vùng in ~190mm (~718px ở
+   96dpi) — NHỎ HƠN 768px — nên điều kiện min-width không còn đúng khi in.
+   Mọi .col-md-* rơi về mặc định width:100% của Bootstrap 5 và xếp chồng
+   dọc toàn bộ layout. Khối bên dưới ép lại đúng chiều rộng cột trong
+   @media print, không phụ thuộc khung nhìn thực tế lúc in.
+   ========================================================================== */
+
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 8mm;
+    }
+
+    /* Ép in đúng màu nền (card-header màu, badge...) thay vì bị trình
+       duyệt bỏ qua khi người dùng chưa bật "In hình nền" */
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
+    }
+
+    html {
+        font-size: 12px;
+        /* thu nhỏ toàn bộ khoảng cách rem theo tỉ lệ để vừa trang A4 */
+    }
+
+    body {
+        background: #fff !important;
+    }
+
+    /* ---------- 1. SỬA LỖI VỠ LƯỚI BOOTSTRAP (nguyên nhân chính) ---------- */
+    .row {
+        display: flex !important;
+        flex-wrap: wrap !important;
+    }
+
+    .col-md-1 {
+        flex: 0 0 auto !important;
+        width: 8.3333% !important;
+    }
+
+    .col-md-2 {
+        flex: 0 0 auto !important;
+        width: 16.6667% !important;
+    }
+
+    .col-md-3 {
+        flex: 0 0 auto !important;
+        width: 25% !important;
+    }
+
+    .col-md-4 {
+        flex: 0 0 auto !important;
+        width: 33.3333% !important;
+    }
+
+    .col-md-5 {
+        flex: 0 0 auto !important;
+        width: 41.6667% !important;
+    }
+
+    .col-md-6 {
+        flex: 0 0 auto !important;
+        width: 50% !important;
+    }
+
+    .col-md-7 {
+        flex: 0 0 auto !important;
+        width: 58.3333% !important;
+    }
+
+    .col-md-8 {
+        flex: 0 0 auto !important;
+        width: 66.6667% !important;
+    }
+
+    .col-md-9 {
+        flex: 0 0 auto !important;
+        width: 75% !important;
+    }
+
+    .col-md-10 {
+        flex: 0 0 auto !important;
+        width: 83.3333% !important;
+    }
+
+    .col-md-11 {
+        flex: 0 0 auto !important;
+        width: 91.6667% !important;
+    }
+
+    .col-md-12 {
+        flex: 0 0 auto !important;
+        width: 100% !important;
+    }
+
+    /* ---------- 2. ẨN CÁC THÀNH PHẦN CHỈ DÙNG ĐỂ THAO TÁC TRÊN MÀN HÌNH ---------- */
+    .print-controls,
+    .no-print,
+    button,
+    nav,
+    footer,
+    .navbar,
+    .sidebar,
+    #headeradmin,
+    #header,
+    #btnAddRow,
+    .btn-remove-row,
+    .btn-delete-file,
+    input[type="file"] {
+        display: none !important;
+    }
+
+    /* ---------- 3. BỎ KHUNG/BÓNG ĐỔ, THU GỌN KHOẢNG CÁCH ĐỂ VỪA TRANG ---------- */
+    .container {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .form-container {
+        box-shadow: none !important;
+        padding: 0 !important;
+    }
+
+    .card {
+        box-shadow: none !important;
+        border: 1px solid var(--border, #dde1e7) !important;
+        margin-bottom: 10px !important;
+    }
+
+    .table-responsive {
+        overflow: visible !important;
+    }
+
+    /* ---------- 4. Ô NHẬP LIỆU → DẠNG "GIẤY IN" (bỏ khung input) ---------- */
+    .form-control,
+    .form-select {
+        border: none !important;
+        border-bottom: 1px solid var(--border2, #c8cdd5) !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        padding: 2px !important;
+        color: #000 !important;
+    }
+
+    /* Ô trong bảng chi tiết không cần gạch chân, tránh rối bảng */
+    #tableDetails .form-control {
+        border-bottom: none !important;
+    }
+
+    /* Công tắc "Bộ phận tự mua" → chuyển thành ô vuông có dấu tick khi in,
+       vì màu nền của kiểu switch không đáng tin cậy khi in */
+    .form-switch .form-check-input {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 14px !important;
+        height: 14px !important;
+        border: 1.5px solid #000 !important;
+        border-radius: 3px !important;
+        background: #fff !important;
+        position: relative;
+        top: 2px;
+    }
+
+    .form-switch .form-check-input:checked::after {
+        content: "\2713";
+        position: absolute;
+        left: 1px;
+        top: -3px;
+        font-size: 12px;
+        font-weight: bold;
+        color: #000;
+    }
+
+    /* ---------- 5. TRÁNH NGẮT TRANG XẤU ---------- */
+    .row.border.border-2,
+    .border.p-3.rounded {
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+
+    table tr {
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+
+    thead {
+        display: table-header-group;
+        /* lặp lại dòng tiêu đề bảng nếu bảng tràn nhiều trang */
+    }
+
+    .card-header {
+        page-break-after: avoid;
+        break-after: avoid;
+    }
+}

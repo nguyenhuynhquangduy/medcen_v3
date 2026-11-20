@@ -1,0 +1,25 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+</head>
+<body>
+    <h1>INFO {{ username }}!</h1>
+
+    <p>Node.js + Express + Edge.js</p>
+        
+    <p> IP: {{ip}}</p>
+    <p> IP 2: {{ip2}} </p>  
+    <p> Method: {{method}}</p>
+    <p>Url: {{url}}</p>
+    <p>Headers: 
+        @each((value, key) in headers)
+            <p>{{ key }}: {{ value }}</p>
+        @end
+    </p>
+
+</body>
+</html>

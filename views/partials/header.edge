@@ -1,0 +1,190 @@
+
+  @pushTo('css')
+    <!--stylesheet-->
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/all.min.css">
+    <link rel="stylesheet" href="/css/layout.css">
+    <script src="/js/jquery.min.js"></script>
+    <script src="/js/bootstrap.bundle.min.js"></script>
+    <style>
+        .navbar-medcen {
+            background: linear-gradient(90deg, #0b5718 0%, #0a8350 100%);
+            font-size: 18px; /* Giảm nhẹ từ 21px xuống 18px để các mục menu thanh thoát, không bị rớt dòng */
+        }
+        .navbar-medcen .brand-logo {
+            max-height: 36px; /* Chỉnh 32px - 38px tùy mắt nhìn */
+            width: auto;
+            object-fit: contain;
+        }
+        </style>
+  @end
+  <body style="font-family: &quot;Times New Roman&quot;, Times, serif; display: flex; flex-direction: column; min-height: 100vh;">
+    <!--header-->
+    <header id="header">
+      <div class="medcen">
+        <nav class="navbar navbar-medcen navbar-expand-lg navbar-dark bg-primary shadow mb-1 py-0" style="font-size:21px">
+          <div class="container-fluid">
+            <a class="navbar-brand px-4" href="/">
+                <img src="/images/ico/favicon.ico" alt="Logo" height="40" class="brand-logo me-2 rounded">
+                <span>CÔNG TY CỔ PHẦN MEDCEN</span></a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+            <div class="collapse navbar-collapse" id="mainNav">
+              <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+              </ul>
+            </div>
+          </div>
+        </nav>
+      </div>
+    </header>
+  
+  </body>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var toggles = document.querySelectorAll('.dropdown-toggle');
+    
+        toggles.forEach(function(toggle) {
+            toggle.addEventListener('click', function(event) {
+                event.preventDefault();
+                
+                // Ẩn tất cả các dropdown khác trước khi hiển thị dropdown hiện tại
+                toggles.forEach(function(otherToggle) {
+                    if (otherToggle !== toggle) {
+                        otherToggle.nextElementSibling.style.display = 'none';
+                    }
+                });
+    
+                // Hiển thị hoặc ẩn dropdown hiện tại
+                var dropdownContent = this.nextElementSibling;
+                dropdownContent.style.display = (dropdownContent.style.display === 'block') ? 'none' : 'block';
+            });
+        });
+    
+        // Ẩn dropdown khi nhấp vào bất cứ đâu ngoài dropdown
+        document.addEventListener('click', function(event) {
+            if (!event.target.matches('.dropdown-toggle')) {
+                toggles.forEach(function(toggle) {
+                    toggle.nextElementSibling.style.display = 'none';
+                });
+            }
+        });
+        //xữ lý thông báo
+        const notificationButton = document.getElementById('notificationButton');
+        const notificationDropdown = document.getElementById('notificationDropdown');
+        const notificationList = document.getElementById('notificationList');
+        const notificationCount = document.getElementById('notificationCount');
+    
+        if (notificationButton) {
+            // Toggle dropdown
+            notificationButton.addEventListener('click', function (e) {
+                e.preventDefault();
+                notificationDropdown.classList.toggle('show');
+                if (notificationDropdown.classList.contains('show')) {
+                    loadNotifications();
+                }
+            });
+    
+            // Ẩn khi click ngoài
+            document.addEventListener('click', function (e) {
+                if (!notificationButton.contains(e.target) && !notificationDropdown.contains(e.target)) {
+                    notificationDropdown.classList.remove('show');
+                }
+            });
+    
+            // Load thông báo từ API
+            function loadNotifications() {
+                fetch('/thongbao/api/list')
+                    .then(function(r) { return r.json(); })
+                    .then(function(data) {
+                        // Cập nhật badge
+                        if (data.unreadCount > 0) {
+                            notificationCount.textContent = data.unreadCount;
+                            notificationCount.style.display = 'flex';
+                        } else {
+                            notificationCount.style.display = 'none';
+                        }
+    
+                        // Render danh sách
+                        if (!data.thongbaos || data.thongbaos.length === 0) {
+                            notificationList.innerHTML = '<div style="padding:24px;text-align:center;color:#9ca3af;font-size:14px;"><i class="fa-regular fa-bell-slash" style="font-size:28px;display:block;margin-bottom:8px;"></i>Không có thông báo nào</div>';
+                            return;
+                        }
+                        var html = '';
+                        data.thongbaos.forEach(function(tb) {
+                            var isUnread = tb.status === 'new';
+                            var iconClass = isUnread ? 'fa-file-circle-check' : 'fa-bell';
+                            // Dùng div + data attrs thay vì <a href> để tránh navigate trơ
+                            html += '<div class="notification-item' + (isUnread ? ' notification-unread' : '') + '" ' +
+                                'data-tb-id="' + tb.id + '" ' +
+                                'data-tb-link="' + escHtml(tb.link || '') + '" ' +
+                                'style="cursor:pointer;' + (isUnread ? 'background:#eef4ff;' : '') + '">' +
+                                '<div class="notification-icon" style="' + (isUnread ? 'background:#dbeafe;color:#0d6efd;' : 'background:#f3f4f6;color:#6b7280;') + '">' +
+                                '<i class="fa-solid ' + iconClass + '"></i></div>' +
+                                '<div class="notification-content">' +
+                                '<div class="notification-title">' + (isUnread ? '<strong>' : '') + escHtml(tb.message) + (isUnread ? '</strong>' : '') + '</div>' +
+                                '<div class="notification-time">' + escHtml(tb.timeAgo) + (tb.nguoiGui ? ' · ' + escHtml(tb.nguoiGui) : '') + '</div>' +
+                                '</div>' +
+                                (isUnread ? '<span style="width:8px;height:8px;background:#0d6efd;border-radius:50%;flex-shrink:0;align-self:center;margin-left:8px;"></span>' : '') +
+                                '</div>';
+                        });
+                        notificationList.innerHTML = html;
+    
+                        // Gắn sự kiện click cho từng item vừa render
+                        notificationList.querySelectorAll('[data-tb-id]').forEach(function(el) {
+                            el.addEventListener('click', function() {
+                                var id = this.dataset.tbId;
+                                var link = this.dataset.tbLink;
+                                navigateNotification(id, link);
+                            });
+                        });
+                    })
+                    .catch(function(e) { console.error('Lỗi load thông báo', e); });
+            }
+    
+            // Navigate thông minh: mark-read rồi → menu+iframe hoặc link thẳng
+            function navigateNotification(id, link) {
+                if (!id) return;
+                fetch('/thongbao/read/' + id, { headers: { 'Accept': 'application/json' } })
+                    .then(function(r) { return r.json(); })
+                    .then(function(data) {
+                        if (!data.success) return;
+                        var dest = data.link;
+                        var menu = data.menuUrl;
+                        if (!dest) return;
+                        notificationDropdown.classList.remove('show');
+                        if (menu) {
+                            window.location.href = menu + '?frame=' + encodeURIComponent(dest);
+                        } else {
+                            window.location.href = dest;
+                        }
+                    })
+                    .catch(function(e) { console.error(e); });
+            }
+    
+            function escHtml(str) {
+                if (!str) return '';
+                return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+            }
+    
+            function updateNotificationBadge() {
+                fetch('/thongbao/api/list')
+                    .then(function(r) { return r.json(); })
+                    .then(function(data) {
+                        if (data.unreadCount > 0) {
+                            notificationCount.textContent = data.unreadCount;
+                            notificationCount.style.display = 'flex';
+                        } else {
+                            notificationCount.style.display = 'none';
+                        }
+                    })
+                    .catch(function() {});
+            }
+    
+            // Load badge ngay khi trang tải xong
+            updateNotificationBadge();
+    
+            // Tự động kiểm tra mỗi 5 phút (300000 ms)
+            setInterval(updateNotificationBadge, 300000);
+        }
+    })
+  </script>

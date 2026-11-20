@@ -1,5 +1,7 @@
 1. Cài đặt các thư viện cần thiết 
-npm install -E @tabler/core alpinejs htmx.org
+npm install -E @tabler/core @tabler/icons-webfont alpinejs htmx.org
+npm install tailwindcss @tailwindcss/vite
+
 # //Khai báo đường dẫn thư viện tabler
 //Khai báo đường dẫn thư viện tabler
 app.use('/tabler', express.static(

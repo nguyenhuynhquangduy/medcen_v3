@@ -25,6 +25,7 @@
   "homepage": "https://github.com/nguyenhuynhquangduy/medcen_v2#readme",
   "dependencies": {
     "@tabler/core": "1.7.5",
+    "@tabler/icons-webfont": "3.52.0",
     "alpinejs": "3.17.5",
     "bcryptjs": "3.0.3",
     "connect-flash": "0.1.1",
@@ -43,6 +44,10 @@
     "sequelize": "6.37.8",
     "sequelize-cli": "6.6.5",
     "serve-favicon": "2.5.1",
+    "tailwindcss": "^4.3.5",
     "umzug": "3.8.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5"
   }
 }

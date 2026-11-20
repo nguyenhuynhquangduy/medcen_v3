@@ -1,0 +1,19 @@
+@import "tailwindcss/theme";
+@import "tailwindcss/utilities";
+@source "../../views";
+
+html,
+body {
+    height: auto;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.page {
+    flex: 1 0 auto;
+    min-height: 0;
+}

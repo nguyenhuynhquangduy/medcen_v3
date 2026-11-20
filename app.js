@@ -5,6 +5,7 @@ const app = express();
 const session = require('express-session');
 require('dotenv').config();
 const flash = require('connect-flash');
+const favicon = require('serve-favicon');
 const PORT = process.env.PORT || 3000;
 const db = require('./db/models');
 //midelleware của umzug thay vì lấy trực tiếp umzug
@@ -13,32 +14,39 @@ const migrationService = require('./services/migration.service');
 const SequelizeStore = require('connect-session-sequelize')(session.Store);
 const SECRET = process.env.SECRET || 'secret';
 
-app.use(express.static(path.resolve(__dirname, '../public')));
+app.use(express.static(path.resolve(__dirname, 'public')));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 //Khai báo đường dẫn thư viện tabler
 app.use('/tabler', express.static(
-    path.resolve(__dirname, '../node_modules/@tabler/core/dist')));
+    path.resolve(__dirname, './node_modules/@tabler/core/dist')));
 app.use('/tabler-icons', express.static(
-    path.resolve(__dirname, '../node_modules/@tabler/icons-webfont/dist')));
+    path.resolve(__dirname, './node_modules/@tabler/icons-webfont/dist')));
 // Alpine.js
 app.use('/alpine', express.static(
-    path.resolve(__dirname, '../node_modules/alpinejs/dist')
+    path.resolve(__dirname, './node_modules/alpinejs/dist')
 ));
 
 // HTMX
 app.use('/htmx', express.static(
-    path.resolve(__dirname, '../node_modules/htmx.org/dist')
+    path.resolve(__dirname, './node_modules/htmx.org/dist')
 ));
+app.use(favicon(path.join(__dirname, 'public', '/images/ico/favicon_1.ico')));
+const packageJson = require('./package.json');
+app.locals.pretty = true;
+app.locals.version = packageJson.version;
+console.log("version:", packageJson.version);
 const store = new SequelizeStore({
     db: db.sequelize,
-    checkPeriod: 8 * 60 * 60 * 1000 // Thời gian kiểm tra và loại bỏ các phiên đã hết hạn (8 giờ)
-
+    // checkPeriod: 8 * 60 * 60 * 1000 // Thời gian kiểm tra và loại bỏ các phiên đã hết hạn (8 giờ)
+    checkExpirationInterval: 15 * 60 * 1000 // dọn session hết hạn mỗi 15 phút
 });
-store.sync();
+// store.sync(); //chuyển vào start để chạy bất đồng bộ (await)
+const SESSION_MAX_AGE = 8 * 60 * 60 * 1000;
+
 app.use(session({
     secret: SECRET,
-    cookie: { maxAge: 8 * 60 * 60 * 1000 }, // Thời gian sống của cookie (8 giờ)
+    cookie: { maxAge: SESSION_MAX_AGE }, // Thời gian sống của cookie (8 giờ)
     store: store,
     resave: false, // Không lưu lại phiên nếu không có sự thay đổi
     saveUninitialized: false //Chỉ lưu lại phiên khi có dữ liệu
@@ -60,7 +68,7 @@ app.engine('edge', (filePath, options, callback) => {
 
 const viewsPath = path.join(__dirname, 'views');
 
-app.set('views', path.join(__dirname, 'views'));
+app.set('views', viewsPath);
 app.set('view engine', 'edge');
 
 //khởi tạo route
@@ -107,7 +115,7 @@ app.use(function (req, res, next) {
 // if (app.get('env') === 'development') {
 //     app.use(function (err, req, res, next) {
 //         res.status(err.status || 500);
-//         res.render('./patials/error', {
+//         res.render('./partials/error', {
 //             message: err.message,
 //             error: err
 //         });
@@ -116,7 +124,7 @@ app.use(function (req, res, next) {
 // // error handler for production environment
 // app.use(function (err, req, res, next) {
 //     res.status(err.status || 500);
-//     res.render('./patials/error', {
+//     res.render('./partials/error', {
 //         message: err.message,
 //         error: {}
 //     });
@@ -128,7 +136,7 @@ app.use(function (err, req, res, next) {
 
     res.status(err.status || 500);
 
-    return res.render('./patials/error', {
+    return res.render('./partials/error', {
         message: isDev ? err.message : 'Đã xảy ra lỗi, vui lòng thử lại sau.',
         error: isDev ? err : {}
     });
@@ -136,6 +144,7 @@ app.use(function (err, req, res, next) {
 
 async function startServer() {
     app.locals.edge = await configureEdge();
+    app.locals.edge.global('version', packageJson.version);
 
     try {
         await db.sequelize.authenticate();
@@ -154,6 +163,7 @@ async function startServer() {
     const migrationStatus = await migrationService.getStatus();
     console.log('Migration status:', migrationStatus);
 
+    await store.sync();
 
     app.listen(PORT, () => {
         console.log(`[3] Server running: http://localhost:${PORT}`);
