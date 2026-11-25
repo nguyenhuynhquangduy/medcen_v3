@@ -7,12 +7,9 @@ body {
   background-size: cover;
   background-attachment: fixed;
   /* Giữ hình nền cố định */
-  height: 100vh;
-  /* Chiều cao vừa với màn hình */
+  min-height: 100vh;
   margin: 0;
-  /* Loại bỏ khoảng trống mặc định */
-  overflow: hidden;
-  /* Ẩn thanh cuộn nếu có */
+  overflow-x: hidden;
   font-family: "Times New Roman", sans-serif;
 }
 
