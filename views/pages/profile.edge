@@ -1,0 +1,112 @@
+@component('layouts/main', { title: title || 'Hồ Sơ Cá Nhân - MEDCEN' })
+    @slot('main')
+    <div class="container py-4">
+        <!-- Flash Messages -->
+        @if(errorMessages && errorMessages.length)
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fas fa-exclamation-circle me-2"></i>
+                @each(msg in errorMessages)
+                    <span>{{ msg }}</span>
+                @end
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @end
+
+        @if(successMessages && successMessages.length)
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i>
+                @each(msg in successMessages)
+                    <span>{{ msg }}</span>
+                @end
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @end
+
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow-sm border-0 rounded-3 overflow-hidden">
+                    <div class="card-header text-white py-3" style="background: linear-gradient(90deg, #0b5718 0%, #0a8350 100%);">
+                        <div class="d-flex align-items-center justify-content-between w-100">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="rounded-circle bg-white text-success d-flex align-items-center justify-content-center fw-bold" style="width: 54px; height: 54px; font-size: 22px;">
+                                    {{ (profile.fullname || profile.username || 'U').charAt(0).toUpperCase() }}
+                                </div>
+                                <div>
+                                    <h3 class="mb-0 fw-bold text-white">{{ profile.fullname || profile.username }}</h3>
+                                    <div class="small opacity-75">
+                                        @if(profile.admin === 1 || profile.admin === true)
+                                            <span class="badge bg-warning text-dark">Quản trị viên (Admin)</span>
+                                        @else
+                                            <span class="badge bg-light text-dark">Nhân viên</span>
+                                        @end
+                                        <span class="ms-2">Mã TK: {{ profile.MATK || 'Chưa cập nhật' }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            @if(profile.admin === 1 || profile.admin === true)
+                                <a href="/admin/dashboard" class="btn btn-light btn-sm fw-semibold text-success">
+                                    <i class="fas fa-tachometer-alt me-1"></i>Vào Dashboard
+                                </a>
+                            @end
+                        </div>
+                    </div>
+
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold text-success mb-3 border-bottom pb-2">
+                            <i class="fas fa-address-card me-2"></i>Thông tin tài khoản
+                        </h5>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="text-muted small">Tên đăng nhập</div>
+                                <div class="fw-semibold">{{ profile.username }}</div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="text-muted small">Họ và tên</div>
+                                <div class="fw-semibold">{{ profile.fullname || 'Chưa cập nhật' }}</div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="text-muted small">Email</div>
+                                <div class="fw-semibold">{{ profile.email || 'Chưa cập nhật' }}</div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="text-muted small">Số điện thoại</div>
+                                <div class="fw-semibold">{{ profile.phone || 'Chưa cập nhật' }}</div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="text-muted small">Phòng ban</div>
+                                <div class="fw-semibold">{{ profile.tenPhongBan || 'Chưa cập nhật' }}</div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="text-muted small">Chức vụ</div>
+                                <div class="fw-semibold">{{ profile.chucVu || 'Chưa cập nhật' }}</div>
+                            </div>
+                            <div class="col-12">
+                                <div class="text-muted small">Địa chỉ</div>
+                                <div class="fw-semibold">{{ profile.address || 'Chưa cập nhật' }}</div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="text-muted small">Trạng thái tài khoản</div>
+                                <div>
+                                    @if(profile.status === 'active')
+                                        <span class="badge bg-success text-white">Đang hoạt động</span>
+                                    @else
+                                        <span class="badge bg-secondary text-white">{{ profile.status || 'Không xác định' }}</span>
+                                    @end
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-footer bg-light d-flex justify-content-end py-3 px-4">
+                        <form action="/logout" method="POST" class="m-0">
+                            <button type="submit" class="btn btn-outline-danger">
+                                <i class="fas fa-sign-out-alt me-2"></i>Đăng xuất
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @endslot
+@end

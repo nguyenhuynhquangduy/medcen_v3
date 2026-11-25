@@ -1,5 +1,6 @@
 const express = require('express');
 const path = require('node:path');
+const moment = require('moment');
 const configureEdge = require('./config/edge');
 const app = express();
 const session = require('express-session');
@@ -8,15 +9,21 @@ const flash = require('connect-flash');
 const favicon = require('serve-favicon');
 const PORT = process.env.PORT || 3000;
 const db = require('./db/models');
+const passport = require('passport');
+
 //midelleware của umzug thay vì lấy trực tiếp umzug
 const migrationService = require('./services/migration.service');
+const initAdminAccount = require('./config/init-admin');
 // Xữ lý storage cho session
 const SequelizeStore = require('connect-session-sequelize')(session.Store);
 const SECRET = process.env.SECRET || 'secret';
 
 app.use(express.static(path.resolve(__dirname, 'public')));
-app.use(express.urlencoded({ extended: true }));
-app.use(express.json());
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({
+    limit: '50mb',
+    extended: true
+}));
 //Khai báo đường dẫn thư viện tabler
 app.use('/tabler', express.static(
     path.resolve(__dirname, './node_modules/@tabler/core/dist')));
@@ -52,8 +59,23 @@ app.use(session({
     saveUninitialized: false //Chỉ lưu lại phiên khi có dữ liệu
 }));// session secret 
 
-// Sử dụng connect-flash
-app.use(flash());// ✅ Đặt sau session
+// Sử dụng connect-flash (đặt sau session)
+app.use(flash());
+
+require('./config/passport')(passport);
+app.use(passport.initialize());
+app.use(passport.session());
+
+// Truyền biến dùng chung vào res.locals trước khi vào routes
+app.use((req, res, next) => {
+    res.locals.user = req.user || null;
+    res.locals.isAuthenticated = req.isAuthenticated ? req.isAuthenticated() : false;
+    res.locals.moment = moment;
+    res.locals.successMessages = req.flash('success');
+    res.locals.errorMessages = req.flash('error');
+    next();
+});
+
 //cấu hình edge
 app.engine('edge', (filePath, options, callback) => {
     const template = path.relative(viewsPath, filePath)
@@ -71,34 +93,16 @@ const viewsPath = path.join(__dirname, 'views');
 app.set('views', viewsPath);
 app.set('view engine', 'edge');
 
+app.locals.pretty = true;
+
 //khởi tạo route
 app.get('/test', (req, res) => {
     res.render('./pages/home');
 });
-const index = require('./routes/home');
-app.use('/', index)
-// session-based flash messages (Middleware để quản lý flash message)
-app.use(function (req, res, next) {
-    var err = req.session.error,
-        msg = req.session.notice,
-        success = req.session.success;
-
-    delete req.session.error;
-    delete req.session.success;
-    delete req.session.notice;
-
-    if (err) res.locals.error = err;
-    if (msg) res.locals.notice = msg;
-    if (success) res.locals.success = success;
-    next();
-});
-// Middleware để đặt flash messages vào res.locals
-app.use((req, res, next) => {
-    res.locals.successMessages = req.flash('success');
-    res.locals.errorMessages = req.flash('error');
-    // res.locger.infoals.user = req.user || null;  // Gán thông tin người dùng vào res.locals
-    next();
-});
+app.use('/', require('./routes/home'));
+app.use('/', require('./routes/auth'));
+app.use('/admin', require('./routes/admin'));
+app.use('/profile', require('./routes/profile'));
 // Đặt trước middleware bắt 404 / error handler trong app.js
 app.get('/.well-known/appspecific/com.chrome.devtools.json', (req, res) => {
     res.status(204).end();
@@ -164,6 +168,7 @@ async function startServer() {
     console.log('Migration status:', migrationStatus);
 
     await store.sync();
+    await initAdminAccount();
 
     app.listen(PORT, () => {
         console.log(`[3] Server running: http://localhost:${PORT}`);

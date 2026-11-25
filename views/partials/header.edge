@@ -29,7 +29,31 @@
               <span>CÔNG TY CỔ PHẦN MEDCEN</span></a>
           <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
           <div class="collapse navbar-collapse" id="mainNav">
-            <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+            <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center gap-2 px-3">
+              @if(isAuthenticated && user)
+                @if(user.admin === 1 || user.admin === true)
+                  <li class="nav-item">
+                    <a class="nav-link text-white fs-6" href="/admin/dashboard">
+                      <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                    </a>
+                  </li>
+                @end
+                <li class="nav-item">
+                  <a class="nav-link text-white fs-6" href="/profile">
+                    <i class="fas fa-user-circle me-1"></i>{{ user.fullname || user.username }}
+                    @if(user.admin === 1 || user.admin === true)
+                      <span class="badge bg-warning text-dark ms-1">Admin</span>
+                    @end
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <form action="/logout" method="POST" class="d-inline m-0">
+                    <button type="submit" class="btn btn-outline-light btn-sm">
+                      <i class="fas fa-sign-out-alt me-1"></i>Đăng xuất
+                    </button>
+                  </form>
+                </li>
+              @end
             </ul>
           </div>
         </div>

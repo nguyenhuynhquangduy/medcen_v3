@@ -38,6 +38,18 @@ module.exports = (sequelize, DataTypes) => {
     isDelete: {
       type: DataTypes.BOOLEAN,
       defaultValue: false
+    },
+    failedLoginAttempts: {
+      type: DataTypes.INTEGER,
+      defaultValue: 0
+    },
+    failedLoginHistory: {
+      type: DataTypes.TEXT,
+      allowNull: true
+    },
+    lockedUntil: {
+      type: DataTypes.DATE,
+      allowNull: true
     }
   }, {
     sequelize,

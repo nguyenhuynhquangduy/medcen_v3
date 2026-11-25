@@ -3,10 +3,7 @@ const db = require('../db/models');
 
 const getIndex = (req, res, next) => {
     try {
-        let errorMessages = req.flash('error');
-        let successMessages = req.flash('success');
         const contextDist = {
-            errorMessages, successMessages,
             title: "MEDCEN APP"
         }
         return res.render('pages/index', contextDist);
@@ -17,8 +14,6 @@ const getIndex = (req, res, next) => {
 }
 const showInfo = (req, res, next) => {
     try {
-        let errorMessages = req.flash('error');
-        let successMessages = req.flash('success');
         // const ip = req.headers['x-forwarded-for'] || req.connection.remoteAddress;
         const ip = req.socket.remoteAddress;
         const ip2 = req.ip;
@@ -33,8 +28,6 @@ const showInfo = (req, res, next) => {
             method,
             url,
             headers,
-            errorMessages,
-            successMessages,
             title
         }
         return res.render('pages/info', contextDist);
