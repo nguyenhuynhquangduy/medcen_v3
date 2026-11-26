@@ -2,7 +2,7 @@
 const bcrypt = require('bcryptjs');
 const db = require('../db/models/index');
 
-const envpassword = process.env.PASS_ROOT || 'development';
+const envpassword = process.env.PASS_ROOT || '123456';
 
 async function initAdminAccount() {
     try {
@@ -12,7 +12,6 @@ async function initAdminAccount() {
             const hash = await bcrypt.hash(envpassword, 10);
 
             await db.taikhoan.create({
-                MATK: 'ADMIN',
                 username: 'root',
                 password: hash,
                 fullname: 'Quản trị viên',

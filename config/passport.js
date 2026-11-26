@@ -20,7 +20,7 @@ module.exports = function (passport) {
             }
 
             const user = await db.taikhoan.findByPk(id, { include });
-            if (!user || user.isDelete) {
+            if (!user || user.isDelete || (user.status && user.status !== 'active')) {
                 return done(null, false);
             }
 

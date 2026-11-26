@@ -53,7 +53,11 @@ const SESSION_MAX_AGE = 8 * 60 * 60 * 1000;
 
 app.use(session({
     secret: SECRET,
-    cookie: { maxAge: SESSION_MAX_AGE }, // Thời gian sống của cookie (8 giờ)
+    cookie: {
+        maxAge: SESSION_MAX_AGE, // Thời gian sống của cookie (8 giờ)
+        httpOnly: true,
+        sameSite: 'lax'
+    },
     store: store,
     resave: false, // Không lưu lại phiên nếu không có sự thay đổi
     saveUninitialized: false //Chỉ lưu lại phiên khi có dữ liệu
@@ -61,6 +65,19 @@ app.use(session({
 
 // Sử dụng connect-flash (đặt sau session)
 app.use(flash());
+
+// Khởi tạo Passport trước CSRF và routes
+require('./config/passport')(passport);
+app.use(passport.initialize());
+app.use(passport.session());
+
+// Tự động dọn session passport cũ/không còn user hợp lệ (tránh kẹt cookie sau khi reset DB hoặc restart)
+app.use((req, res, next) => {
+    if (req.session && req.session.passport && req.session.passport.user && !req.user) {
+        delete req.session.passport;
+    }
+    next();
+});
 
 // CSRF protection using csrf-sync
 const { csrfSync } = require('csrf-sync');
@@ -75,9 +92,12 @@ const {
 
 // Generate token và expose cho Edge templates
 app.use((req, res, next) => {
-    const token = generateToken(req);
-    res.locals.csrfToken = token;
-    console.log('[CSRF] Token generated | session:', req.sessionID?.slice(0, 8), '| method:', req.method, req.originalUrl);
+    if (req.session) {
+        const token = generateToken(req);
+        res.locals.csrfToken = token;
+    } else {
+        res.locals.csrfToken = '';
+    }
     next();
 });
 
@@ -91,10 +111,6 @@ app.use((req, res, next) => {
     }
     next();
 });
-
-require('./config/passport')(passport);
-app.use(passport.initialize());
-app.use(passport.session());
 
 // Truyền biến dùng chung vào res.locals trước khi vào routes
 app.use((req, res, next) => {

@@ -3,7 +3,7 @@ const db = require('../db/models');
 /**
  * Trang Profile dành cho tài khoản thường (và người dùng đã đăng nhập).
  */
-const getProfile = async (req, res) => {
+const getProfile = async (req, res, next) => {
     try {
         const currentUser = await db.taikhoan.findByPk(req.user.id);
         const profileData = currentUser ? currentUser.toJSON() : req.user;
@@ -14,8 +14,7 @@ const getProfile = async (req, res) => {
         });
     } catch (err) {
         console.error('Lỗi tải trang Profile:', err);
-        req.flash('error', 'Không thể tải thông tin hồ sơ.');
-        return res.redirect('/');
+        return next(err);
     }
 };
 

@@ -14,10 +14,42 @@ module.exports = (sequelize, DataTypes) => {
     }
   }
   taikhoan.init({
-    MATK: DataTypes.STRING,
-    username: DataTypes.STRING,
-    password: DataTypes.STRING,
-    email: DataTypes.STRING,
+    MATK: {
+      type: DataTypes.INTEGER(20),
+      primaryKey: true
+    },
+    username: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      unique: true,
+      validate: {
+        notEmpty: true,
+        notWhitespace(value) {
+          if (!value || !value.trim()) {
+            throw new Error('Username không được chỉ chứa khoảng trắng');
+          }
+        }
+      }
+    },
+    password: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      validate: {
+        notEmpty: true,
+        notWhitespace(value) {
+          if (!value || !value.trim()) {
+            throw new Error('Password không được chỉ chứa khoảng trắng');
+          }
+        }
+      }
+    },
+    email: {
+      type: DataTypes.STRING(254),
+      unique: true,// đảm bảo tính duy nhất
+      // validate: {
+      //     isEmail: true
+      // }
+    },
     passwordEmail: DataTypes.STRING,
     phone: DataTypes.STRING,
     address: DataTypes.STRING,

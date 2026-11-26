@@ -4,7 +4,7 @@ const loginAttemptService = require('../services/loginAttempt.service');
 /**
  * Trang Dashboard dành riêng cho Admin.
  */
-const getDashboard = async (req, res) => {
+const getDashboard = async (req, res, next) => {
     try {
         const users = await db.taikhoan.findAll({
             where: { isDelete: false },
@@ -40,8 +40,7 @@ const getDashboard = async (req, res) => {
         });
     } catch (err) {
         console.error('Lỗi tải Admin Dashboard:', err);
-        req.flash('error', 'Không thể tải dữ liệu trang quản trị.');
-        return res.redirect('/');
+        return next(err);
     }
 };
 

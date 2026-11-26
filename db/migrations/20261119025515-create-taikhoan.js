@@ -3,14 +3,11 @@
 module.exports = {
   async up(queryInterface, Sequelize) {
     await queryInterface.createTable('taikhoans', {
-      id: {
+      MATK: {
         allowNull: false,
         autoIncrement: true,
         primaryKey: true,
-        type: Sequelize.INTEGER
-      },
-      MATK: {
-        type: Sequelize.STRING
+        type: Sequelize.INTEGER,
       },
       username: {
         type: Sequelize.STRING

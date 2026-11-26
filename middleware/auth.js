@@ -20,7 +20,7 @@ function ensureAuthenticated(req, res, next) {
  * Chỉ cho phép khách (chưa đăng nhập). Nếu đã đăng nhập, chuyển hướng theo quyền.
  */
 function ensureGuest(req, res, next) {
-    if (req.isAuthenticated && req.isAuthenticated()) {
+    if (req.isAuthenticated && req.isAuthenticated() && req.user && req.user.id) {
         if (isAdmin(req.user)) {
             return res.redirect('/admin/dashboard');
         }
