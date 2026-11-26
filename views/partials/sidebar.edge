@@ -352,8 +352,17 @@
             </ul>
             @end
 
-            <!-- Footer: Đăng xuất -->
-            <div class="sidebar-footer">
+            <!-- Footer: Chuyển theme & Đăng xuất -->
+            <div class="sidebar-footer d-flex flex-column gap-2">
+                <button type="button"
+                        class="btn btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-2"
+                        x-data="{ isDark: window.medcenTheme ? window.medcenTheme.get() === 'dark' : false }"
+                        @medcen-theme-changed.window="isDark = ($event.detail.theme === 'dark')"
+                        @click="window.medcenTheme && window.medcenTheme.toggle()"
+                        :title="isDark ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối'">
+                    <i class="ti" :class="isDark ? 'ti-sun text-warning' : 'ti-moon'"></i>
+                    <span class="sidebar-hide-collapsed" x-text="isDark ? 'Chế độ Sáng' : 'Chế độ Tối'"></span>
+                </button>
                 <form action="/logout" method="POST" class="m-0">
                     <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                     <button type="submit"

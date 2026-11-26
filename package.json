@@ -6,7 +6,9 @@
   "type": "commonjs",
   "scripts": {
     "dev": "node --watch app.js",
-    "start": "node app.js"
+    "start": "node app.js",
+    "build:css": "npx @tailwindcss/cli -i ./resources/css/app.css -o ./public/assets/app.css --minify",
+    "watch:css": "npx @tailwindcss/cli -i ./resources/css/app.css -o ./public/assets/app.css --watch"
   },
   "repository": {
     "type": "git",

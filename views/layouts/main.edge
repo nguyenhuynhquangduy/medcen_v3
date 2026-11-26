@@ -5,6 +5,39 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ title }}</title>
+    <script>
+        (function () {
+            function applyTheme(theme) {
+                var isDark = theme === 'dark';
+                var root = document.documentElement;
+                root.classList.toggle('dark', isDark);
+                root.setAttribute('data-bs-theme', isDark ? 'dark' : 'light');
+                window.dispatchEvent(new CustomEvent('medcen-theme-changed', {
+                    detail: { theme: isDark ? 'dark' : 'light' }
+                }));
+            }
+
+            var saved = localStorage.getItem('medcen_theme');
+            var preferred = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+            applyTheme(saved || preferred);
+
+            window.medcenTheme = {
+                get: function () {
+                    return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+                },
+                set: function (theme) {
+                    localStorage.setItem('medcen_theme', theme);
+                    applyTheme(theme);
+                },
+                toggle: function () {
+                    var next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+                    localStorage.setItem('medcen_theme', next);
+                    applyTheme(next);
+                    return next;
+                }
+            };
+        })();
+    </script>
     <link rel="stylesheet" href="/tabler/css/tabler.min.css">
     <link rel="stylesheet" href="/tabler-icons/tabler-icons.min.css">
     <link rel="stylesheet" href="/assets/app.css">
