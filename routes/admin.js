@@ -2,11 +2,23 @@ const router = require('express').Router();
 const adminController = require('../controllers/adminController');
 const migrationController = require('../controllers/migrationController');
 const systemLogController = require('../controllers/systemLogController');
+const activityLogController = require('../controllers/activityLogController');
 const { ensureAdmin } = require('../middleware/auth');
+const logs = require('../utils/log');
+
+
+
+// User Activity Logs
+router.get('/activity-logs', ensureAdmin, activityLogController.index);
+router.post('/activity-logs/clear', ensureAdmin, activityLogController.clear);
 
 // Dashboard
 router.get('/dashboard', ensureAdmin, adminController.getDashboard);
 router.post('/users/:id/unlock', ensureAdmin, adminController.unlockUser);
+
+router.use(logs);
+
+
 
 // Migration Monitor
 router.get('/migrations', ensureAdmin, migrationController.index);

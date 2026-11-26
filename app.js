@@ -150,7 +150,7 @@ app.get('/test', (req, res) => {
     res.render('./pages/home');
 });
 app.use('/', require('./routes/home'));
-app.use('/', require('./routes/auth'));
+app.use('/auth', require('./routes/auth'));
 app.use('/admin', require('./routes/admin'));
 app.use('/profile', require('./routes/profile'));
 // Đặt trước middleware bắt 404 / error handler trong app.js

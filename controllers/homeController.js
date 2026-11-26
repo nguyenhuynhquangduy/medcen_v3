@@ -20,15 +20,18 @@ const showInfo = (req, res, next) => {
         const method = req.method;
         const url = req.url;
         const headers = req.headers;
+        const user = req.user;
         // headers: JSON.stringify(req.headers, null, 2)
         const title = "Show Info"
+        console.log("user:", user);
         const contextDist = {
             ip,
             ip2,
             method,
             url,
             headers,
-            title
+            title,
+            user
         }
         return res.render('pages/info', contextDist);
 

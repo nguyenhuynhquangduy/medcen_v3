@@ -35,13 +35,11 @@
         <div class="collapse navbar-collapse" id="mainNav">
           <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center gap-2 px-3">
             <!-- Nút chuyển Dark / Light Mode -->
-            <li class="nav-item"
-                x-data="{ isDark: window.medcenTheme ? window.medcenTheme.get() === 'dark' : false }"
-                @medcen-theme-changed.window="isDark = ($event.detail.theme === 'dark')">
-              <button type="button"
-                      class="btn btn-outline-light btn-sm d-inline-flex align-items-center gap-1"
-                      @click="window.medcenTheme && window.medcenTheme.toggle()"
-                      :title="isDark ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối'">
+            <li class="nav-item" x-data="{ isDark: window.medcenTheme ? window.medcenTheme.get() === 'dark' : false }"
+              @medcen-theme-changed.window="isDark = ($event.detail.theme === 'dark')">
+              <button type="button" class="btn btn-outline-light btn-sm d-inline-flex align-items-center gap-1"
+                @click="window.medcenTheme && window.medcenTheme.toggle()"
+                :title="isDark ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối'">
                 <i class="ti" :class="isDark ? 'ti-sun' : 'ti-moon'"></i>
                 <span class="d-none d-md-inline" x-text="isDark ? 'Sáng' : 'Tối'"></span>
               </button>
@@ -68,7 +66,7 @@
               </a>
             </li>
             <li class="nav-item">
-              <form action="/logout" method="POST" class="d-inline m-0">
+              <form action="/auth/logout" method="POST" class="d-inline m-0">
                 <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                 <button type="submit" class="btn btn-outline-light btn-sm">
                   <i class="fas fa-sign-out-alt me-1"></i>Đăng xuất
