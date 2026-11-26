@@ -10,6 +10,7 @@ const favicon = require('serve-favicon');
 const PORT = process.env.PORT || 3000;
 const db = require('./db/models');
 const passport = require('passport');
+const systemLogger = require('./services/logger.service');
 
 //midelleware của umzug thay vì lấy trực tiếp umzug
 const migrationService = require('./services/migration.service');
@@ -159,7 +160,12 @@ app.get('/.well-known/appspecific/com.chrome.devtools.json', (req, res) => {
 // catch 404 and forward to error handler
 app.use(function (req, res, next) {
     var err = new Error('Không tìm thấy đường dẫn này, vui lòng quay lại trang chủ để tiếp tục !');
-    console.warn('[404]', req.method, req.originalUrl);
+    systemLogger.logWarn('HTTP_404', `404 Not Found: ${req.method} ${req.originalUrl}`, {
+        method: req.method,
+        url: req.originalUrl,
+        ip: req.ip,
+        user: req.user?.username || null
+    });
     err.status = 404;
     next(err);
 });
@@ -167,18 +173,70 @@ app.use(function (req, res, next) {
 // Error handler: CSRF token validation first, then generic errors
 app.use(function (err, req, res, next) {
     if (err === invalidCsrfTokenError) {
-        console.warn('[CSRF] Invalid or missing CSRF token:', req.method, req.originalUrl);
+        systemLogger.logWarn('SECURITY', `CSRF token không hợp lệ: ${req.method} ${req.originalUrl}`, {
+            method: req.method,
+            url: req.originalUrl,
+            ip: req.ip,
+            user: req.user?.username || null
+        });
         req.flash('error', 'Phiên làm việc không hợp lệ, vui lòng thử lại.');
         return res.redirect(req.get('Referer') || '/');
     }
 
     const isDev = app.get('env') === 'development';
-    console.error(err);
-    res.status(err.status || 500);
+    const status = err.status || 500;
+    if (status >= 500) {
+        systemLogger.logError('HTTP_ERROR', `Lỗi hệ thống (${status}) tại ${req.method} ${req.originalUrl}: ${err.message}`, err, {
+            method: req.method,
+            url: req.originalUrl,
+            ip: req.ip,
+            user: req.user?.username || null
+        });
+    }
+    res.status(status);
     return res.render('./partials/error', {
         message: isDev ? err.message : 'Đã xảy ra lỗi, vui lòng thử lại sau.',
         error: isDev ? err : {}
     });
+});
+
+let serverInstance = null;
+let isShuttingDown = false;
+
+async function gracefulShutdown(signal, exitCode = 0) {
+    if (isShuttingDown) return;
+    isShuttingDown = true;
+
+    systemLogger.logShutdown(`Hệ thống đang tắt (tín hiệu: ${signal})`, { signal, exitCode });
+
+    const closeServer = () => new Promise(resolve => {
+        if (!serverInstance) return resolve();
+        serverInstance.close(() => resolve());
+        setTimeout(resolve, 3000).unref();
+    });
+
+    try {
+        await closeServer();
+        await db.sequelize.close();
+    } catch (err) {
+        systemLogger.logError('SHUTDOWN', 'Lỗi khi đóng kết nối trong lúc tắt server', err);
+    } finally {
+        process.exit(exitCode);
+    }
+}
+
+process.on('SIGINT', () => gracefulShutdown('SIGINT', 0));
+process.on('SIGTERM', () => gracefulShutdown('SIGTERM', 0));
+process.on('SIGBREAK', () => gracefulShutdown('SIGBREAK', 0));
+
+process.on('uncaughtException', (err) => {
+    systemLogger.logError('UNCAUGHT', `Uncaught Exception: ${err.message}`, err);
+    gracefulShutdown('uncaughtException', 1);
+});
+
+process.on('unhandledRejection', (reason) => {
+    const err = reason instanceof Error ? reason : new Error(String(reason));
+    systemLogger.logError('UNCAUGHT', `Unhandled Rejection: ${err.message}`, err);
 });
 
 async function startServer() {
@@ -187,17 +245,17 @@ async function startServer() {
 
     try {
         await db.sequelize.authenticate();
-        console.log('[1] Database connected');
+        systemLogger.logInfo('DATABASE', 'Kết nối cơ sở dữ liệu thành công');
     } catch (error) {
-        console.error('[1]Database connection failed', error);
+        systemLogger.logError('DATABASE', 'Kết nối cơ sở dữ liệu thất bại', error);
     }
 
     const migrated = await migrationService.runPending();
-    console.log(
-        migrated.length
-            ? `[2] Migrations executed: ${migrated.join(', ')}`
-            : '[2] No pending migrations.'
-    );
+    if (migrated.length) {
+        systemLogger.logInfo('DATABASE', `Đã chạy ${migrated.length} migration: ${migrated.join(', ')}`, { migrated });
+    } else {
+        console.log('[2] No pending migrations.');
+    }
 
     const migrationStatus = await migrationService.getStatus();
     console.log('Migration status:', migrationStatus);
@@ -205,17 +263,15 @@ async function startServer() {
     await store.sync();
     await initAdminAccount();
 
-    app.listen(PORT, () => {
-        console.log(`[3] Server running: http://localhost:${PORT}`);
-
-        const nowTime = new Date().toLocaleString();
-        if (process.env.NODE_ENV !== 'production') {
-            // logger.info(`Kết nối máy chủ development local at ${nowTime}`);
-            console.log(`Kết nối máy chủ development local at ${nowTime}`);
-        } else {
-            // logger.info(`Kết nối máy chủ sản xuất at ${nowTime}`);
-            console.log(`Kết nối máy chủ sản xuất at ${nowTime}`);
-        }
+    serverInstance = app.listen(PORT, () => {
+        const nowTime = new Date().toLocaleString('vi-VN');
+        const mode = process.env.NODE_ENV !== 'production' ? 'development' : 'production';
+        systemLogger.logStartup(`Hệ thống khởi động thành công (${mode}) tại cổng ${PORT}`, {
+            port: PORT,
+            url: `http://localhost:${PORT}`,
+            version: packageJson.version,
+            localTime: nowTime
+        });
     });
     /*Vì configureEdge() là hàm bất đồng bộ: nó phải tải module Edge.js và tạo instance trước
      khi dùng được.
@@ -225,6 +281,6 @@ async function startServer() {
 }
 
 startServer().catch(error => {
-    console.error('Failed to start server:', error);
+    systemLogger.logError('STARTUP', 'Khởi động server thất bại', error);
     process.exitCode = 1;
 });

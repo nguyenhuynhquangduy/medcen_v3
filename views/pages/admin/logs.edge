@@ -1,0 +1,328 @@
+@component('layouts/main', { title: title || 'Nhật ký hệ thống - MEDCEN' })
+    @slot('main')
+    @pushTo('css')
+    <style>
+        .log-stat-card {
+            border-radius: 12px;
+            transition: transform 0.15s ease;
+        }
+        .log-stat-card:hover {
+            transform: translateY(-2px);
+        }
+        .log-stat-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+        .log-row-error {
+            border-left: 4px solid #d63939;
+        }
+        .log-row-warn {
+            border-left: 4px solid #f59f00;
+        }
+        .log-row-info {
+            border-left: 4px solid #2fb344;
+        }
+        .log-row-startup {
+            border-left: 4px solid #0ca678;
+        }
+        .log-row-shutdown {
+            border-left: 4px solid #ae3ec9;
+        }
+        .log-meta-pre {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 12px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-break: break-word;
+            max-height: 320px;
+            overflow-y: auto;
+            border-radius: 8px;
+            padding: 12px;
+            margin: 0;
+        }
+    </style>
+    @end
+
+    <div class="container-xl py-4">
+        {{-- Flash Messages --}}
+        @if(errorMessages && errorMessages.length)
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="ti ti-alert-circle me-2"></i>
+                @each(msg in errorMessages)
+                    <span>{{ msg }}</span>
+                @end
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        @end
+        @if(successMessages && successMessages.length)
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="ti ti-circle-check me-2"></i>
+                @each(msg in successMessages)
+                    <span>{{ msg }}</span>
+                @end
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        @end
+
+        {{-- Page Header --}}
+        <div class="page-header d-print-none mb-4">
+            <div class="row align-items-center g-2">
+                <div class="col">
+                    <div class="page-pretitle text-success fw-bold">KHU VỰC QUẢN TRỊ</div>
+                    <h2 class="page-title">
+                        <i class="ti ti-file-analytics me-2 text-success"></i>Nhật ký hệ thống (System Logs)
+                    </h2>
+                    <p class="text-muted mb-0 small">
+                        Theo dõi thời điểm khởi động, tắt máy chủ, kết nối CSDL và các lỗi phát sinh theo thời gian thực
+                    </p>
+                </div>
+                <div class="col-auto ms-auto d-print-none d-flex flex-wrap gap-2">
+                    <a href="{{ urls.refresh }}"
+                       class="btn btn-outline-primary btn-sm">
+                        <i class="ti ti-refresh me-1"></i>Làm mới
+                    </a>
+                    @if(selectedFile)
+                        <a href="{{ urls.download }}"
+                           class="btn btn-outline-secondary btn-sm">
+                            <i class="ti ti-download me-1"></i>Tải file log
+                        </a>
+                        <form action="/admin/logs/clear" method="POST" class="d-inline"
+                              onsubmit="return confirm('Bạn có chắc muốn xóa toàn bộ nội dung trong file {{ selectedFile }}?')">
+                            <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+                            <input type="hidden" name="file" value="{{ selectedFile }}">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                <i class="ti ti-trash me-1"></i>Làm trống log
+                            </button>
+                        </form>
+                    @end
+                </div>
+            </div>
+        </div>
+
+        {{-- Stat Cards --}}
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-lg-3">
+                <div class="card log-stat-card shadow-sm h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <div class="log-stat-icon bg-blue-lt text-blue">
+                            <i class="ti ti-list-details"></i>
+                        </div>
+                        <div>
+                            <div class="h2 mb-0 fw-bold">{{ stats.total }}</div>
+                            <div class="text-muted small">Tổng bản ghi trong file</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="card log-stat-card shadow-sm h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <div class="log-stat-icon bg-red-lt text-red">
+                            <i class="ti ti-bug"></i>
+                        </div>
+                        <div>
+                            <div class="h2 mb-0 fw-bold text-danger">{{ stats.error }}</div>
+                            <div class="text-muted small">Lỗi hệ thống (Error)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="card log-stat-card shadow-sm h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <div class="log-stat-icon bg-yellow-lt text-yellow">
+                            <i class="ti ti-alert-triangle"></i>
+                        </div>
+                        <div>
+                            <div class="h2 mb-0 fw-bold text-warning">{{ stats.warn }}</div>
+                            <div class="text-muted small">Cảnh báo / Tắt ({{ stats.shutdown }} lần tắt)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="card log-stat-card shadow-sm h-100">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <div class="log-stat-icon bg-green-lt text-green">
+                            <i class="ti ti-power"></i>
+                        </div>
+                        <div>
+                            <div class="h2 mb-0 fw-bold text-success">{{ stats.startup }}</div>
+                            <div class="text-muted small">Lần khởi động (Startup)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Filter Bar --}}
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <form action="/admin/logs" method="GET" class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold mb-1">Chọn file log</label>
+                        <select name="file" class="form-select form-select-sm" onchange="this.form.submit()">
+                            @if(!files.length)
+                                <option value="">Chưa có file log</option>
+                            @end
+                            @each(f in files)
+                                <option value="{{ f.name }}" {{ f.name === selectedFile ? 'selected' : '' }}>
+                                    {{ f.name }} ({{ (f.size / 1024).toFixed(1) }} KB)
+                                </option>
+                            @end
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold mb-1">Mức độ (Level)</label>
+                        <select name="level" class="form-select form-select-sm" onchange="this.form.submit()">
+                            <option value="all" {{ filters.level === 'all' ? 'selected' : '' }}>Tất cả</option>
+                            <option value="error" {{ filters.level === 'error' ? 'selected' : '' }}>Error (Lỗi)</option>
+                            <option value="warn" {{ filters.level === 'warn' ? 'selected' : '' }}>Warn (Cảnh báo)</option>
+                            <option value="info" {{ filters.level === 'info' ? 'selected' : '' }}>Info (Thông tin)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold mb-1">Phân loại (Category)</label>
+                        <select name="category" class="form-select form-select-sm" onchange="this.form.submit()">
+                            <option value="all" {{ filters.category === 'all' ? 'selected' : '' }}>Tất cả phân loại</option>
+                            @each(cat in categories)
+                                <option value="{{ cat }}" {{ filters.category === cat ? 'selected' : '' }}>{{ cat }}</option>
+                            @end
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold mb-1">Tìm kiếm nội dung</label>
+                        <div class="input-group input-group-sm">
+                            <input type="text" name="search" class="form-control"
+                                   value="{{ filters.search || '' }}"
+                                   placeholder="Nhập từ khóa, URL, lỗi, stack trace...">
+                            <button type="submit" class="btn btn-success">
+                                <i class="ti ti-search me-1"></i>Lọc
+                            </button>
+                            @if(filters.level !== 'all' || filters.category !== 'all' || filters.search)
+                                <a href="{{ urls.clearFilter }}" class="btn btn-outline-secondary" title="Xóa bộ lọc">
+                                    <i class="ti ti-x"></i>
+                                </a>
+                            @end
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {{-- Log Entries Table --}}
+        <div class="card shadow-sm">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <h3 class="card-title fw-bold mb-0">
+                    <i class="ti ti-terminal-2 me-2 text-success"></i>Chi tiết sự kiện
+                    @if(selectedFile)
+                        <span class="badge bg-secondary-lt ms-2">{{ selectedFile }}</span>
+                    @end
+                </h3>
+                <span class="text-muted small">
+                    Hiển thị {{ entries.length }} / {{ totalFiltered || 0 }} bản ghi phù hợp (mới nhất trước)
+                </span>
+            </div>
+
+            @if(!entries.length)
+                <div class="card-body text-center py-5 text-muted">
+                    <i class="ti ti-file-off fs-1 d-block mb-2 opacity-50"></i>
+                    <div>Không có bản ghi log nào phù hợp với bộ lọc hiện tại.</div>
+                </div>
+            @else
+                <div class="table-responsive">
+                    <table class="table table-vcenter table-hover card-table mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width: 175px;">Thời gian</th>
+                                <th style="width: 105px;">Mức độ</th>
+                                <th style="width: 135px;">Phân loại</th>
+                                <th>Nội dung sự kiện</th>
+                                <th style="width: 105px;" class="text-end">Chi tiết</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @each(entry in entries)
+                                <tr x-data="{ open: false }"
+                                    class="{{ entry.category === 'STARTUP' ? 'log-row-startup' : (entry.category === 'SHUTDOWN' ? 'log-row-shutdown' : (entry.level === 'error' ? 'log-row-error' : (entry.level === 'warn' ? 'log-row-warn' : 'log-row-info'))) }}">
+                                    <td class="text-nowrap small">
+                                        @if(entry.timestamp)
+                                            <div class="fw-semibold">{{ moment(entry.timestamp).format('DD/MM/YYYY') }}</div>
+                                            <div class="text-muted">{{ moment(entry.timestamp).format('HH:mm:ss') }}</div>
+                                        @else
+                                            <span class="text-muted">-</span>
+                                        @end
+                                    </td>
+                                    <td>
+                                        @if(entry.level === 'error')
+                                            <span class="badge bg-red-lt text-red">
+                                                <i class="ti ti-bug me-1"></i>ERROR
+                                            </span>
+                                        @elseif(entry.level === 'warn')
+                                            <span class="badge bg-yellow-lt text-yellow">
+                                                <i class="ti ti-alert-triangle me-1"></i>WARN
+                                            </span>
+                                        @else
+                                            <span class="badge bg-green-lt text-green">
+                                                <i class="ti ti-info-circle me-1"></i>INFO
+                                            </span>
+                                        @end
+                                    </td>
+                                    <td>
+                                        @if(entry.category === 'STARTUP')
+                                            <span class="badge bg-teal-lt text-teal">
+                                                <i class="ti ti-player-play me-1"></i>STARTUP
+                                            </span>
+                                        @elseif(entry.category === 'SHUTDOWN')
+                                            <span class="badge bg-purple-lt text-purple">
+                                                <i class="ti ti-power me-1"></i>SHUTDOWN
+                                            </span>
+                                        @elseif(entry.category === 'DATABASE')
+                                            <span class="badge bg-azure-lt text-azure">DATABASE</span>
+                                        @elseif(entry.category === 'HTTP_ERROR' || entry.category === 'UNCAUGHT')
+                                            <span class="badge bg-red-lt text-red">{{ entry.category }}</span>
+                                        @else
+                                            <span class="badge bg-secondary-lt">{{ entry.category }}</span>
+                                        @end
+                                    </td>
+                                    <td>
+                                        <div class="fw-medium">{{ entry.message }}</div>
+                                        <div class="mt-2" x-show="open" x-cloak>
+                                            @if(entry.stack)
+                                                <div class="small fw-semibold text-danger mb-1">Stack trace:</div>
+                                                <pre class="log-meta-pre bg-dark text-light mb-2">{{ entry.stack }}</pre>
+                                            @end
+                                            @if(entry.meta)
+                                                <div class="small fw-semibold text-muted mb-1">Metadata:</div>
+                                                <pre class="log-meta-pre bg-light text-dark border">{{ entry.meta }}</pre>
+                                            @end
+                                        </div>
+                                    </td>
+                                    <td class="text-end">
+                                        @if(entry.stack || entry.meta)
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-secondary"
+                                                    @click="open = !open">
+                                                <i class="ti" :class="open ? 'ti-chevron-up' : 'ti-chevron-down'"></i>
+                                                <span x-text="open ? 'Ẩn' : 'Xem'"></span>
+                                            </button>
+                                        @else
+                                            <span class="text-muted small">-</span>
+                                        @end
+                                    </td>
+                                </tr>
+                            @end
+                        </tbody>
+                    </table>
+                </div>
+            @end
+        </div>
+    </div>
+    @end
+@end
