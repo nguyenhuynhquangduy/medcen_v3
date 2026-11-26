@@ -5,7 +5,7 @@ const db = require('../db/models');
  */
 const getProfile = async (req, res, next) => {
     try {
-        const currentUser = await db.taikhoan.findByPk(req.user.id);
+        const currentUser = await db.taikhoan.findByPk(req.user.MATK || req.user.id);
         const profileData = currentUser ? currentUser.toJSON() : req.user;
 
         return res.render('pages/profile', {

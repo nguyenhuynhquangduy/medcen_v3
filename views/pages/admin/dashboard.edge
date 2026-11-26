@@ -106,7 +106,7 @@
                 <tbody>
                     @each(item in users)
                     <tr>
-                        <td>{{ item.id }}</td>
+                        <td>{{ item.MATK || item.id }}</td>
                         <td><span class="badge bg-light text-dark border">{{ item.MATK || '-' }}</span></td>
                         <td class="fw-semibold">{{ item.username }}</td>
                         <td>{{ item.fullname || '-' }}</td>
@@ -140,7 +140,7 @@
                         </td>
                         <td class="text-end">
                             @if(item.isLocked || item.failedLoginAttempts > 0)
-                            <form action="/admin/users/{{ item.id }}/unlock" method="POST" class="d-inline">
+                            <form action="/admin/users/{{ item.MATK || item.id }}/unlock" method="POST" class="d-inline">
                                 <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                                 <button type="submit" class="btn btn-sm btn-outline-success">
                                     <i class="fas fa-unlock me-1"></i>Mở khóa

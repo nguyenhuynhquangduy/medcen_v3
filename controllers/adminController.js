@@ -8,7 +8,7 @@ const getDashboard = async (req, res, next) => {
     try {
         const users = await db.taikhoan.findAll({
             where: { isDelete: false },
-            order: [['id', 'ASC']]
+            order: [['MATK', 'ASC']]
         });
 
         const now = Date.now();

@@ -5,7 +5,7 @@ const loginAttemptService = require('../services/loginAttempt.service');
 
 module.exports = function (passport) {
     passport.serializeUser((user, done) => {
-        done(null, user.id);
+        done(null, user.MATK ?? user.id);
     });
 
     passport.deserializeUser(async (id, done) => {

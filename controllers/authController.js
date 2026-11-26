@@ -1,5 +1,6 @@
 const passport = require('passport');
 const { isAdmin } = require('../middleware/auth');
+const systemLogger = require('../services/logger.service');
 
 const REMEMBER_MAX_AGE = 7 * 24 * 60 * 60 * 1000; // 7 ngày
 const DEFAULT_MAX_AGE = 8 * 60 * 60 * 1000; // 8 giờ
@@ -10,7 +11,7 @@ const DEFAULT_MAX_AGE = 8 * 60 * 60 * 1000; // 8 giờ
 const postSignin = (req, res, next) => {
     passport.authenticate('signin', (err, user, info) => {
         if (err) {
-            console.error('Lỗi đăng nhập:', err);
+            systemLogger.logError('AUTH', 'Lỗi hệ thống khi đăng nhập', err, { ip: req.ip });
             req.flash('error', 'Đã xảy ra lỗi hệ thống khi đăng nhập. Vui lòng thử lại.');
             return res.redirect('/');
         }
@@ -25,7 +26,10 @@ const postSignin = (req, res, next) => {
 
         req.logIn(user, (loginErr) => {
             if (loginErr) {
-                console.error('Lỗi khởi tạo phiên đăng nhập:', loginErr);
+                systemLogger.logError('AUTH', 'Lỗi khởi tạo phiên đăng nhập', loginErr, {
+                    username: user?.username || null,
+                    ip: req.ip
+                });
                 req.flash('error', 'Không thể khởi tạo phiên làm việc. Vui lòng thử lại.');
                 return res.redirect('/');
             }
