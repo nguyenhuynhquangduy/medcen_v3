@@ -1,564 +1,557 @@
 @component('layouts/main', { title: title || 'MEDCEN - Đăng Nhập Hệ Thống' })
-    @slot('main')
-    @pushTo('css')
-    <link rel="stylesheet" href="/css/index.css">
-    <style>
-        body {
-            background: linear-gradient(
-                135deg,
+@slot('main')
+@pushTo('css')
+<link rel="stylesheet" href="/css/index.css">
+<style>
+    body {
+        background: linear-gradient(135deg,
                 rgba(8, 64, 30, 0.88) 0%,
                 rgba(10, 87, 50, 0.82) 45%,
-                rgba(15, 32, 67, 0.90) 100%
-            ), url('/images/background2.png');
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-            background-repeat: no-repeat;
-            min-height: 100vh;
+                rgba(15, 32, 67, 0.90) 100%), url('/images/background2.png');
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        background-repeat: no-repeat;
+        min-height: 100vh;
+    }
+
+    .login-wrapper {
+        min-height: calc(100vh - 120px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 30px 15px;
+    }
+
+    .login-card {
+        width: 100%;
+        max-width: 440px;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        border-radius: 20px;
+        padding: 36px 32px 28px;
+        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25), 0 5px 15px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .login-card:hover {
+        box-shadow: 0 25px 55px rgba(0, 0, 0, 0.3), 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .login-brand {
+        text-align: center;
+        margin-bottom: 24px;
+    }
+
+    .login-brand-logo {
+        max-width: 250px;
+        width: 85%;
+        height: auto;
+        object-fit: contain;
+        margin-bottom: 12px;
+        filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.08));
+    }
+
+    .login-subtitle {
+        font-size: 13px;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        font-weight: 700;
+        color: #0b5718;
+        margin: 0;
+    }
+
+    .login-tagline {
+        font-size: 12px;
+        color: #6c757d;
+        margin-top: 4px;
+    }
+
+    .form-floating-custom {
+        position: relative;
+        margin-bottom: 18px;
+    }
+
+    .form-floating-custom .input-group-text {
+        background-color: #f8fafc;
+        border-color: #dce2e6;
+        color: #0b5718;
+        font-size: 16px;
+        padding-left: 14px;
+        padding-right: 14px;
+        border-top-left-radius: 10px;
+        border-bottom-left-radius: 10px;
+    }
+
+    .form-floating-custom .form-control {
+        border-color: #dce2e6;
+        padding: 12px 14px;
+        font-size: 15px;
+        border-top-right-radius: 10px;
+        border-bottom-right-radius: 10px;
+        transition: all 0.2s ease;
+    }
+
+    .form-floating-custom .form-control:focus {
+        border-color: #0a8350;
+        box-shadow: 0 0 0 0.25rem rgba(10, 131, 80, 0.18);
+    }
+
+    .toggle-password {
+        background-color: #f8fafc !important;
+        border-color: #dce2e6 !important;
+        color: #6c757d;
+        cursor: pointer;
+        border-top-right-radius: 10px !important;
+        border-bottom-right-radius: 10px !important;
+        border-left: none !important;
+        transition: color 0.2s ease;
+    }
+
+    .toggle-password:hover {
+        color: #0b5718;
+    }
+
+    .form-floating-custom .form-control.with-toggle {
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+        border-right: none;
+    }
+
+    .login-options {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 22px;
+        font-size: 14px;
+    }
+
+    .form-check-input:checked {
+        background-color: #0a8350;
+        border-color: #0a8350;
+    }
+
+    .form-check-label {
+        cursor: pointer;
+        color: #495057;
+        user-select: none;
+    }
+
+    .forgot-link {
+        color: #0b5718;
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.2s ease, text-decoration 0.2s ease;
+    }
+
+    .forgot-link:hover {
+        color: #073810;
+        text-decoration: underline;
+    }
+
+    .btn-login-submit {
+        background: linear-gradient(135deg, #0b5718 0%, #0a8350 100%);
+        border: none;
+        color: #ffffff;
+        font-weight: 600;
+        font-size: 16px;
+        padding: 12px 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 14px rgba(11, 87, 24, 0.35);
+        transition: all 0.25s ease;
+        width: 100%;
+    }
+
+    .btn-login-submit:hover {
+        background: linear-gradient(135deg, #094714 0%, #086d42 100%);
+        box-shadow: 0 6px 18px rgba(11, 87, 24, 0.45);
+        transform: translateY(-1px);
+        color: #ffffff;
+    }
+
+    .btn-login-submit:active {
+        transform: translateY(1px);
+        box-shadow: 0 2px 8px rgba(11, 87, 24, 0.3);
+    }
+
+    .login-card-footer {
+        margin-top: 24px;
+        padding-top: 18px;
+        border-top: 1px solid #e9ecef;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12px;
+        color: #6c757d;
+    }
+
+    .login-card-footer a {
+        color: #0b5718;
+        text-decoration: none;
+    }
+
+    .login-card-footer a:hover {
+        text-decoration: underline;
+    }
+
+    /* Update Overlay Modal */
+    .update-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(0, 0, 0, 0.85);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        z-index: 10000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+    }
+
+    .update-overlay.active {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .update-card {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        padding: 36px 32px;
+        border-radius: 20px;
+        text-align: center;
+        max-width: 460px;
+        width: 90%;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+        color: #fff;
+        position: relative;
+    }
+
+    .update-logo {
+        width: 150px;
+        margin-bottom: 20px;
+        filter: drop-shadow(0 2px 10px rgba(255, 255, 255, 0.25));
+    }
+
+    .update-title {
+        font-size: 22px;
+        font-weight: 700;
+        margin-bottom: 10px;
+        background: linear-gradient(45deg, #ffc107, #ea980b);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .update-message {
+        font-size: 14px;
+        color: #e2e8f0;
+        margin-bottom: 24px;
+        line-height: 1.5;
+    }
+
+    .update-progress-container {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 12px;
+        height: 24px;
+        overflow: hidden;
+        position: relative;
+        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3);
+        margin-bottom: 16px;
+    }
+
+    .update-progress-bar {
+        width: 0%;
+        height: 100%;
+        background: linear-gradient(90deg, #ffc107, #0a8350);
+        transition: width 0.3s ease;
+        border-radius: 12px;
+    }
+
+    .update-progress-text {
+        position: absolute;
+        width: 100%;
+        text-align: center;
+        left: 0;
+        top: 0;
+        font-size: 13px;
+        line-height: 24px;
+        font-weight: 700;
+        color: #fff;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+    }
+
+    .update-spinner {
+        border: 4px solid rgba(255, 255, 255, 0.15);
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        border-left-color: #ffc107;
+        border-top-color: #0a8350;
+        animation: updateSpin 1s linear infinite;
+        margin: 0 auto 18px auto;
+    }
+
+    @keyframes updateSpin {
+        0% {
+            transform: rotate(0deg);
         }
 
-        .login-wrapper {
-            min-height: calc(100vh - 120px);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 30px 15px;
+        100% {
+            transform: rotate(360deg);
         }
+    }
 
+    @media (max-width: 576px) {
         .login-card {
-            width: 100%;
-            max-width: 440px;
-            background: rgba(255, 255, 255, 0.96);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.5);
-            border-radius: 20px;
-            padding: 36px 32px 28px;
-            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25), 0 5px 15px rgba(0, 0, 0, 0.1);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        .login-card:hover {
-            box-shadow: 0 25px 55px rgba(0, 0, 0, 0.3), 0 8px 20px rgba(0, 0, 0, 0.15);
-        }
-
-        .login-brand {
-            text-align: center;
-            margin-bottom: 24px;
+            padding: 28px 20px 20px;
         }
 
         .login-brand-logo {
-            max-width: 250px;
-            width: 85%;
-            height: auto;
-            object-fit: contain;
-            margin-bottom: 12px;
-            filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.08));
-        }
-
-        .login-subtitle {
-            font-size: 13px;
-            letter-spacing: 1.2px;
-            text-transform: uppercase;
-            font-weight: 700;
-            color: #0b5718;
-            margin: 0;
-        }
-
-        .login-tagline {
-            font-size: 12px;
-            color: #6c757d;
-            margin-top: 4px;
-        }
-
-        .form-floating-custom {
-            position: relative;
-            margin-bottom: 18px;
-        }
-
-        .form-floating-custom .input-group-text {
-            background-color: #f8fafc;
-            border-color: #dce2e6;
-            color: #0b5718;
-            font-size: 16px;
-            padding-left: 14px;
-            padding-right: 14px;
-            border-top-left-radius: 10px;
-            border-bottom-left-radius: 10px;
-        }
-
-        .form-floating-custom .form-control {
-            border-color: #dce2e6;
-            padding: 12px 14px;
-            font-size: 15px;
-            border-top-right-radius: 10px;
-            border-bottom-right-radius: 10px;
-            transition: all 0.2s ease;
-        }
-
-        .form-floating-custom .form-control:focus {
-            border-color: #0a8350;
-            box-shadow: 0 0 0 0.25rem rgba(10, 131, 80, 0.18);
-        }
-
-        .toggle-password {
-            background-color: #f8fafc !important;
-            border-color: #dce2e6 !important;
-            color: #6c757d;
-            cursor: pointer;
-            border-top-right-radius: 10px !important;
-            border-bottom-right-radius: 10px !important;
-            border-left: none !important;
-            transition: color 0.2s ease;
-        }
-
-        .toggle-password:hover {
-            color: #0b5718;
-        }
-
-        .form-floating-custom .form-control.with-toggle {
-            border-top-right-radius: 0;
-            border-bottom-right-radius: 0;
-            border-right: none;
+            max-width: 200px;
         }
 
         .login-options {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 22px;
-            font-size: 14px;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
         }
+    }
+</style>
+@end
 
-        .form-check-input:checked {
-            background-color: #0a8350;
-            border-color: #0a8350;
-        }
+<!-- Update Overlay Modal -->
+<div class="update-overlay" id="update-overlay">
+    <div class="update-card">
+        <div class="update-spinner" id="update-spinner"></div>
+        <img class="update-logo" src="/images/welcome.png" alt="Medcen Logo" />
+        <div class="update-title" id="update-title">
+            Hệ Thống Cập Nhật
+        </div>
+        <div class="update-message" id="update-message">
+            Đang kết nối máy chủ để kiểm tra cập nhật...
+        </div>
+        <div class="update-progress-container" id="update-progress-container" style="display: none;">
+            <div class="update-progress-bar" id="update-progress-bar"></div>
+            <div class="update-progress-text" id="update-progress-text">0%</div>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-light mt-2" id="btn-close-update" style="display: none;">
+            Đóng
+        </button>
+    </div>
+</div>
 
-        .form-check-label {
-            cursor: pointer;
-            color: #495057;
-            user-select: none;
-        }
+<!-- Main Login Section -->
+<section class="login-wrapper">
+    <div class="login-card">
+        <!-- Brand & Logo -->
+        <div class="login-brand">
+            <img class="login-brand-logo" src="/images/welcome.png" alt="MEDCEN" />
+            <h2 class="login-subtitle">HỆ THỐNG QUẢN LÝ DƯỢC & VẬT TƯ</h2>
+            <p class="login-tagline">Cổng thông tin nội bộ - Công ty Cổ phần Medcen</p>
+        </div>
 
-        .forgot-link {
-            color: #0b5718;
-            text-decoration: none;
-            font-weight: 500;
-            transition: color 0.2s ease, text-decoration 0.2s ease;
-        }
-
-        .forgot-link:hover {
-            color: #073810;
-            text-decoration: underline;
-        }
-
-        .btn-login-submit {
-            background: linear-gradient(135deg, #0b5718 0%, #0a8350 100%);
-            border: none;
-            color: #ffffff;
-            font-weight: 600;
-            font-size: 16px;
-            padding: 12px 20px;
-            border-radius: 10px;
-            box-shadow: 0 4px 14px rgba(11, 87, 24, 0.35);
-            transition: all 0.25s ease;
-            width: 100%;
-        }
-
-        .btn-login-submit:hover {
-            background: linear-gradient(135deg, #094714 0%, #086d42 100%);
-            box-shadow: 0 6px 18px rgba(11, 87, 24, 0.45);
-            transform: translateY(-1px);
-            color: #ffffff;
-        }
-
-        .btn-login-submit:active {
-            transform: translateY(1px);
-            box-shadow: 0 2px 8px rgba(11, 87, 24, 0.3);
-        }
-
-        .login-card-footer {
-            margin-top: 24px;
-            padding-top: 18px;
-            border-top: 1px solid #e9ecef;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-size: 12px;
-            color: #6c757d;
-        }
-
-        .login-card-footer a {
-            color: #0b5718;
-            text-decoration: none;
-        }
-
-        .login-card-footer a:hover {
-            text-decoration: underline;
-        }
-
-        /* Update Overlay Modal */
-        .update-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background: rgba(0, 0, 0, 0.85);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            z-index: 10000;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.3s ease;
-        }
-
-        .update-overlay.active {
-            opacity: 1;
-            pointer-events: auto;
-        }
-
-        .update-card {
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            padding: 36px 32px;
-            border-radius: 20px;
-            text-align: center;
-            max-width: 460px;
-            width: 90%;
-            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
-            color: #fff;
-            position: relative;
-        }
-
-        .update-logo {
-            width: 150px;
-            margin-bottom: 20px;
-            filter: drop-shadow(0 2px 10px rgba(255, 255, 255, 0.25));
-        }
-
-        .update-title {
-            font-size: 22px;
-            font-weight: 700;
-            margin-bottom: 10px;
-            background: linear-gradient(45deg, #ffc107, #ea980b);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .update-message {
-            font-size: 14px;
-            color: #e2e8f0;
-            margin-bottom: 24px;
-            line-height: 1.5;
-        }
-
-        .update-progress-container {
-            width: 100%;
-            background: rgba(255, 255, 255, 0.15);
-            border-radius: 12px;
-            height: 24px;
-            overflow: hidden;
-            position: relative;
-            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3);
-            margin-bottom: 16px;
-        }
-
-        .update-progress-bar {
-            width: 0%;
-            height: 100%;
-            background: linear-gradient(90deg, #ffc107, #0a8350);
-            transition: width 0.3s ease;
-            border-radius: 12px;
-        }
-
-        .update-progress-text {
-            position: absolute;
-            width: 100%;
-            text-align: center;
-            left: 0;
-            top: 0;
-            font-size: 13px;
-            line-height: 24px;
-            font-weight: 700;
-            color: #fff;
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
-        }
-
-        .update-spinner {
-            border: 4px solid rgba(255, 255, 255, 0.15);
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            border-left-color: #ffc107;
-            border-top-color: #0a8350;
-            animation: updateSpin 1s linear infinite;
-            margin: 0 auto 18px auto;
-        }
-
-        @keyframes updateSpin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        @media (max-width: 576px) {
-            .login-card {
-                padding: 28px 20px 20px;
-            }
-            .login-brand-logo {
-                max-width: 200px;
-            }
-            .login-options {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 10px;
-            }
-        }
-    </style>
-    @end
-
-    <!-- Update Overlay Modal -->
-    <div class="update-overlay" id="update-overlay">
-        <div class="update-card">
-            <div class="update-spinner" id="update-spinner"></div>
-            <img class="update-logo" src="/images/welcome.png" alt="Medcen Logo" />
-            <div class="update-title" id="update-title">
-                Hệ Thống Cập Nhật
+        <!-- Flash Error Messages -->
+        @if(errorMessages && errorMessages.length)
+        <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center mb-3 py-2 px-3"
+            role="alert">
+            <i class="fas fa-exclamation-circle me-2 fs-5"></i>
+            <div class="flex-grow-1">
+                @each(msg in errorMessages)
+                <div>{{ msg }}</div>
+                @end
             </div>
-            <div class="update-message" id="update-message">
-                Đang kết nối máy chủ để kiểm tra cập nhật...
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        @end
+
+        <!-- Flash Success Messages -->
+        @if(successMessages && successMessages.length)
+        <div class="alert alert-success alert-dismissible fade show d-flex align-items-center mb-3 py-2 px-3"
+            role="alert">
+            <i class="fas fa-check-circle me-2 fs-5"></i>
+            <div class="flex-grow-1">
+                @each(msg in successMessages)
+                <div>{{ msg }}</div>
+                @end
             </div>
-            <div class="update-progress-container" id="update-progress-container" style="display: none;">
-                <div class="update-progress-bar" id="update-progress-bar"></div>
-                <div class="update-progress-text" id="update-progress-text">0%</div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        @end
+
+        <!-- Login Form -->
+        <form id="signin" action="/signin" method="POST" autocomplete="on">
+            <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+            <!-- Username -->
+            <div class="form-floating-custom">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-user"></i></span>
+                    <input type="text" class="form-control" id="username" name="username"
+                        placeholder="Tên đăng nhập (Username)" required autofocus />
+                </div>
             </div>
-            <button type="button" class="btn btn-sm btn-outline-light mt-2" id="btn-close-update" style="display: none;">
-                Đóng
+
+            <!-- Password -->
+            <div class="form-floating-custom">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                    <input type="password" class="form-control password with-toggle" id="password" name="password"
+                        placeholder="Mật khẩu (Password)" required />
+                    <span class="input-group-text toggle-password" title="Hiển thị / Ẩn mật khẩu">
+                        <i class="fas fa-eye"></i>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Remember Me & Forgot Password -->
+            <div class="login-options">
+                <div class="form-check mb-0">
+                    <input class="form-check-input" type="checkbox" id="remember" name="remember" value="1" />
+                    <label class="form-check-label" for="remember">
+                        Ghi nhớ tài khoản
+                    </label>
+                </div>
+                <a href="javascript:void(0)" class="forgot-link" id="forgot-password-link">
+                    Quên mật khẩu?
+                </a>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="btn btn-login-submit" id="btn-submit-login">
+                <i class="fas fa-sign-in-alt me-2"></i>ĐĂNG NHẬP
             </button>
-        </div>
-    </div>
+        </form>
 
-    <!-- Main Login Section -->
-    <section class="login-wrapper">
-        <div class="login-card">
-            <!-- Brand & Logo -->
-            <div class="login-brand">
-                <img class="login-brand-logo" src="/images/welcome.png" alt="MEDCEN" />
-                <h2 class="login-subtitle">HỆ THỐNG QUẢN LÝ DƯỢC & VẬT TƯ</h2>
-                <p class="login-tagline">Cổng thông tin nội bộ - Công ty Cổ phần Medcen</p>
+        <!-- Card Footer -->
+        <div class="login-card-footer">
+            <div>
+                <i class="fas fa-headset me-1"></i>Hỗ trợ: <a href="mailto:nguyenhuynhquangduy@gmail.com">Mr. Duy</a>
             </div>
-
-            <!-- Flash Error Messages -->
-            @if(errorMessages && errorMessages.length)
-                <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center mb-3 py-2 px-3" role="alert">
-                    <i class="fas fa-exclamation-circle me-2 fs-5"></i>
-                    <div class="flex-grow-1">
-                        @each(msg in errorMessages)
-                            <div>{{ msg }}</div>
-                        @end
-                    </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            @end
-
-            <!-- Flash Success Messages -->
-            @if(successMessages && successMessages.length)
-                <div class="alert alert-success alert-dismissible fade show d-flex align-items-center mb-3 py-2 px-3" role="alert">
-                    <i class="fas fa-check-circle me-2 fs-5"></i>
-                    <div class="flex-grow-1">
-                        @each(msg in successMessages)
-                            <div>{{ msg }}</div>
-                        @end
-                    </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            @end
-
-            <!-- Login Form -->
-            <form id="signin" action="/signin" method="POST" autocomplete="on">
-                <!-- Username -->
-                <div class="form-floating-custom">
-                    <div class="input-group">
-                        <span class="input-group-text"><i class="fas fa-user"></i></span>
-                        <input
-                            type="text"
-                            class="form-control"
-                            id="username"
-                            name="username"
-                            placeholder="Tên đăng nhập (Username)"
-                            required
-                            autofocus
-                        />
-                    </div>
-                </div>
-
-                <!-- Password -->
-                <div class="form-floating-custom">
-                    <div class="input-group">
-                        <span class="input-group-text"><i class="fas fa-lock"></i></span>
-                        <input
-                            type="password"
-                            class="form-control password with-toggle"
-                            id="password"
-                            name="password"
-                            placeholder="Mật khẩu (Password)"
-                            required
-                        />
-                        <span class="input-group-text toggle-password" title="Hiển thị / Ẩn mật khẩu">
-                            <i class="fas fa-eye"></i>
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Remember Me & Forgot Password -->
-                <div class="login-options">
-                    <div class="form-check mb-0">
-                        <input
-                            class="form-check-input"
-                            type="checkbox"
-                            id="remember"
-                            name="remember"
-                            value="1"
-                        />
-                        <label class="form-check-label" for="remember">
-                            Ghi nhớ tài khoản
-                        </label>
-                    </div>
-                    <a href="javascript:void(0)" class="forgot-link" id="forgot-password-link">
-                        Quên mật khẩu?
-                    </a>
-                </div>
-
-                <!-- Submit Button -->
-                <button type="submit" class="btn btn-login-submit" id="btn-submit-login">
-                    <i class="fas fa-sign-in-alt me-2"></i>ĐĂNG NHẬP
-                </button>
-            </form>
-
-            <!-- Card Footer -->
-            <div class="login-card-footer">
-                <div>
-                    <i class="fas fa-headset me-1"></i>Hỗ trợ: <a href="mailto:nguyenhuynhquangduy@gmail.com">Mr. Duy</a>
-                </div>
-                <div>
-                    <span class="badge bg-light text-secondary border">v{{ version || '2.0.0' }}</span>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Forgot Password Modal -->
-    <div class="modal fade" id="forgotPasswordModal" tabindex="-1" aria-labelledby="forgotPasswordModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header border-0 pb-0">
-                    <h5 class="modal-title fw-bold text-success" id="forgotPasswordModalLabel">
-                        <i class="fas fa-key me-2"></i>Khôi phục mật khẩu
-                    </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body py-3">
-                    <p class="mb-2">Để thiết lập lại mật khẩu tài khoản hệ thống, vui lòng liên hệ:</p>
-                    <ul class="list-unstyled ps-2 mb-0">
-                        <li class="mb-2"><i class="fas fa-user-tie text-success me-2"></i><strong>Quản trị viên:</strong> Mr. Nguyễn Huỳnh Quang Duy</li>
-                        <li class="mb-2"><i class="fas fa-envelope text-success me-2"></i><strong>Email:</strong> nguyenhuynhquangduy@gmail.com</li>
-                        <li><i class="fas fa-building text-success me-2"></i><strong>Phòng ban:</strong> Ban CNTT - Công ty Cổ phần Medcen</li>
-                    </ul>
-                </div>
-                <div class="modal-footer border-0 pt-0">
-                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
-                </div>
+            <div>
+                <span class="badge bg-light text-secondary border">v{{ version || '2.0.0' }}</span>
             </div>
         </div>
     </div>
+</section>
 
-    @pushOnceTo('js')
-    <script>
-        $(document).ready(function() {
-            // Toggle show/hide password
-            $('.toggle-password').on('click', function () {
-                const input = $('.password');
-                const icon = $(this).find('i');
+<!-- Forgot Password Modal -->
+<div class="modal fade" id="forgotPasswordModal" tabindex="-1" aria-labelledby="forgotPasswordModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold text-success" id="forgotPasswordModalLabel">
+                    <i class="fas fa-key me-2"></i>Khôi phục mật khẩu
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body py-3">
+                <p class="mb-2">Để thiết lập lại mật khẩu tài khoản hệ thống, vui lòng liên hệ:</p>
+                <ul class="list-unstyled ps-2 mb-0">
+                    <li class="mb-2"><i class="fas fa-user-tie text-success me-2"></i><strong>Quản trị viên:</strong>
+                        Mr. Nguyễn Huỳnh Quang Duy</li>
+                    <li class="mb-2"><i class="fas fa-envelope text-success me-2"></i><strong>Email:</strong>
+                        nguyenhuynhquangduy@gmail.com</li>
+                    <li><i class="fas fa-building text-success me-2"></i><strong>Phòng ban:</strong> Ban CNTT - Công ty
+                        Cổ phần Medcen</li>
+                </ul>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
 
-                if (input.attr('type') === 'password') {
-                    input.attr('type', 'text');
-                    icon.removeClass('fa-eye').addClass('fa-eye-slash');
-                } else {
-                    input.attr('type', 'password');
-                    icon.removeClass('fa-eye-slash').addClass('fa-eye');
-                }
-            });
+@pushOnceTo('js')
+<script>
+    $(document).ready(function () {
+        // Toggle show/hide password
+        $('.toggle-password').on('click', function () {
+            const input = $('.password');
+            const icon = $(this).find('i');
 
-            // Remember Me functionality (Save username securely)
-            const rememberMeCheckbox = $('#remember');
-            const usernameInput = $('#username');
-            const loginForm = $('#signin');
-            const submitBtn = $('#btn-submit-login');
+            if (input.attr('type') === 'password') {
+                input.attr('type', 'text');
+                icon.removeClass('fa-eye').addClass('fa-eye-slash');
+            } else {
+                input.attr('type', 'password');
+                icon.removeClass('fa-eye-slash').addClass('fa-eye');
+            }
+        });
 
-            if (localStorage.getItem('medcen_remember_username') === 'true') {
-                const savedUser = localStorage.getItem('medcen_username');
-                if (savedUser) {
-                    usernameInput.val(savedUser);
-                    rememberMeCheckbox.prop('checked', true);
-                    $('#password').focus();
-                }
+        // Remember Me functionality (Save username securely)
+        const rememberMeCheckbox = $('#remember');
+        const usernameInput = $('#username');
+        const loginForm = $('#signin');
+        const submitBtn = $('#btn-submit-login');
+
+        if (localStorage.getItem('medcen_remember_username') === 'true') {
+            const savedUser = localStorage.getItem('medcen_username');
+            if (savedUser) {
+                usernameInput.val(savedUser);
+                rememberMeCheckbox.prop('checked', true);
+                $('#password').focus();
+            }
+        }
+
+        loginForm.on('submit', function () {
+            if (rememberMeCheckbox.is(':checked')) {
+                localStorage.setItem('medcen_remember_username', 'true');
+                localStorage.setItem('medcen_username', usernameInput.val().trim());
+            } else {
+                localStorage.removeItem('medcen_remember_username');
+                localStorage.removeItem('medcen_username');
             }
 
-            loginForm.on('submit', function() {
-                if (rememberMeCheckbox.is(':checked')) {
-                    localStorage.setItem('medcen_remember_username', 'true');
-                    localStorage.setItem('medcen_username', usernameInput.val().trim());
-                } else {
-                    localStorage.removeItem('medcen_remember_username');
-                    localStorage.removeItem('medcen_username');
-                }
-
-                // Show loading state on button
-                submitBtn.prop('disabled', true).html(
-                    '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Đang đăng nhập...'
-                );
-            });
-
-            // Forgot password modal
-            $('#forgot-password-link').on('click', function(e) {
-                e.preventDefault();
-                const modalEl = document.getElementById('forgotPasswordModal');
-                if (modalEl && typeof bootstrap !== 'undefined') {
-                    const modal = new bootstrap.Modal(modalEl);
-                    modal.show();
-                } else {
-                    alert('Vui lòng liên hệ Quản trị viên (Mr. Duy - nguyenhuynhquangduy@gmail.com) để được hỗ trợ cấp lại mật khẩu.');
-                }
-            });
-
-            // Update overlay helper utilities (exposing to window for updater modules)
-            window.showUpdateOverlay = function(title, message, progress) {
-                $('#update-overlay').addClass('active');
-                if (title) $('#update-title').text(title);
-                if (message) $('#update-message').text(message);
-
-                if (typeof progress === 'number') {
-                    $('#update-progress-container').show();
-                    $('#update-progress-bar').css('width', progress + '%');
-                    $('#update-progress-text').text(progress + '%');
-                } else {
-                    $('#update-progress-container').hide();
-                }
-            };
-
-            window.hideUpdateOverlay = function() {
-                $('#update-overlay').removeClass('active');
-            };
-
-            $('#btn-close-update').on('click', function() {
-                window.hideUpdateOverlay();
-            });
+            // Show loading state on button
+            submitBtn.prop('disabled', true).html(
+                '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Đang đăng nhập...'
+            );
         });
-    </script>
-    @end
-    @endslot
+
+        // Forgot password modal
+        $('#forgot-password-link').on('click', function (e) {
+            e.preventDefault();
+            const modalEl = document.getElementById('forgotPasswordModal');
+            if (modalEl && typeof bootstrap !== 'undefined') {
+                const modal = new bootstrap.Modal(modalEl);
+                modal.show();
+            } else {
+                alert('Vui lòng liên hệ Quản trị viên (Mr. Duy - nguyenhuynhquangduy@gmail.com) để được hỗ trợ cấp lại mật khẩu.');
+            }
+        });
+
+        // Update overlay helper utilities (exposing to window for updater modules)
+        window.showUpdateOverlay = function (title, message, progress) {
+            $('#update-overlay').addClass('active');
+            if (title) $('#update-title').text(title);
+            if (message) $('#update-message').text(message);
+
+            if (typeof progress === 'number') {
+                $('#update-progress-container').show();
+                $('#update-progress-bar').css('width', progress + '%');
+                $('#update-progress-text').text(progress + '%');
+            } else {
+                $('#update-progress-container').hide();
+            }
+        };
+
+        window.hideUpdateOverlay = function () {
+            $('#update-overlay').removeClass('active');
+        };
+
+        $('#btn-close-update').on('click', function () {
+            window.hideUpdateOverlay();
+        });
+    });
+</script>
+@end
+@endslot
 @end

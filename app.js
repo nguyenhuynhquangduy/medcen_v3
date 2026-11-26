@@ -62,6 +62,36 @@ app.use(session({
 // Sử dụng connect-flash (đặt sau session)
 app.use(flash());
 
+// CSRF protection using csrf-sync
+const { csrfSync } = require('csrf-sync');
+const {
+    generateToken,
+    csrfSynchronisedProtection,
+    invalidCsrfTokenError,
+} = csrfSync({
+    // Đọc token từ body field "_csrf" (form HTML) hoặc header "x-csrf-token" (AJAX)
+    getTokenFromRequest: (req) => req.body?._csrf || req.headers['x-csrf-token'],
+});
+
+// Generate token và expose cho Edge templates
+app.use((req, res, next) => {
+    const token = generateToken(req);
+    res.locals.csrfToken = token;
+    console.log('[CSRF] Token generated | session:', req.sessionID?.slice(0, 8), '| method:', req.method, req.originalUrl);
+    next();
+});
+
+// Apply CSRF protection middleware (tự động bỏ qua GET, HEAD, OPTIONS)
+app.use(csrfSynchronisedProtection);
+
+// Log khi CSRF pass thành công
+app.use((req, res, next) => {
+    if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
+        console.log('[CSRF] ✅ Token validated |', req.method, req.originalUrl);
+    }
+    next();
+});
+
 require('./config/passport')(passport);
 app.use(passport.initialize());
 app.use(passport.session());
@@ -115,31 +145,17 @@ app.use(function (req, res, next) {
     next(err);
 });
 
-// // error handler for development environment
-// if (app.get('env') === 'development') {
-//     app.use(function (err, req, res, next) {
-//         res.status(err.status || 500);
-//         res.render('./partials/error', {
-//             message: err.message,
-//             error: err
-//         });
-//     });
-// }
-// // error handler for production environment
-// app.use(function (err, req, res, next) {
-//     res.status(err.status || 500);
-//     res.render('./partials/error', {
-//         message: err.message,
-//         error: {}
-//     });
-// });
+// Error handler: CSRF token validation first, then generic errors
 app.use(function (err, req, res, next) {
+    if (err === invalidCsrfTokenError) {
+        console.warn('[CSRF] Invalid or missing CSRF token:', req.method, req.originalUrl);
+        req.flash('error', 'Phiên làm việc không hợp lệ, vui lòng thử lại.');
+        return res.redirect(req.get('Referer') || '/');
+    }
+
     const isDev = app.get('env') === 'development';
-
     console.error(err);
-
     res.status(err.status || 500);
-
     return res.render('./partials/error', {
         message: isDev ? err.message : 'Đã xảy ra lỗi, vui lòng thử lại sau.',
         error: isDev ? err : {}
