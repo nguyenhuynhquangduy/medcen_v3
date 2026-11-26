@@ -100,6 +100,7 @@ app.use(passport.session());
 app.use((req, res, next) => {
     res.locals.user = req.user || null;
     res.locals.isAuthenticated = req.isAuthenticated ? req.isAuthenticated() : false;
+    res.locals.currentPath = req.path;
     res.locals.moment = moment;
     res.locals.successMessages = req.flash('success');
     res.locals.errorMessages = req.flash('error');
@@ -114,7 +115,9 @@ app.engine('edge', (filePath, options, callback) => {
         .join('/');
 
     app.locals.edge
-        .render(template, options)
+        .createRenderer()
+        .share(options)
+        .render(template)
         .then(html => callback(null, html), callback);
 });
 

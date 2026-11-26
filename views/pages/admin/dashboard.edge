@@ -1,165 +1,165 @@
 @component('layouts/main', { title: title || 'Admin Dashboard - MEDCEN' })
-    @slot('main')
-    <div class="container-xl py-4">
-        <!-- Flash Messages -->
-        @if(errorMessages && errorMessages.length)
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                <i class="fas fa-exclamation-circle me-2"></i>
-                @each(msg in errorMessages)
-                    <span>{{ msg }}</span>
-                @end
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
+@slot('main')
+<div class="container-xl py-4">
+    <!-- Flash Messages -->
+    @if(errorMessages && errorMessages.length)
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-circle me-2"></i>
+        @each(msg in errorMessages)
+        <span>{{ msg }}</span>
         @end
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    @end
 
-        @if(successMessages && successMessages.length)
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                <i class="fas fa-check-circle me-2"></i>
-                @each(msg in successMessages)
-                    <span>{{ msg }}</span>
-                @end
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
+    @if(successMessages && successMessages.length)
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle me-2"></i>
+        @each(msg in successMessages)
+        <span>{{ msg }}</span>
         @end
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    @end
 
-        <!-- Page Header -->
-        <div class="page-header d-print-none mb-4">
-            <div class="row align-items-center">
-                <div class="col">
-                    <div class="page-pretitle text-success fw-bold">KHU VỰC QUẢN TRỊ</div>
-                    <h2 class="page-title">Dashboard Quản Trị Hệ Thống</h2>
-                </div>
-                <div class="col-auto ms-auto d-print-none">
-                    <a href="/profile" class="btn btn-outline-success">
-                        <i class="fas fa-id-card me-2"></i>Hồ sơ của tôi
-                    </a>
-                </div>
+    <!-- Page Header -->
+    <div class="page-header d-print-none mb-4">
+        <div class="row align-items-center">
+            <div class="col">
+                <div class="page-pretitle text-success fw-bold">KHU VỰC QUẢN TRỊ</div>
+                <h2 class="page-title">Dashboard Quản Trị Hệ Thống</h2>
             </div>
-        </div>
-
-        <!-- Summary Cards -->
-        <div class="row row-deck row-cards mb-4">
-            <div class="col-sm-6 col-lg-3">
-                <div class="card shadow-sm border-0">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center">
-                            <div class="subheader">Tổng tài khoản</div>
-                        </div>
-                        <div class="h1 mb-0 mt-2 text-primary">{{ stats.totalUsers }}</div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-sm-6 col-lg-3">
-                <div class="card shadow-sm border-0">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center">
-                            <div class="subheader">Đang hoạt động</div>
-                        </div>
-                        <div class="h1 mb-0 mt-2 text-success">{{ stats.activeUsers }}</div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-sm-6 col-lg-3">
-                <div class="card shadow-sm border-0">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center">
-                            <div class="subheader">Quản trị viên</div>
-                        </div>
-                        <div class="h1 mb-0 mt-2 text-warning">{{ stats.adminUsers }}</div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-sm-6 col-lg-3">
-                <div class="card shadow-sm border-0">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center">
-                            <div class="subheader">Đang bị khóa (10 phút)</div>
-                        </div>
-                        <div class="h1 mb-0 mt-2 text-danger">{{ stats.lockedUsers }}</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Users Table -->
-        <div class="card shadow-sm border-0">
-            <div class="card-header bg-white">
-                <h3 class="card-title fw-bold mb-0">
-                    <i class="fas fa-users-cog me-2 text-success"></i>Danh sách tài khoản hệ thống
-                </h3>
-            </div>
-            <div class="table-responsive">
-                <table class="table table-vcenter card-table table-hover">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Mã TK</th>
-                            <th>Tên đăng nhập</th>
-                            <th>Họ tên</th>
-                            <th>Phòng ban / Chức vụ</th>
-                            <th>Quyền</th>
-                            <th>Trạng thái</th>
-                            <th>Bảo mật đăng nhập</th>
-                            <th class="text-end">Thao tác</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @each(item in users)
-                            <tr>
-                                <td>{{ item.id }}</td>
-                                <td><span class="badge bg-light text-dark border">{{ item.MATK || '-' }}</span></td>
-                                <td class="fw-semibold">{{ item.username }}</td>
-                                <td>{{ item.fullname || '-' }}</td>
-                                <td>{{ item.tenPhongBan || '-' }} {{ item.chucVu ? `(${item.chucVu})` : '' }}</td>
-                                <td>
-                                    @if(item.admin === 1 || item.admin === true)
-                                        <span class="badge bg-warning text-dark">Admin</span>
-                                    @else
-                                        <span class="badge bg-secondary text-white">Nhân viên</span>
-                                    @end
-                                </td>
-                                <td>
-                                    @if(item.status === 'active')
-                                        <span class="badge bg-success text-white">Hoạt động</span>
-                                    @else
-                                        <span class="badge bg-danger text-white">{{ item.status || 'Khóa' }}</span>
-                                    @end
-                                </td>
-                                <td>
-                                    @if(item.isLocked)
-                                        <span class="badge bg-danger text-white">
-                                            <i class="fas fa-lock me-1"></i>Tạm khóa ({{ item.lockRemainingText }})
-                                        </span>
-                                    @elseif(item.failedLoginAttempts > 0)
-                                        <span class="badge bg-warning text-dark">
-                                            Sai {{ item.failedLoginAttempts }}/5 lần
-                                        </span>
-                                    @else
-                                        <span class="text-muted small">Bình thường</span>
-                                    @end
-                                </td>
-                                <td class="text-end">
-                                    @if(item.isLocked || item.failedLoginAttempts > 0)
-                                        <form action="/admin/users/{{ item.id }}/unlock" method="POST" class="d-inline">
-    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
-                                            <button type="submit" class="btn btn-sm btn-outline-success">
-                                                <i class="fas fa-unlock me-1"></i>Mở khóa
-                                            </button>
-                                        </form>
-                                    @else
-                                        <span class="text-muted small">-</span>
-                                    @end
-                                </td>
-                            </tr>
-                        @else
-                            <tr>
-                                <td colspan="9" class="text-center text-muted py-4">Chưa có tài khoản nào trong hệ thống.</td>
-                            </tr>
-                        @end
-                    </tbody>
-                </table>
+            <div class="col-auto ms-auto d-print-none">
+                <a href="/profile" class="btn btn-outline-success">
+                    <i class="fas fa-id-card me-2"></i>Hồ sơ của tôi
+                </a>
             </div>
         </div>
     </div>
-    @endslot
+
+    <!-- Summary Cards -->
+    <div class="row row-deck row-cards mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="subheader">Tổng tài khoản</div>
+                    </div>
+                    <div class="h1 mb-0 mt-2 text-primary">{{ stats.totalUsers }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="subheader">Đang hoạt động</div>
+                    </div>
+                    <div class="h1 mb-0 mt-2 text-success">{{ stats.activeUsers }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="subheader">Quản trị viên</div>
+                    </div>
+                    <div class="h1 mb-0 mt-2 text-warning">{{ stats.adminUsers }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="subheader">Đang bị khóa (10 phút)</div>
+                    </div>
+                    <div class="h1 mb-0 mt-2 text-danger">{{ stats.lockedUsers }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Users Table -->
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white">
+            <h3 class="card-title fw-bold mb-0">
+                <i class="fas fa-users-cog me-2 text-success"></i>Danh sách tài khoản hệ thống
+            </h3>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Mã TK</th>
+                        <th>Tên đăng nhập</th>
+                        <th>Họ tên</th>
+                        <th>Phòng ban / Chức vụ</th>
+                        <th>Quyền</th>
+                        <th>Trạng thái</th>
+                        <th>Bảo mật đăng nhập</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @each(item in users)
+                    <tr>
+                        <td>{{ item.id }}</td>
+                        <td><span class="badge bg-light text-dark border">{{ item.MATK || '-' }}</span></td>
+                        <td class="fw-semibold">{{ item.username }}</td>
+                        <td>{{ item.fullname || '-' }}</td>
+                        <td>{{ item.tenPhongBan || '-' }} {{ item.chucVu ? `(${item.chucVu})` : '' }}</td>
+                        <td>
+                            @if(item.admin === 1 || item.admin === true)
+                            <span class="badge bg-warning text-dark">Admin</span>
+                            @else
+                            <span class="badge bg-secondary text-white">Nhân viên</span>
+                            @end
+                        </td>
+                        <td>
+                            @if(item.status === 'active')
+                            <span class="badge bg-success text-white">Hoạt động</span>
+                            @else
+                            <span class="badge bg-danger text-white">{{ item.status || 'Khóa' }}</span>
+                            @end
+                        </td>
+                        <td>
+                            @if(item.isLocked)
+                            <span class="badge bg-danger text-white">
+                                <i class="fas fa-lock me-1"></i>Tạm khóa ({{ item.lockRemainingText }})
+                            </span>
+                            @elseif(item.failedLoginAttempts > 0)
+                            <span class="badge bg-warning text-dark">
+                                Sai {{ item.failedLoginAttempts }}/5 lần
+                            </span>
+                            @else
+                            <span class="text-muted small">Bình thường</span>
+                            @end
+                        </td>
+                        <td class="text-end">
+                            @if(item.isLocked || item.failedLoginAttempts > 0)
+                            <form action="/admin/users/{{ item.id }}/unlock" method="POST" class="d-inline">
+                                <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+                                <button type="submit" class="btn btn-sm btn-outline-success">
+                                    <i class="fas fa-unlock me-1"></i>Mở khóa
+                                </button>
+                            </form>
+                            @else
+                            <span class="text-muted small">-</span>
+                            @end
+                        </td>
+                    </tr>
+                    @else
+                    <tr>
+                        <td colspan="9" class="text-center text-muted py-4">Chưa có tài khoản nào trong hệ thống.</td>
+                    </tr>
+                    @end
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+@endslot
 @end
