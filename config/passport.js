@@ -8,7 +8,7 @@ module.exports = function (passport) {
         done(null, user.MATK ?? user.id);
     });
 
-    passport.deserializeUser(async (id, done) => {
+    passport.deserializeUser(async (MATK, done) => {
         try {
             const include = [];
             if (db.phanquyen && db.taikhoan_phanquyen) {
@@ -19,7 +19,7 @@ module.exports = function (passport) {
                 });
             }
 
-            const user = await db.taikhoan.findByPk(id, { include });
+            const user = await db.taikhoan.findByPk(MATK, { include });
             if (!user || user.isDelete || (user.status && user.status !== 'active')) {
                 return done(null, false);
             }

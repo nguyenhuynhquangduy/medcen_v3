@@ -23,7 +23,9 @@ const showInfo = (req, res, next) => {
         const user = req.user;
         // headers: JSON.stringify(req.headers, null, 2)
         const title = "Show Info"
-        console.log("user:", user);
+        console.log("session.passport:", req.session?.passport);
+        console.log("req.user:", req.user);
+        // console.log("req :", req);
         const contextDist = {
             ip,
             ip2,
