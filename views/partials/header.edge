@@ -19,6 +19,10 @@
     width: auto;
     object-fit: contain;
   }
+
+  #mainNav.collapse {
+    visibility: visible;
+  }
 </style>
 @end
 <!--header-->
@@ -28,7 +32,7 @@
       <div class="container-fluid">
         <a class="navbar-brand px-4" href="/">
           <img src="/images/ico/favicon.ico" alt="Logo" height="40" class="brand-logo me-2 rounded">
-          <span>CÔNG TY CỔ PHẦN MEDCEN</span></a>
+          <span>CÔNG TY CỔ PHẦN MEDCEN </span></a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
           aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation"><span
             class="navbar-toggler-icon"></span></button>
@@ -46,6 +50,7 @@
             </li>
             @if(isAuthenticated && user)
             @if(user.admin === 1 || user.admin === true)
+            <span class="badge bg-warning-lt text-warning">Admin</span>
             <li class="nav-item">
               <a class="nav-link text-white fs-6" href="/admin/dashboard">
                 <i class="fas fa-tachometer-alt me-1"></i>Dashboard

@@ -97,7 +97,10 @@
                         </div>
                     </div>
 
-                    <div class="card-footer bg-light d-flex justify-content-end py-3 px-4">
+                    <div class="card-footer bg-light d-flex justify-content-end gap-2 py-3 px-4">
+                        <button type="button" class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#changePasswordModal">
+                            <i class="fas fa-key me-2"></i>Đổi mật khẩu
+                        </button>
                         <form action="/logout" method="POST" class="m-0">
     <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                             <button type="submit" class="btn btn-outline-danger">
@@ -109,5 +112,103 @@
             </div>
         </div>
     </div>
+
+    <!-- Modal Đổi Mật Khẩu -->
+    <div class="modal fade" id="changePasswordModal" tabindex="-1" aria-labelledby="changePasswordModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <form id="changePasswordForm" action="/profile/change-password" method="POST">
+                    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+                    <div class="modal-header text-white" style="background: linear-gradient(90deg, #0b5718 0%, #0a8350 100%);">
+                        <h5 class="modal-title fw-bold text-white" id="changePasswordModalLabel">
+                            <i class="fas fa-key me-2"></i>Đổi mật khẩu
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <div id="changePasswordClientError" class="alert alert-danger d-none" role="alert"></div>
+                        <div class="mb-3">
+                            <label for="currentPassword" class="form-label fw-semibold">Mật khẩu cũ <span class="text-danger">*</span></label>
+                            <input type="password" class="form-control" id="currentPassword" name="currentPassword" required autocomplete="current-password" placeholder="Nhập mật khẩu hiện tại">
+                        </div>
+                        <div class="mb-3">
+                            <label for="newPassword" class="form-label fw-semibold">Mật khẩu mới <span class="text-danger">*</span></label>
+                            <input type="password" class="form-control" id="newPassword" name="newPassword" required minlength="6" autocomplete="new-password" placeholder="Nhập mật khẩu mới (tối thiểu 6 ký tự)">
+                        </div>
+                        <div class="mb-0">
+                            <label for="confirmPassword" class="form-label fw-semibold">Nhập lại mật khẩu <span class="text-danger">*</span></label>
+                            <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" required minlength="6" autocomplete="new-password" placeholder="Nhập lại mật khẩu mới">
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Bỏ qua</button>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save me-1"></i>Lưu
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    @pushTo('js')
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const modalEl = document.getElementById('changePasswordModal');
+            const formEl = document.getElementById('changePasswordForm');
+            const errorEl = document.getElementById('changePasswordClientError');
+            const currentInput = document.getElementById('currentPassword');
+            const newInput = document.getElementById('newPassword');
+            const confirmInput = document.getElementById('confirmPassword');
+
+            if (!modalEl || !formEl) return;
+
+            function showError(msg) {
+                errorEl.textContent = msg;
+                errorEl.classList.remove('d-none');
+            }
+
+            function clearError() {
+                errorEl.textContent = '';
+                errorEl.classList.add('d-none');
+            }
+
+            modalEl.addEventListener('hidden.bs.modal', function () {
+                formEl.reset();
+                clearError();
+            });
+
+            formEl.addEventListener('submit', function (e) {
+                clearError();
+                const currentVal = currentInput.value;
+                const newVal = newInput.value;
+                const confirmVal = confirmInput.value;
+
+                if (!currentVal || !newVal || !confirmVal) {
+                    e.preventDefault();
+                    showError('Vui lòng nhập đầy đủ các trường mật khẩu.');
+                    return;
+                }
+
+                if (!newVal.trim() || newVal.length < 6) {
+                    e.preventDefault();
+                    showError('Mật khẩu mới phải có ít nhất 6 ký tự và không được chỉ chứa khoảng trắng.');
+                    return;
+                }
+
+                if (newVal !== confirmVal) {
+                    e.preventDefault();
+                    showError('Mật khẩu mới và nhập lại mật khẩu không khớp.');
+                    return;
+                }
+
+                if (currentVal === newVal) {
+                    e.preventDefault();
+                    showError('Mật khẩu mới không được trùng với mật khẩu cũ.');
+                }
+            });
+        });
+    </script>
+    @end
     @endslot
 @end
