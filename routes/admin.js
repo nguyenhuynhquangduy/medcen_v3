@@ -3,6 +3,8 @@ const adminController = require('../controllers/adminController');
 const migrationController = require('../controllers/migrationController');
 const systemLogController = require('../controllers/systemLogController');
 const activityLogController = require('../controllers/activityLogController');
+const userAdminController = require('../controllers/userAdminController');
+const departmentController = require('../controllers/departmentController');
 const { ensureAdmin } = require('../middleware/auth');
 const logs = require('../utils/log');
 
@@ -18,6 +20,19 @@ router.get('/dashboard', ensureAdmin, adminController.getDashboard);
 router.post('/users/:id/unlock', ensureAdmin, adminController.unlockUser);
 
 router.use(logs);
+
+// User Management
+router.get('/users', ensureAdmin, userAdminController.index);
+router.post('/users', ensureAdmin, userAdminController.create);
+router.post('/users/:id/update', ensureAdmin, userAdminController.update);
+router.post('/users/:id/delete', ensureAdmin, userAdminController.destroy);
+router.post('/users/:id/unlock', ensureAdmin, userAdminController.unlock);
+
+// Department Management
+router.get('/departments', ensureAdmin, departmentController.index);
+router.post('/departments', ensureAdmin, departmentController.create);
+router.post('/departments/:id/update', ensureAdmin, departmentController.update);
+router.post('/departments/:id/delete', ensureAdmin, departmentController.destroy);
 
 
 

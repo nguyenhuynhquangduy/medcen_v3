@@ -1,0 +1,520 @@
+@component('layouts/main', { title: title || 'Quản lý tài khoản - MEDCEN' })
+@slot('main')
+<div class="container-xl py-4">
+    {{-- Flash Messages --}}
+    @if(errorMessages && errorMessages.length)
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="ti ti-alert-circle me-2"></i>
+        @each(msg in errorMessages)
+        <span>{{ msg }}</span>
+        @end
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    @end
+
+    @if(successMessages && successMessages.length)
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="ti ti-circle-check me-2"></i>
+        @each(msg in successMessages)
+        <span>{{ msg }}</span>
+        @end
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    @end
+
+    {{-- Page Header --}}
+    <div class="page-header d-print-none mb-4">
+        <div class="row align-items-center">
+            <div class="col">
+                <div class="page-pretitle text-primary fw-bold">QUẢN TRỊ HỆ THỐNG</div>
+                <h2 class="page-title">Quản Lý Tài Khoản</h2>
+            </div>
+            <div class="col-auto ms-auto d-print-none d-flex gap-2">
+                <a href="/admin/departments" class="btn btn-outline-secondary">
+                    <i class="ti ti-building me-1"></i>Quản lý phòng ban
+                </a>
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createUserModal">
+                    <i class="ti ti-user-plus me-1"></i>Tạo tài khoản
+                </button>
+            </div>
+        </div>
+    </div>
+
+    {{-- Summary Cards --}}
+    <div class="row row-deck row-cards mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <div class="subheader">Tổng tài khoản (hiển thị)</div>
+                    <div class="h1 mb-0 mt-2 text-primary">{{ stats.total }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <div class="subheader">Đang hoạt động</div>
+                    <div class="h1 mb-0 mt-2 text-success">{{ stats.active }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <div class="subheader">Nghỉ việc / Ngừng</div>
+                    <div class="h1 mb-0 mt-2 text-danger">{{ stats.inactive }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <div class="subheader">Quản trị viên</div>
+                    <div class="h1 mb-0 mt-2 text-warning">{{ stats.admins }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Filter Bar --}}
+    <div class="card shadow-sm border-0 mb-3">
+        <div class="card-body py-3">
+            <form action="/admin/users" method="GET" class="row g-2 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label mb-1">Tìm kiếm</label>
+                    <input type="text" name="q" class="form-control" value="{{ filters.q }}"
+                        placeholder="Username, họ tên, email, SĐT, chức vụ...">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label mb-1">Phòng ban</label>
+                    <select name="mapb" class="form-select">
+                        <option value="">-- Tất cả phòng ban --</option>
+                        @each(dept in departments)
+                        <option value="{{ dept.MAPB }}" {{ filters.mapb === dept.MAPB ? 'selected' : '' }}>
+                            {{ dept.tenPhongBan }} ({{ dept.MAPB }})
+                        </option>
+                        @end
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label mb-1">Trạng thái</label>
+                    <select name="status" class="form-select">
+                        <option value="">-- Tất cả trạng thái --</option>
+                        @each(opt in statusOptions)
+                        <option value="{{ opt.value }}" {{ filters.status === opt.value ? 'selected' : '' }}>
+                            {{ opt.label }}
+                        </option>
+                        @end
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="ti ti-search me-1"></i>Lọc
+                    </button>
+                    <a href="/admin/users" class="btn btn-outline-secondary" title="Xóa bộ lọc">
+                        <i class="ti ti-x"></i>
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {{-- Users Table --}}
+    <div class="card shadow-sm border-0">
+        <div class="card-header">
+            <h3 class="card-title fw-bold mb-0">
+                <i class="ti ti-users me-2 text-primary"></i>Danh sách tài khoản
+            </h3>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table table-hover">
+                <thead>
+                    <tr>
+                        <th>Mã TK</th>
+                        <th>Tên đăng nhập</th>
+                        <th>Họ tên</th>
+                        <th>Liên hệ</th>
+                        <th>Phòng ban (MAPB)</th>
+                        <th>Chức vụ</th>
+                        <th>Quyền</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if(users.length === 0)
+                    <tr>
+                        <td colspan="9" class="text-center text-muted py-4">
+                            Không có tài khoản nào phù hợp.
+                        </td>
+                    </tr>
+                    @else
+                    @each(item in users)
+                    <tr>
+                        <td><span class="badge bg-light text-dark border">{{ item.MATK }}</span></td>
+                        <td>
+                            <div class="fw-semibold">{{ item.username }}</div>
+                            @if(item.isLocked)
+                            <span class="badge bg-danger-lt text-danger mt-1">
+                                <i class="ti ti-lock me-1"></i>Tạm khóa ({{ item.lockRemainingText }})
+                            </span>
+                            @end
+                        </td>
+                        <td>{{ item.fullname || '-' }}</td>
+                        <td>
+                            @if(item.email || item.phone)
+                            <div class="small">{{ item.email || '' }}</div>
+                            <div class="small text-muted">{{ item.phone || '' }}</div>
+                            @else
+                            <span class="text-muted">-</span>
+                            @end
+                        </td>
+                        <td>
+                            @if(item.tenPhongBan || item.MAPB)
+                            <div>{{ item.tenPhongBan || '-' }}</div>
+                            <div class="small text-muted">MAPB: {{ item.MAPB || '-' }}</div>
+                            @else
+                            <span class="text-muted">-</span>
+                            @end
+                        </td>
+                        <td>{{ item.chucVu || 'Nhân viên' }}</td>
+                        <td>
+                            @if(item.admin === 1 || item.admin === true)
+                            <span class="badge bg-warning-lt text-warning">Admin</span>
+                            @else
+                            <span class="badge bg-secondary-lt text-secondary">Nhân viên</span>
+                            @end
+                        </td>
+                        <td>
+                            @if(item.status === 'active')
+                            <span class="badge bg-success-lt text-success">Đang hoạt động</span>
+                            @elseif(item.status === 'inactive')
+                            <span class="badge bg-danger-lt text-danger">Nghỉ việc / Ngừng</span>
+                            @else
+                            <span class="badge bg-warning-lt text-warning">{{ item.status || 'Khác' }}</span>
+                            @end
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-1">
+                                @if(item.isLocked || item.failedLoginAttempts > 0)
+                                <form action="/admin/users/{{ item.MATK }}/unlock" method="POST" class="d-inline">
+                                    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-success" title="Mở khóa đăng nhập">
+                                        <i class="ti ti-lock-open"></i>
+                                    </button>
+                                </form>
+                                @end
+                                <button type="button" class="btn btn-sm btn-outline-primary btn-edit-user"
+                                    data-bs-toggle="modal" data-bs-target="#editUserModal"
+                                    data-matk="{{ item.MATK }}"
+                                    data-username="{{ item.username }}"
+                                    data-fullname="{{ item.fullname || '' }}"
+                                    data-email="{{ item.email || '' }}"
+                                    data-phone="{{ item.phone || '' }}"
+                                    data-address="{{ item.address || '' }}"
+                                    data-mapb="{{ item.MAPB || '' }}"
+                                    data-chucvu="{{ item.chucVu || 'Nhân viên' }}"
+                                    data-status="{{ item.status || 'active' }}"
+                                    data-admin="{{ (item.admin === 1 || item.admin === true) ? '1' : '0' }}"
+                                    title="Sửa tài khoản">
+                                    <i class="ti ti-edit me-1"></i>Sửa
+                                </button>
+                                @if(user && Number(user.MATK) !== Number(item.MATK))
+                                <button type="button" class="btn btn-sm btn-outline-danger btn-delete-user"
+                                    data-bs-toggle="modal" data-bs-target="#deleteUserModal"
+                                    data-matk="{{ item.MATK }}"
+                                    data-username="{{ item.username }}"
+                                    title="Xóa tài khoản">
+                                    <i class="ti ti-trash me-1"></i>Xóa
+                                </button>
+                                @end
+                            </div>
+                        </td>
+                    </tr>
+                    @end
+                    @end
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{{-- Modal Tạo Tài Khoản --}}
+<div class="modal modal-blur fade" id="createUserModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <form action="/admin/users" method="POST">
+                <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="ti ti-user-plus me-2"></i>Tạo tài khoản mới</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label required">Tên đăng nhập (username)</label>
+                            <input type="text" name="username" class="form-control" required placeholder="Nhập username...">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label required">Mật khẩu (password)</label>
+                            <input type="password" name="password" class="form-control" required placeholder="Nhập mật khẩu...">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Họ và tên</label>
+                            <input type="text" name="fullname" class="form-control" placeholder="Không bắt buộc">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="email" class="form-control" placeholder="Không bắt buộc">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Số điện thoại</label>
+                            <input type="text" name="phone" class="form-control" placeholder="Không bắt buộc">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Địa chỉ</label>
+                            <input type="text" name="address" class="form-control" placeholder="Không bắt buộc">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phòng ban</label>
+                            <select name="MAPB" id="createDeptSelect" class="form-select">
+                                <option value="">-- Để trống --</option>
+                                @each(dept in departments)
+                                <option value="{{ dept.MAPB }}">{{ dept.tenPhongBan }}</option>
+                                @end
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Mã phòng ban (MAPB)</label>
+                            <input type="text" id="createMapbPreview" class="form-control" readonly
+                                placeholder="Tự động điền theo phòng ban">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Chức vụ</label>
+                            <input type="text" name="chucVu" class="form-control" value="Nhân viên" placeholder="Mặc định: Nhân viên">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Trạng thái</label>
+                            <select name="status" class="form-select">
+                                @each(opt in statusOptions)
+                                <option value="{{ opt.value }}" {{ opt.value === 'active' ? 'selected' : '' }}>
+                                    {{ opt.label }}
+                                </option>
+                                @end
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Phân quyền</label>
+                            <select name="admin" class="form-select">
+                                <option value="0" selected>Nhân viên</option>
+                                <option value="1">Quản trị viên (Admin)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-link link-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="ti ti-check me-1"></i>Tạo tài khoản
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{{-- Modal Sửa Tài Khoản --}}
+<div class="modal modal-blur fade" id="editUserModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <form id="editUserForm" action="" method="POST">
+                <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="ti ti-edit me-2"></i>Cập nhật tài khoản</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label required">Tên đăng nhập (username)</label>
+                            <input type="text" name="username" id="editUsername" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Mật khẩu mới</label>
+                            <input type="password" name="password" id="editPassword" class="form-control"
+                                placeholder="Để trống nếu không đổi mật khẩu">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Họ và tên</label>
+                            <input type="text" name="fullname" id="editFullname" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="email" id="editEmail" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Số điện thoại</label>
+                            <input type="text" name="phone" id="editPhone" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Địa chỉ</label>
+                            <input type="text" name="address" id="editAddress" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phòng ban</label>
+                            <select name="MAPB" id="editDeptSelect" class="form-select">
+                                <option value="">-- Để trống --</option>
+                                @each(dept in departments)
+                                <option value="{{ dept.MAPB }}">{{ dept.tenPhongBan }}</option>
+                                @end
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Mã phòng ban (MAPB)</label>
+                            <input type="text" id="editMapbPreview" class="form-control" readonly
+                                placeholder="Tự động điền theo phòng ban">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Chức vụ</label>
+                            <input type="text" name="chucVu" id="editChucVu" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Trạng thái</label>
+                            <select name="status" id="editStatus" class="form-select">
+                                @each(opt in statusOptions)
+                                <option value="{{ opt.value }}">{{ opt.label }}</option>
+                                @end
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Phân quyền</label>
+                            <select name="admin" id="editAdmin" class="form-select">
+                                <option value="0">Nhân viên</option>
+                                <option value="1">Quản trị viên (Admin)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-link link-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="ti ti-device-floppy me-1"></i>Lưu thay đổi
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{{-- Modal Xóa Tài Khoản --}}
+<div class="modal modal-blur fade" id="deleteUserModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+        <div class="modal-content">
+            <form id="deleteUserForm" action="" method="POST">
+                <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+                <div class="modal-status bg-danger"></div>
+                <div class="modal-body text-center py-4">
+                    <i class="ti ti-alert-triangle text-danger" style="font-size: 42px;"></i>
+                    <h3 class="mt-2">Xác nhận xóa tài khoản?</h3>
+                    <div class="text-muted">
+                        Bạn có chắc muốn xóa thật tài khoản <strong id="deleteUsernameLabel"></strong> khỏi hệ thống?
+                        Hành động này không thể hoàn tác.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <div class="w-100">
+                        <div class="row">
+                            <div class="col">
+                                <button type="button" class="btn w-100" data-bs-dismiss="modal">Hủy</button>
+                            </div>
+                            <div class="col">
+                                <button type="submit" class="btn btn-danger w-100">Xóa tài khoản</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@pushTo('js')
+<script>
+    (function () {
+        function bindDeptPreview(selectId, previewId) {
+            var selectEl = document.getElementById(selectId);
+            var previewEl = document.getElementById(previewId);
+            if (!selectEl || !previewEl) return;
+            var sync = function () {
+                previewEl.value = selectEl.value || '';
+            };
+            selectEl.addEventListener('change', sync);
+            sync();
+        }
+
+        function populateEditUser(btn) {
+            if (!btn) return;
+            var ds = btn.dataset;
+            document.getElementById('editUserForm').action = '/admin/users/' + ds.matk + '/update';
+            document.getElementById('editUsername').value = ds.username || '';
+            document.getElementById('editPassword').value = '';
+            document.getElementById('editFullname').value = ds.fullname || '';
+            document.getElementById('editEmail').value = ds.email || '';
+            document.getElementById('editPhone').value = ds.phone || '';
+            document.getElementById('editAddress').value = ds.address || '';
+
+            var deptSelect = document.getElementById('editDeptSelect');
+            deptSelect.value = ds.mapb || '';
+            document.getElementById('editMapbPreview').value = deptSelect.value || ds.mapb || '';
+
+            document.getElementById('editChucVu').value = ds.chucvu || 'Nhân viên';
+
+            var statusSelect = document.getElementById('editStatus');
+            var targetStatus = ds.status || 'active';
+            if (!Array.from(statusSelect.options).some(function (opt) { return opt.value === targetStatus; })) {
+                var customOpt = document.createElement('option');
+                customOpt.value = targetStatus;
+                customOpt.textContent = targetStatus;
+                statusSelect.appendChild(customOpt);
+            }
+            statusSelect.value = targetStatus;
+
+            document.getElementById('editAdmin').value = ds.admin || '0';
+        }
+
+        function populateDeleteUser(btn) {
+            if (!btn) return;
+            var ds = btn.dataset;
+            document.getElementById('deleteUserForm').action = '/admin/users/' + ds.matk + '/delete';
+            document.getElementById('deleteUsernameLabel').textContent = ds.username || '';
+        }
+
+        bindDeptPreview('createDeptSelect', 'createMapbPreview');
+        bindDeptPreview('editDeptSelect', 'editMapbPreview');
+
+        var editModalEl = document.getElementById('editUserModal');
+        if (editModalEl) {
+            editModalEl.addEventListener('show.bs.modal', function (event) {
+                populateEditUser(event.relatedTarget);
+            });
+        }
+
+        var deleteModalEl = document.getElementById('deleteUserModal');
+        if (deleteModalEl) {
+            deleteModalEl.addEventListener('show.bs.modal', function (event) {
+                populateDeleteUser(event.relatedTarget);
+            });
+        }
+
+        document.addEventListener('click', function (event) {
+            var editBtn = event.target.closest('.btn-edit-user');
+            if (editBtn) populateEditUser(editBtn);
+
+            var deleteBtn = event.target.closest('.btn-delete-user');
+            if (deleteBtn) populateDeleteUser(deleteBtn);
+        });
+    })();
+</script>
+@end
+@end
+@end

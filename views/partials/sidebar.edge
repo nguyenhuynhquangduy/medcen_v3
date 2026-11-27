@@ -342,6 +342,22 @@
                     </a>
                 </li>
                 <li>
+                    <a href="/admin/users"
+                        class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/admin/users') ? 'active' : '' }}"
+                        title="Quản lý tài khoản">
+                        <i class="ti ti-users"></i>
+                        <span class="sidebar-hide-collapsed">Quản lý tài khoản</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/departments"
+                        class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/admin/departments') ? 'active' : '' }}"
+                        title="Quản lý phòng ban">
+                        <i class="ti ti-building"></i>
+                        <span class="sidebar-hide-collapsed">Quản lý phòng ban</span>
+                    </a>
+                </li>
+                <li>
                     <a href="/admin/migrations"
                         class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/admin/migrations') ? 'active' : '' }}"
                         title="Migration Monitor">
