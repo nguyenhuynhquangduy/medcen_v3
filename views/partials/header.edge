@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="/css/layout.css">
 <script src="/js/jquery.min.js"></script>
 <script src="/js/bootstrap.bundle.min.js"></script>
+
 <style>
   .navbar-medcen {
     background: linear-gradient(90deg, #0b5718 0%, #0a8350 100%);
@@ -50,11 +51,9 @@
             </li>
             @if(isAuthenticated && user)
             @if(user.admin === 1 || user.admin === true)
-            <span class="badge bg-warning-lt text-warning">Admin</span>
             <li class="nav-item">
               <a class="nav-link text-white fs-6" href="/admin/dashboard">
                 <i class="fas fa-tachometer-alt me-1"></i>Dashboard
-              </a>
             </li>
             <li class="nav-item">
               <a class="nav-link text-white fs-6" href="/admin/migrations">

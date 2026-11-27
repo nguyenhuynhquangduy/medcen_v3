@@ -41,9 +41,12 @@
     <link rel="stylesheet" href="/tabler/css/tabler.min.css">
     <link rel="stylesheet" href="/tabler-icons/tabler-icons.min.css">
     <link rel="stylesheet" href="/assets/app.css">
+    <link rel="stylesheet" href="/css/jquery-ui.css">
     <script src="/htmx/htmx.min.js"></script>
+    <script src="/js/jquery.min.js"></script>
     <script defer src="/alpine/cdn.min.js"></script>
     <script src="/tabler/js/tabler.min.js"></script>
+
     @stack('css')
 </head>
 
@@ -53,7 +56,7 @@
     <div class="page medcen-page-shell">
         {{-- Left Sidebar: chỉ hiển thị khi trang con truyền @slot('leftSidebar') --}}
         @if($slots.leftSidebar)
-            {{{ await $slots.leftSidebar() }}}
+        {{{ await $slots.leftSidebar() }}}
         @end
 
         <div class="page-wrapper">

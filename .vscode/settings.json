@@ -1,0 +1,8 @@
+{
+  "files.associations": {
+    "*.edge": "html"
+  },
+  "emmet.includeLanguages": {
+    "edge": "html"
+  }
+}
