@@ -1,4 +1,6 @@
 const { Op } = require('sequelize');
+const ExcelJS = require('exceljs');
+const moment = require('moment');
 const db = require('../db/models');
 const systemLogger = require('../services/logger.service');
 
@@ -18,23 +20,125 @@ function parseAction(actionStr = '') {
 }
 
 /**
- * Parse chuỗi JSON additionalInfo an toàn để hiển thị IP và payload.
+ * Parse chuỗi JSON additionalInfo an toàn để hiển thị IP, payload rút gọn và JSON đầy đủ.
  */
 function parseAdditionalInfo(raw) {
-    if (!raw) return { ip: '-', formatted: '' };
+    if (!raw) return { ip: '-', formatted: '', inlinePayload: '' };
     try {
         const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
         const ip = parsed.ip || '-';
+        const parts = [];
+        for (const key of ['query', 'params', 'body']) {
+            const val = parsed[key];
+            if (val && typeof val === 'object' && Object.keys(val).length > 0) {
+                parts.push(`${key}=${JSON.stringify(val)}`);
+            }
+        }
         return {
             ip,
-            formatted: JSON.stringify(parsed, null, 2)
+            formatted: JSON.stringify(parsed, null, 2),
+            inlinePayload: parts.join(' · ')
         };
     } catch {
         return {
             ip: '-',
-            formatted: String(raw)
+            formatted: String(raw),
+            inlinePayload: String(raw)
         };
     }
+}
+
+/**
+ * Parse chuỗi ngày/giờ (YYYY-MM-DD hoặc YYYY-MM-DDTHH:mm) thành Date.
+ */
+function parseDateBound(value, isEnd) {
+    if (!value || typeof value !== 'string') return null;
+    const trimmed = value.trim();
+    if (!trimmed) return null;
+
+    const parsed = new Date(trimmed);
+    if (Number.isNaN(parsed.getTime())) return null;
+
+    if (isEnd) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+            parsed.setHours(23, 59, 59, 999);
+        } else if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(trimmed)) {
+            parsed.setSeconds(59, 999);
+        }
+    }
+    return parsed;
+}
+
+/**
+ * Tạo điều kiện lọc Sequelize và URLSearchParams dùng chung cho trang danh sách và xuất Excel.
+ */
+function buildFilterContext(query = {}) {
+    const userId = query.userId || 'all';
+    const method = (query.method || 'all').toUpperCase();
+    const search = (query.search || '').trim();
+    const fromDate = query.fromDate || '';
+    const toDate = query.toDate || '';
+
+    const where = {};
+
+    if (userId !== 'all') {
+        const parsedId = parseInt(userId, 10);
+        if (!Number.isNaN(parsedId)) {
+            where.MATK = parsedId;
+        }
+    }
+
+    if (method !== 'ALL') {
+        where.action = { [Op.like]: `${method} %` };
+    }
+
+    const fromBound = parseDateBound(fromDate, false);
+    const toBound = parseDateBound(toDate, true);
+    if (fromBound || toBound) {
+        where.timestamp = {};
+        if (fromBound) where.timestamp[Op.gte] = fromBound;
+        if (toBound) where.timestamp[Op.lte] = toBound;
+    }
+
+    if (search) {
+        where[Op.or] = [
+            { action: { [Op.like]: `%${search}%` } },
+            { additionalInfo: { [Op.like]: `%${search}%` } }
+        ];
+    }
+
+    const baseParams = new URLSearchParams();
+    if (userId !== 'all') baseParams.set('userId', userId);
+    if (method !== 'ALL') baseParams.set('method', method);
+    if (search) baseParams.set('search', search);
+    if (fromDate) baseParams.set('fromDate', fromDate);
+    if (toDate) baseParams.set('toDate', toDate);
+
+    return {
+        where,
+        filters: { userId, method, search, fromDate, toDate },
+        baseParams
+    };
+}
+
+/**
+ * Chuẩn hóa danh sách log kèm thông tin tài khoản và payload.
+ */
+function mapActivityRows(rows, userMap) {
+    return rows.map(row => {
+        const plain = row.toJSON();
+        const parsedAction = parseAction(plain.action);
+        const info = parseAdditionalInfo(plain.additionalInfo);
+        return {
+            ...plain,
+            taikhoan: plain.MATK ? (userMap.get(plain.MATK) || null) : null,
+            method: parsedAction.method,
+            actionPath: parsedAction.path,
+            ip: info.ip,
+            formattedInfo: info.formatted,
+            inlinePayload: info.inlinePayload
+        };
+    });
 }
 
 /**
@@ -42,44 +146,10 @@ function parseAdditionalInfo(raw) {
  */
 const index = async (req, res) => {
     try {
-        const userId = req.query.userId || 'all';
-        const method = (req.query.method || 'all').toUpperCase();
-        const search = (req.query.search || '').trim();
-        const fromDate = req.query.fromDate || '';
-        const toDate = req.query.toDate || '';
+        const { where, filters, baseParams } = buildFilterContext(req.query);
         const page = Math.max(1, parseInt(req.query.page, 10) || 1);
-        const limit = 30;
+        const limit = 40;
         const offset = (page - 1) * limit;
-
-        const where = {};
-
-        if (userId !== 'all') {
-            const parsedId = parseInt(userId, 10);
-            if (!Number.isNaN(parsedId)) {
-                where.MATK = parsedId;
-            }
-        }
-
-        if (method !== 'ALL') {
-            where.action = { [Op.like]: `${method} %` };
-        }
-
-        if (fromDate || toDate) {
-            where.timestamp = {};
-            if (fromDate) {
-                where.timestamp[Op.gte] = new Date(`${fromDate}T00:00:00`);
-            }
-            if (toDate) {
-                where.timestamp[Op.lte] = new Date(`${toDate}T23:59:59`);
-            }
-        }
-
-        if (search) {
-            where[Op.or] = [
-                { action: { [Op.like]: `%${search}%` } },
-                { additionalInfo: { [Op.like]: `%${search}%` } }
-            ];
-        }
 
         const startOfToday = new Date();
         startOfToday.setHours(0, 0, 0, 0);
@@ -120,34 +190,16 @@ const index = async (req, res) => {
 
         const userList = users.map(u => u.toJSON());
         const userMap = new Map(userList.map(u => [u.MATK, u]));
-
-        const logs = rows.map(row => {
-            const plain = row.toJSON();
-            const parsedAction = parseAction(plain.action);
-            const info = parseAdditionalInfo(plain.additionalInfo);
-            return {
-                ...plain,
-                taikhoan: plain.MATK ? (userMap.get(plain.MATK) || null) : null,
-                method: parsedAction.method,
-                actionPath: parsedAction.path,
-                ip: info.ip,
-                formattedInfo: info.formatted
-            };
-        });
+        const logs = mapActivityRows(rows, userMap);
 
         const totalPages = Math.max(1, Math.ceil(count / limit));
-        const baseParams = new URLSearchParams();
-        if (userId !== 'all') baseParams.set('userId', userId);
-        if (method !== 'ALL') baseParams.set('method', method);
-        if (search) baseParams.set('search', search);
-        if (fromDate) baseParams.set('fromDate', fromDate);
-        if (toDate) baseParams.set('toDate', toDate);
-
         const buildPageUrl = (targetPage) => {
             const p = new URLSearchParams(baseParams);
             p.set('page', String(targetPage));
             return `/admin/activity-logs?${p.toString()}`;
         };
+
+        const exportQuery = baseParams.toString();
 
         return res.render('pages/admin/activity-logs', {
             title: 'Nhật ký hành vi người dùng - MEDCEN',
@@ -159,12 +211,10 @@ const index = async (req, res) => {
                 writeCount,
                 distinctUsers
             },
-            filters: {
-                userId,
-                method,
-                search,
-                fromDate,
-                toDate
+            filters,
+            urls: {
+                refresh: `/admin/activity-logs${exportQuery ? `?${exportQuery}` : ''}`,
+                exportExcel: `/admin/activity-logs/export${exportQuery ? `?${exportQuery}` : ''}`
             },
             pagination: {
                 page,
@@ -180,6 +230,108 @@ const index = async (req, res) => {
         systemLogger.logError('ACTIVITY_LOG', 'Không thể tải trang nhật ký hành vi người dùng', err);
         req.flash('error', 'Không thể tải nhật ký hành vi người dùng.');
         return res.redirect('/admin/dashboard');
+    }
+};
+
+/**
+ * GET /admin/activity-logs/export — Xuất nhật ký hành vi người dùng ra file Excel (.xlsx)
+ */
+const exportExcel = async (req, res) => {
+    try {
+        const { where } = buildFilterContext(req.query);
+
+        const [rows, users] = await Promise.all([
+            db.log.findAll({
+                where,
+                order: [['timestamp', 'DESC'], ['id', 'DESC']]
+            }),
+            db.taikhoan.findAll({
+                where: { isDelete: false },
+                attributes: ['MATK', 'username', 'fullname', 'admin', 'tenPhongBan']
+            })
+        ]);
+
+        const userMap = new Map(users.map(u => {
+            const plain = u.toJSON();
+            return [plain.MATK, plain];
+        }));
+        const logs = mapActivityRows(rows, userMap);
+
+        const workbook = new ExcelJS.Workbook();
+        workbook.creator = 'MEDCEN System';
+        workbook.created = new Date();
+
+        const sheet = workbook.addWorksheet('Activity Logs', {
+            views: [{ state: 'frozen', ySplit: 1 }]
+        });
+
+        sheet.columns = [
+            { header: 'STT', key: 'stt', width: 7 },
+            { header: 'Thời gian', key: 'timestamp', width: 22 },
+            { header: 'Tài khoản', key: 'username', width: 18 },
+            { header: 'Họ tên', key: 'fullname', width: 24 },
+            { header: 'Method', key: 'method', width: 11 },
+            { header: 'Đường dẫn / Hành động', key: 'actionPath', width: 45 },
+            { header: 'IP', key: 'ip', width: 18 },
+            { header: 'Chi tiết (JSON)', key: 'formattedInfo', width: 60 }
+        ];
+
+        const headerRow = sheet.getRow(1);
+        headerRow.height = 24;
+        headerRow.eachCell((cell) => {
+            cell.font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 11 };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF198754' } };
+            cell.alignment = { vertical: 'middle', horizontal: 'center' };
+            cell.border = {
+                top: { style: 'thin', color: { argb: 'FF146C43' } },
+                bottom: { style: 'thin', color: { argb: 'FF146C43' } }
+            };
+        });
+
+        const methodStyles = {
+            GET: { color: 'FF1D4ED8', bg: 'FFEFF6FF' },
+            POST: { color: 'FF15803D', bg: 'FFECFDF5' },
+            PUT: { color: 'FFB45309', bg: 'FFFEF3C7' },
+            PATCH: { color: 'FFB45309', bg: 'FFFEF3C7' },
+            DELETE: { color: 'FFB91C1C', bg: 'FFFEF2F2' }
+        };
+
+        logs.forEach((item, idx) => {
+            const row = sheet.addRow({
+                stt: idx + 1,
+                timestamp: item.timestamp ? moment(item.timestamp).format('DD/MM/YYYY HH:mm:ss') : '-',
+                username: item.taikhoan ? item.taikhoan.username : (item.MATK ? `MATK #${item.MATK}` : 'Khách'),
+                fullname: item.taikhoan ? (item.taikhoan.fullname || item.taikhoan.username) : '-',
+                method: item.method || '-',
+                actionPath: item.actionPath || '-',
+                ip: item.ip || '-',
+                formattedInfo: item.formattedInfo || ''
+            });
+
+            row.alignment = { vertical: 'top', wrapText: true };
+            row.getCell('stt').alignment = { vertical: 'top', horizontal: 'center' };
+            row.getCell('timestamp').alignment = { vertical: 'top', horizontal: 'center' };
+            row.getCell('method').alignment = { vertical: 'top', horizontal: 'center' };
+            row.getCell('ip').alignment = { vertical: 'top', horizontal: 'center' };
+
+            const style = methodStyles[item.method];
+            if (style) {
+                const methodCell = row.getCell('method');
+                methodCell.font = { bold: true, color: { argb: style.color } };
+                methodCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: style.bg } };
+            }
+        });
+
+        const exportFileName = `activity-logs-${moment().format('YYYYMMDD-HHmmss')}.xlsx`;
+        res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        res.setHeader('Content-Disposition', `attachment; filename="${exportFileName}"`);
+
+        await workbook.xlsx.write(res);
+        return res.end();
+    } catch (err) {
+        systemLogger.logError('ACTIVITY_LOG', 'Không thể xuất file Excel nhật ký hành vi', err);
+        req.flash('error', 'Không thể xuất file Excel nhật ký hành vi.');
+        return res.redirect('/admin/activity-logs');
     }
 };
 
@@ -215,5 +367,6 @@ const clear = async (req, res) => {
 
 module.exports = {
     index,
+    exportExcel,
     clear
 };

@@ -3,94 +3,157 @@
 @pushTo('css')
 <style>
     .activity-stat-card {
-        border-radius: 12px;
+        border-radius: 10px;
         transition: transform 0.15s ease;
     }
-
     .activity-stat-card:hover {
-        transform: translateY(-2px);
+        transform: translateY(-1px);
     }
-
     .activity-stat-icon {
-        width: 46px;
-        height: 46px;
-        border-radius: 10px;
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 22px;
+        font-size: 17px;
         flex-shrink: 0;
     }
-
-    .activity-json-pre {
+    .activity-table-compact {
+        font-size: 12.5px;
+        line-height: 1.3;
+        table-layout: fixed;
+        width: 100%;
+    }
+    .activity-table-compact thead th {
+        padding: 0.4rem 0.55rem;
+        font-size: 11px;
+        letter-spacing: 0.03em;
+        white-space: nowrap;
+    }
+    .activity-table-compact tbody.activity-entry-group td {
+        padding: 0.28rem 0.55rem;
+        vertical-align: middle;
+    }
+    .activity-ts {
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
         font-size: 12px;
-        line-height: 1.5;
-        white-space: pre-wrap;
-        word-break: break-word;
-        max-height: 280px;
-        overflow-y: auto;
-        border-radius: 8px;
-        padding: 10px 12px;
-        margin: 0;
+        white-space: nowrap;
     }
-
+    .activity-badge-xs {
+        font-size: 10.5px;
+        padding: 0.18rem 0.42rem;
+        line-height: 1.1;
+    }
+    .activity-user-cell {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .activity-path-cell {
+        overflow: hidden;
+    }
+    .activity-path-inline {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-width: 0;
+    }
     .action-path-text {
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-        font-size: 13px;
-        word-break: break-all;
+        font-size: 12px;
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        flex: 0 1 auto;
+        max-width: 58%;
+    }
+    .activity-payload-inline {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 11.5px;
+        color: var(--tblr-secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+    .activity-detail-row td {
+        padding: 0.55rem 0.75rem !important;
+        background-color: rgba(var(--tblr-secondary-rgb), 0.04);
+    }
+    .activity-json-pre {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 11.5px;
+        line-height: 1.4;
+        white-space: pre-wrap;
+        word-break: break-word;
+        max-height: 260px;
+        overflow-y: auto;
+        border-radius: 6px;
+        padding: 8px 10px;
+        margin: 0;
+    }
+    .activity-btn-xs {
+        padding: 0.12rem 0.42rem;
+        font-size: 11.5px;
+        line-height: 1.3;
     }
 </style>
 @end
 
-<div class="container-xl py-4">
+<div class="container-fluid px-3 px-lg-4 py-3">
     {{-- Flash Messages --}}
     @if(errorMessages && errorMessages.length)
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        <i class="ti ti-alert-circle me-2"></i>
-        @each(msg in errorMessages)
-        <span>{{ msg }}</span>
-        @end
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
+        <div class="alert alert-danger alert-dismissible fade show py-2 mb-2" role="alert">
+            <i class="ti ti-alert-circle me-2"></i>
+            @each(msg in errorMessages)
+                <span>{{ msg }}</span>
+            @end
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
     @end
     @if(successMessages && successMessages.length)
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        <i class="ti ti-circle-check me-2"></i>
-        @each(msg in successMessages)
-        <span>{{ msg }}</span>
-        @end
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
+        <div class="alert alert-success alert-dismissible fade show py-2 mb-2" role="alert">
+            <i class="ti ti-circle-check me-2"></i>
+            @each(msg in successMessages)
+                <span>{{ msg }}</span>
+            @end
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
     @end
 
-    {{-- Page Header --}}
-    <div class="page-header d-print-none mb-4">
+    {{-- Compact Page Header --}}
+    <div class="page-header d-print-none mb-2">
         <div class="row align-items-center g-2">
             <div class="col">
-                <div class="page-pretitle text-success fw-bold">KHU VỰC QUẢN TRỊ</div>
-                <h2 class="page-title">
-                    <i class="ti ti-history me-2 text-success"></i>Nhật ký hành vi người dùng
-                </h2>
-                <p class="text-muted mb-0 small">
-                    Theo dõi lịch sử truy cập, thao tác request, địa chỉ IP và dữ liệu gửi lên từ người dùng (bảng
-                    <code>logs</code>)
-                </p>
+                <div class="d-flex flex-wrap align-items-baseline gap-2">
+                    <h2 class="page-title mb-0">
+                        <i class="ti ti-history me-1 text-success"></i>Nhật ký hành vi người dùng
+                    </h2>
+                    <span class="text-muted small d-none d-md-inline">
+                        Theo dõi lịch sử truy cập, thao tác request, IP &amp; dữ liệu gửi lên (bảng <code>logs</code>)
+                    </span>
+                </div>
             </div>
             <div class="col-auto ms-auto d-print-none d-flex flex-wrap gap-2">
-                <a href="/admin/activity-logs" class="btn btn-outline-primary btn-sm">
+                <a href="{{ urls.refresh }}" class="btn btn-outline-primary btn-sm">
                     <i class="ti ti-refresh me-1"></i>Làm mới
                 </a>
+                <a href="{{ urls.exportExcel }}" class="btn btn-success btn-sm">
+                    <i class="ti ti-file-spreadsheet me-1"></i>Xuất Excel
+                </a>
                 <form action="/admin/activity-logs/clear" method="POST" class="d-inline"
-                    onsubmit="return confirm('Xóa các bản ghi nhật ký cũ hơn 30 ngày?')">
+                      onsubmit="return confirm('Xóa các bản ghi nhật ký cũ hơn 30 ngày?')">
                     <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                     <input type="hidden" name="mode" value="30d">
                     <button type="submit" class="btn btn-outline-warning btn-sm">
-                        <i class="ti ti-calendar-minus me-1"></i>Xóa cũ hơn 30 ngày
+                        <i class="ti ti-calendar-minus me-1"></i>Xóa &gt;30 ngày
                     </button>
                 </form>
                 <form action="/admin/activity-logs/clear" method="POST" class="d-inline"
-                    onsubmit="return confirm('Bạn có chắc muốn xóa TOÀN BỘ nhật ký hành vi người dùng?')">
+                      onsubmit="return confirm('Bạn có chắc muốn xóa TOÀN BỘ nhật ký hành vi người dùng?')">
                     <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                     <input type="hidden" name="mode" value="all">
                     <button type="submit" class="btn btn-outline-danger btn-sm">
@@ -101,230 +164,257 @@
         </div>
     </div>
 
-    {{-- Stat Cards --}}
-    <div class="row g-3 mb-4">
-        <div class="col-sm-6 col-lg-3">
-            <div class="card activity-stat-card shadow-sm h-100">
-                <div class="card-body d-flex align-items-center gap-3">
-                    <div class="activity-stat-icon bg-blue-lt text-blue">
-                        <i class="ti ti-list-check"></i>
+    {{-- Compact Horizontal Stat Strip --}}
+    <div class="row g-2 mb-2">
+        <div class="col-6 col-lg-3">
+            <div class="card activity-stat-card shadow-sm">
+                <div class="card-body py-2 px-3 d-flex align-items-center justify-content-between gap-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="activity-stat-icon bg-blue-lt text-blue">
+                            <i class="ti ti-list-check"></i>
+                        </div>
+                        <span class="text-muted small fw-medium">Tổng lượt ghi nhận</span>
                     </div>
-                    <div>
-                        <div class="h2 mb-0 fw-bold">{{ stats.totalAll }}</div>
-                        <div class="text-muted small">Tổng lượt ghi nhận</div>
-                    </div>
+                    <div class="h3 mb-0 fw-bold">{{ stats.totalAll }}</div>
                 </div>
             </div>
         </div>
-        <div class="col-sm-6 col-lg-3">
-            <div class="card activity-stat-card shadow-sm h-100">
-                <div class="card-body d-flex align-items-center gap-3">
-                    <div class="activity-stat-icon bg-green-lt text-green">
-                        <i class="ti ti-clock-hour-4"></i>
+        <div class="col-6 col-lg-3">
+            <div class="card activity-stat-card shadow-sm">
+                <div class="card-body py-2 px-3 d-flex align-items-center justify-content-between gap-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="activity-stat-icon bg-green-lt text-green">
+                            <i class="ti ti-clock-hour-4"></i>
+                        </div>
+                        <span class="text-muted small fw-medium">Hôm nay</span>
                     </div>
-                    <div>
-                        <div class="h2 mb-0 fw-bold text-success">{{ stats.todayCount }}</div>
-                        <div class="text-muted small">Hoạt động hôm nay</div>
-                    </div>
+                    <div class="h3 mb-0 fw-bold text-success">{{ stats.todayCount }}</div>
                 </div>
             </div>
         </div>
-        <div class="col-sm-6 col-lg-3">
-            <div class="card activity-stat-card shadow-sm h-100">
-                <div class="card-body d-flex align-items-center gap-3">
-                    <div class="activity-stat-icon bg-purple-lt text-purple">
-                        <i class="ti ti-users"></i>
+        <div class="col-6 col-lg-3">
+            <div class="card activity-stat-card shadow-sm">
+                <div class="card-body py-2 px-3 d-flex align-items-center justify-content-between gap-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="activity-stat-icon bg-purple-lt text-purple">
+                            <i class="ti ti-users"></i>
+                        </div>
+                        <span class="text-muted small fw-medium">Tài khoản hoạt động</span>
                     </div>
-                    <div>
-                        <div class="h2 mb-0 fw-bold text-purple">{{ stats.distinctUsers }}</div>
-                        <div class="text-muted small">Tài khoản có hoạt động</div>
-                    </div>
+                    <div class="h3 mb-0 fw-bold text-purple">{{ stats.distinctUsers }}</div>
                 </div>
             </div>
         </div>
-        <div class="col-sm-6 col-lg-3">
-            <div class="card activity-stat-card shadow-sm h-100">
-                <div class="card-body d-flex align-items-center gap-3">
-                    <div class="activity-stat-icon bg-orange-lt text-orange">
-                        <i class="ti ti-edit"></i>
+        <div class="col-6 col-lg-3">
+            <div class="card activity-stat-card shadow-sm">
+                <div class="card-body py-2 px-3 d-flex align-items-center justify-content-between gap-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="activity-stat-icon bg-orange-lt text-orange">
+                            <i class="ti ti-edit"></i>
+                        </div>
+                        <span class="text-muted small fw-medium">Ghi / sửa / xóa</span>
                     </div>
-                    <div>
-                        <div class="h2 mb-0 fw-bold text-orange">{{ stats.writeCount }}</div>
-                        <div class="text-muted small">Thao tác ghi / sửa / xóa</div>
-                    </div>
+                    <div class="h3 mb-0 fw-bold text-orange">{{ stats.writeCount }}</div>
                 </div>
             </div>
         </div>
     </div>
 
-    {{-- Filter Bar --}}
-    <div class="card shadow-sm mb-4">
-        <div class="card-body">
-            <form action="/admin/activity-logs" method="GET" class="row g-3 align-items-end">
-                <div class="col-md-3">
+    {{-- Compact Horizontal Filter & Time-Range Export Bar --}}
+    <div class="card shadow-sm mb-2">
+        <div class="card-body py-2 px-3">
+            <form action="/admin/activity-logs" method="GET" class="row g-2 align-items-end">
+                <div class="col-sm-6 col-md-4 col-xl-2">
                     <label class="form-label small fw-semibold mb-1">Tài khoản</label>
-                    <select name="userId" class="form-select form-select-sm">
-                        <option value="all" {{ filters.userId==='all' ? 'selected' : '' }}>Tất cả tài khoản</option>
+                    <select name="userId" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="all" {{ filters.userId === 'all' ? 'selected' : '' }}>Tất cả tài khoản</option>
                         @each(u in users)
-                        <option value="{{ u.MATK }}" {{ String(filters.userId)===String(u.MATK) ? 'selected' : '' }}>
-                            {{ u.fullname || u.username }} (@{{ u.username }})
-                        </option>
+                            <option value="{{ u.MATK }}" {{ String(filters.userId) === String(u.MATK) ? 'selected' : '' }}>
+                                {{ u.fullname || u.username }} (@{{ u.username }})
+                            </option>
                         @end
                     </select>
                 </div>
-                <div class="col-md-2">
-                    <label class="form-label small fw-semibold mb-1">Phương thức</label>
-                    <select name="method" class="form-select form-select-sm">
-                        <option value="all" {{ filters.method==='ALL' ? 'selected' : '' }}>Tất cả</option>
-                        <option value="GET" {{ filters.method==='GET' ? 'selected' : '' }}>GET</option>
-                        <option value="POST" {{ filters.method==='POST' ? 'selected' : '' }}>POST</option>
-                        <option value="PUT" {{ filters.method==='PUT' ? 'selected' : '' }}>PUT</option>
-                        <option value="PATCH" {{ filters.method==='PATCH' ? 'selected' : '' }}>PATCH</option>
-                        <option value="DELETE" {{ filters.method==='DELETE' ? 'selected' : '' }}>DELETE</option>
+                <div class="col-6 col-md-2 col-xl-1">
+                    <label class="form-label small fw-semibold mb-1">Method</label>
+                    <select name="method" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="all" {{ filters.method === 'ALL' ? 'selected' : '' }}>Tất cả</option>
+                        <option value="GET" {{ filters.method === 'GET' ? 'selected' : '' }}>GET</option>
+                        <option value="POST" {{ filters.method === 'POST' ? 'selected' : '' }}>POST</option>
+                        <option value="PUT" {{ filters.method === 'PUT' ? 'selected' : '' }}>PUT</option>
+                        <option value="PATCH" {{ filters.method === 'PATCH' ? 'selected' : '' }}>PATCH</option>
+                        <option value="DELETE" {{ filters.method === 'DELETE' ? 'selected' : '' }}>DELETE</option>
                     </select>
                 </div>
-                <div class="col-md-2">
-                    <label class="form-label small fw-semibold mb-1">Từ ngày</label>
-                    <input type="date" name="fromDate" class="form-control form-control-sm"
-                        value="{{ filters.fromDate || '' }}">
+                <div class="col-sm-6 col-md-3 col-xl-2">
+                    <label class="form-label small fw-semibold mb-1">Từ thời gian</label>
+                    <input type="datetime-local" name="fromDate" class="form-control form-control-sm"
+                           value="{{ filters.fromDate || '' }}">
                 </div>
-                <div class="col-md-2">
-                    <label class="form-label small fw-semibold mb-1">Đến ngày</label>
-                    <input type="date" name="toDate" class="form-control form-control-sm"
-                        value="{{ filters.toDate || '' }}">
+                <div class="col-sm-6 col-md-3 col-xl-2">
+                    <label class="form-label small fw-semibold mb-1">Đến thời gian</label>
+                    <input type="datetime-local" name="toDate" class="form-control form-control-sm"
+                           value="{{ filters.toDate || '' }}">
                 </div>
-                <div class="col-md-3">
-                    <label class="form-label small fw-semibold mb-1">Tìm kiếm</label>
-                    <div class="input-group input-group-sm">
-                        <input type="text" name="search" class="form-control" value="{{ filters.search || '' }}"
-                            placeholder="URL, IP, dữ liệu...">
-                        <button type="submit" class="btn btn-success">
-                            <i class="ti ti-search me-1"></i>Lọc
+                <div class="col-md-12 col-xl-5">
+                    <label class="form-label small fw-semibold mb-1">Tìm kiếm &amp; Xuất Excel</label>
+                    <div class="d-flex gap-1">
+                        <div class="input-group input-group-sm flex-grow-1">
+                            <input type="text" name="search" class="form-control"
+                                   value="{{ filters.search || '' }}"
+                                   placeholder="URL, IP, dữ liệu...">
+                            <button type="submit" class="btn btn-primary" title="Lọc dữ liệu">
+                                <i class="ti ti-search me-1"></i>Lọc
+                            </button>
+                            @if(filters.userId !== 'all' || filters.method !== 'ALL' || filters.search || filters.fromDate || filters.toDate)
+                                <a href="/admin/activity-logs" class="btn btn-outline-secondary" title="Xóa bộ lọc">
+                                    <i class="ti ti-x"></i>
+                                </a>
+                            @end
+                        </div>
+                        <button type="submit" formaction="/admin/activity-logs/export"
+                                class="btn btn-success btn-sm text-nowrap"
+                                title="Xuất Excel theo thời gian &amp; bộ lọc đang chọn">
+                            <i class="ti ti-file-spreadsheet me-1"></i>Xuất Excel
                         </button>
-                        @if(filters.userId !== 'all' || filters.method !== 'ALL' || filters.search || filters.fromDate
-                        || filters.toDate)
-                        <a href="/admin/activity-logs" class="btn btn-outline-secondary" title="Xóa bộ lọc">
-                            <i class="ti ti-x"></i>
-                        </a>
-                        @end
                     </div>
                 </div>
             </form>
         </div>
     </div>
 
-    {{-- Table --}}
+    {{-- Compact Horizontal Activity Table --}}
     <div class="card shadow-sm">
-        <div class="card-header d-flex align-items-center justify-content-between">
-            <h3 class="card-title fw-bold mb-0">
-                <i class="ti ti-activity me-2 text-success"></i>Danh sách hành vi
-            </h3>
+        <div class="card-header py-2 px-3 d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-2">
+                <i class="ti ti-activity text-success"></i>
+                <span class="fw-bold">Danh sách hành vi</span>
+                @if(filters.fromDate || filters.toDate)
+                    <span class="badge bg-azure-lt text-azure">
+                        <i class="ti ti-clock me-1"></i>
+                        {{ filters.fromDate ? moment(filters.fromDate).format('DD/MM HH:mm') : '...' }}
+                        →
+                        {{ filters.toDate ? moment(filters.toDate).format('DD/MM HH:mm') : '...' }}
+                    </span>
+                @end
+            </div>
             <span class="text-muted small">
-                Tìm thấy {{ pagination.totalFiltered }} bản ghi (Trang {{ pagination.page }}/{{ pagination.totalPages
-                }})
+                Tìm thấy <strong>{{ pagination.totalFiltered }}</strong> bản ghi (Trang {{ pagination.page }}/{{ pagination.totalPages }})
             </span>
         </div>
 
         @if(!logs.length)
-        <div class="card-body text-center py-5 text-muted">
-            <i class="ti ti-history-off fs-1 d-block mb-2 opacity-50"></i>
-            <div>Chưa có dữ liệu nhật ký hành vi nào phù hợp với bộ lọc.</div>
-        </div>
+            <div class="card-body text-center py-5 text-muted">
+                <i class="ti ti-history-off fs-1 d-block mb-2 opacity-50"></i>
+                <div>Chưa có dữ liệu nhật ký hành vi nào phù hợp với bộ lọc.</div>
+            </div>
         @else
-        <div class="table-responsive">
-            <table class="table table-vcenter table-hover card-table mb-0">
-                <thead>
-                    <tr>
-                        <th style="width: 155px;">Thời gian</th>
-                        <th style="width: 210px;">Người dùng</th>
-                        <th style="width: 95px;">Method</th>
-                        <th>Đường dẫn / Hành động</th>
-                        <th style="width: 140px;">IP</th>
-                        <th style="width: 95px;" class="text-end">Chi tiết</th>
-                    </tr>
-                </thead>
-                <tbody>
+            <div class="table-responsive">
+                <table class="table table-vcenter table-hover card-table mb-0 activity-table-compact">
+                    <thead>
+                        <tr>
+                            <th style="width: 148px;">Thời gian</th>
+                            <th style="width: 195px;">Người dùng</th>
+                            <th style="width: 78px;">Method</th>
+                            <th>Đường dẫn &amp; Dữ liệu</th>
+                            <th style="width: 128px;" class="d-none d-lg-table-cell">IP</th>
+                            <th style="width: 72px;" class="text-end">Chi tiết</th>
+                        </tr>
+                    </thead>
                     @each(item in logs)
-                    <tr x-data="{ open: false }">
-                        <td class="text-nowrap small">
-                            @if(item.timestamp)
-                            <div class="fw-semibold">{{ moment(item.timestamp).format('DD/MM/YYYY') }}</div>
-                            <div class="text-muted">{{ moment(item.timestamp).format('HH:mm:ss') }}</div>
-                            @else
-                            <span class="text-muted">-</span>
-                            @end
-                        </td>
-                        <td>
-                            @if(item.taikhoan)
-                            <div class="fw-semibold">{{ item.taikhoan.fullname || item.taikhoan.username }}</div>
-                            <div class="small text-muted">
-                                {{ item.taikhoan.username }}
-                                @if(item.taikhoan.admin === 1)
-                                <span class="badge bg-warning-lt text-warning ms-1">Admin</span>
-                                @end
-                            </div>
-                            @elseif(item.MATK)
-                            <span class="text-muted small">MATK #{{ item.MATK }}</span>
-                            @else
-                            <span class="badge bg-secondary-lt">Khách</span>
-                            @end
-                        </td>
-                        <td>
-                            @if(item.method === 'GET')
-                            <span class="badge bg-blue-lt text-blue">GET</span>
-                            @elseif(item.method === 'POST')
-                            <span class="badge bg-green-lt text-green">POST</span>
-                            @elseif(item.method === 'PUT' || item.method === 'PATCH')
-                            <span class="badge bg-yellow-lt text-yellow">{{ item.method }}</span>
-                            @elseif(item.method === 'DELETE')
-                            <span class="badge bg-red-lt text-red">DELETE</span>
-                            @else
-                            <span class="badge bg-secondary-lt">{{ item.method }}</span>
-                            @end
-                        </td>
-                        <td>
-                            <div class="action-path-text fw-medium">{{ item.actionPath }}</div>
-                            <div class="mt-2" x-show="open" x-cloak>
-                                <pre class="activity-json-pre bg-light text-dark border">{{ item.formattedInfo }}</pre>
-                            </div>
-                        </td>
-                        <td class="small text-muted text-nowrap">
-                            {{ item.ip }}
-                        </td>
-                        <td class="text-end">
+                        <tbody x-data="{ open: false }" class="activity-entry-group">
+                            <tr>
+                                <td class="activity-ts">
+                                    @if(item.timestamp)
+                                        <span>{{ moment(item.timestamp).format('DD/MM/YYYY HH:mm:ss') }}</span>
+                                    @else
+                                        <span class="text-muted">-</span>
+                                    @end
+                                </td>
+                                <td class="activity-user-cell">
+                                    @if(item.taikhoan)
+                                        <span class="fw-semibold" title="{{ item.taikhoan.fullname || item.taikhoan.username }} ({{ item.taikhoan.username }})">
+                                            {{ item.taikhoan.fullname || item.taikhoan.username }}
+                                        </span>
+                                        <span class="text-muted small">({{ item.taikhoan.username }})</span>
+                                        @if(item.taikhoan.admin === 1)
+                                            <span class="badge activity-badge-xs bg-warning-lt text-warning ms-1">Admin</span>
+                                        @end
+                                    @elseif(item.MATK)
+                                        <span class="text-muted small">MATK #{{ item.MATK }}</span>
+                                    @else
+                                        <span class="badge activity-badge-xs bg-secondary-lt">Khách</span>
+                                    @end
+                                </td>
+                                <td>
+                                    @if(item.method === 'GET')
+                                        <span class="badge activity-badge-xs bg-blue-lt text-blue">GET</span>
+                                    @elseif(item.method === 'POST')
+                                        <span class="badge activity-badge-xs bg-green-lt text-green">POST</span>
+                                    @elseif(item.method === 'PUT' || item.method === 'PATCH')
+                                        <span class="badge activity-badge-xs bg-yellow-lt text-yellow">{{ item.method }}</span>
+                                    @elseif(item.method === 'DELETE')
+                                        <span class="badge activity-badge-xs bg-red-lt text-red">DELETE</span>
+                                    @else
+                                        <span class="badge activity-badge-xs bg-secondary-lt">{{ item.method }}</span>
+                                    @end
+                                </td>
+                                <td class="activity-path-cell">
+                                    <div class="activity-path-inline" title="{{ item.actionPath }}">
+                                        <span class="action-path-text">{{ item.actionPath }}</span>
+                                        @if(item.inlinePayload)
+                                            <span class="activity-payload-inline">{{ item.inlinePayload }}</span>
+                                        @end
+                                    </div>
+                                </td>
+                                <td class="activity-ts text-muted d-none d-lg-table-cell text-truncate" title="{{ item.ip }}">
+                                    {{ item.ip }}
+                                </td>
+                                <td class="text-end">
+                                    @if(item.formattedInfo)
+                                        <button type="button" class="btn btn-outline-secondary activity-btn-xs" @click="open = !open">
+                                            <i class="ti" :class="open ? 'ti-chevron-up' : 'ti-chevron-down'"></i>
+                                            <span x-text="open ? 'Ẩn' : 'Xem'"></span>
+                                        </button>
+                                    @else
+                                        <span class="text-muted small">-</span>
+                                    @end
+                                </td>
+                            </tr>
                             @if(item.formattedInfo)
-                            <button type="button" class="btn btn-sm btn-outline-secondary" @click="open = !open">
-                                <i class="ti" :class="open ? 'ti-chevron-up' : 'ti-chevron-down'"></i>
-                                <span x-text="open ? 'Ẩn' : 'Xem'"></span>
-                            </button>
-                            @else
-                            <span class="text-muted small">-</span>
+                                <tr x-show="open" x-cloak class="activity-detail-row">
+                                    <td colspan="6">
+                                        <div class="mb-2 d-flex flex-wrap gap-3 small">
+                                            <span><strong class="text-muted">Đường dẫn:</strong> <code>{{ item.actionPath }}</code></span>
+                                            <span><strong class="text-muted">IP:</strong> <code>{{ item.ip }}</code></span>
+                                        </div>
+                                        <pre class="activity-json-pre bg-light text-dark border">{{ item.formattedInfo }}</pre>
+                                    </td>
+                                </tr>
                             @end
-                        </td>
-                    </tr>
+                        </tbody>
                     @end
-                </tbody>
-            </table>
-        </div>
+                </table>
+            </div>
 
-        {{-- Pagination --}}
-        @if(pagination.totalPages > 1)
-        <div class="card-footer d-flex align-items-center justify-content-between">
-            <div class="text-muted small">
-                Trang {{ pagination.page }} / {{ pagination.totalPages }}
-            </div>
-            <div class="btn-group btn-group-sm">
-                <a href="{{ pagination.prevUrl }}"
-                    class="btn btn-outline-secondary {{ pagination.hasPrev ? '' : 'disabled' }}">
-                    <i class="ti ti-chevron-left me-1"></i>Trước
-                </a>
-                <a href="{{ pagination.nextUrl }}"
-                    class="btn btn-outline-secondary {{ pagination.hasNext ? '' : 'disabled' }}">
-                    Sau<i class="ti ti-chevron-right ms-1"></i>
-                </a>
-            </div>
-        </div>
-        @end
+            {{-- Pagination --}}
+            @if(pagination.totalPages > 1)
+                <div class="card-footer py-2 px-3 d-flex align-items-center justify-content-between">
+                    <div class="text-muted small">
+                        Trang {{ pagination.page }} / {{ pagination.totalPages }}
+                    </div>
+                    <div class="btn-group btn-group-sm">
+                        <a href="{{ pagination.prevUrl }}"
+                           class="btn btn-outline-secondary {{ pagination.hasPrev ? '' : 'disabled' }}">
+                            <i class="ti ti-chevron-left me-1"></i>Trước
+                        </a>
+                        <a href="{{ pagination.nextUrl }}"
+                           class="btn btn-outline-secondary {{ pagination.hasNext ? '' : 'disabled' }}">
+                            Sau<i class="ti ti-chevron-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            @end
         @end
     </div>
 </div>

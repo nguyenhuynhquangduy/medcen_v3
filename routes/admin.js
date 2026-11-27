@@ -10,6 +10,7 @@ const logs = require('../utils/log');
 
 // User Activity Logs
 router.get('/activity-logs', ensureAdmin, activityLogController.index);
+router.get('/activity-logs/export', ensureAdmin, activityLogController.exportExcel);
 router.post('/activity-logs/clear', ensureAdmin, activityLogController.clear);
 
 // Dashboard
@@ -29,6 +30,7 @@ router.post('/migrations/:name/rollback', ensureAdmin, migrationController.rollb
 
 // System Logs
 router.get('/logs', ensureAdmin, systemLogController.index);
+router.get('/logs/export', ensureAdmin, systemLogController.exportExcel);
 router.get('/logs/download', ensureAdmin, systemLogController.download);
 router.post('/logs/clear', ensureAdmin, systemLogController.clear);
 

@@ -159,7 +159,7 @@ function listLogFiles() {
 /**
  * Đọc và lọc các bản ghi log từ file được chọn.
  */
-function readLogEntries({ file = '', level = 'all', category = 'all', search = '', limit = 300 } = {}) {
+function readLogEntries({ file = '', level = 'all', category = 'all', search = '', from = '', to = '', limit = 300 } = {}) {
     const files = listLogFiles();
     let selectedFile = '';
 
@@ -174,6 +174,7 @@ function readLogEntries({ file = '', level = 'all', category = 'all', search = '
         files,
         selectedFile,
         entries: [],
+        totalFiltered: 0,
         categories: [],
         stats: { total: 0, error: 0, warn: 0, info: 0, startup: 0, shutdown: 0 }
     };
@@ -216,6 +217,7 @@ function readLogEntries({ file = '', level = 'all', category = 'all', search = '
 
         categorySet.add(normCategory);
 
+        const metaObj = extractMetaObject(entry);
         parsedEntries.push({
             id: `${selectedFile}-${i + 1}`,
             line: i + 1,
@@ -226,17 +228,30 @@ function readLogEntries({ file = '', level = 'all', category = 'all', search = '
             stack: entry.stack || '',
             pid: entry.pid || null,
             env: entry.env || null,
-            meta: extractDisplayMeta(entry)
+            meta: Object.keys(metaObj).length ? JSON.stringify(metaObj, null, 2) : '',
+            metaInline: formatMetaInline(metaObj)
         });
     }
 
     // Mới nhất lên đầu
     parsedEntries.reverse();
 
+    const fromMs = parseDateBound(from, false);
+    const toMs = parseDateBound(to, true);
     const searchLower = search.trim().toLowerCase();
+
     const filtered = parsedEntries.filter(item => {
         if (level !== 'all' && item.level !== level) return false;
         if (category !== 'all' && item.category !== category) return false;
+
+        if (fromMs !== null || toMs !== null) {
+            if (!item.timestamp) return false;
+            const tsMs = new Date(item.timestamp).getTime();
+            if (Number.isNaN(tsMs)) return false;
+            if (fromMs !== null && tsMs < fromMs) return false;
+            if (toMs !== null && tsMs > toMs) return false;
+        }
+
         if (searchLower) {
             const haystack = `${item.message} ${item.category} ${item.stack} ${item.meta}`.toLowerCase();
             if (!haystack.includes(searchLower)) return false;
@@ -244,17 +259,37 @@ function readLogEntries({ file = '', level = 'all', category = 'all', search = '
         return true;
     });
 
+    const sliced = (limit && limit > 0) ? filtered.slice(0, limit) : filtered;
+
     return {
         files,
         selectedFile,
-        entries: filtered.slice(0, limit),
+        entries: sliced,
         totalFiltered: filtered.length,
         categories: Array.from(categorySet).sort(),
         stats
     };
 }
 
-function extractDisplayMeta(entry) {
+function parseDateBound(value, isEnd) {
+    if (!value || typeof value !== 'string') return null;
+    const trimmed = value.trim();
+    if (!trimmed) return null;
+
+    const parsed = new Date(trimmed);
+    if (Number.isNaN(parsed.getTime())) return null;
+
+    if (isEnd) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+            parsed.setHours(23, 59, 59, 999);
+        } else if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(trimmed)) {
+            parsed.setSeconds(59, 999);
+        }
+    }
+    return parsed.getTime();
+}
+
+function extractMetaObject(entry) {
     const ignored = new Set(['timestamp', 'level', 'category', 'message', 'stack', 'pid', 'env']);
     const metaObj = {};
     for (const [k, v] of Object.entries(entry)) {
@@ -262,7 +297,15 @@ function extractDisplayMeta(entry) {
             metaObj[k] = v;
         }
     }
-    return Object.keys(metaObj).length ? JSON.stringify(metaObj, null, 2) : '';
+    return metaObj;
+}
+
+function formatMetaInline(metaObj) {
+    const entries = Object.entries(metaObj);
+    if (!entries.length) return '';
+    return entries
+        .map(([k, v]) => `${k}=${typeof v === 'object' ? JSON.stringify(v) : String(v)}`)
+        .join(' · ');
 }
 
 /**
