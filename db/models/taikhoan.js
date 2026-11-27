@@ -10,7 +10,22 @@ module.exports = (sequelize, DataTypes) => {
      * The `models/index` file will call this method automatically.
      */
     static associate(models) {
-      // define association here
+      taikhoan.belongsToMany(models.nhomquyen, {
+        through: models.taikhoan_nhomquyen,
+        foreignKey: 'MATK',
+        otherKey: 'nhomQuyenId',
+        as: 'nhomquyens'
+      });
+      taikhoan.hasMany(models.taikhoan_nhomquyen, {
+        foreignKey: 'MATK',
+        sourceKey: 'MATK',
+        as: 'chiTietNhomQuyen'
+      });
+      taikhoan.hasMany(models.taikhoan_quyen, {
+        foreignKey: 'MATK',
+        sourceKey: 'MATK',
+        as: 'chiTietQuyen'
+      });
     }
   }
   taikhoan.init({
