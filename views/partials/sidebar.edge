@@ -326,13 +326,14 @@
                 {{-- Có thể bổ sung thêm các nghiệp vụ chung tại đây sau này --}}
             </ul>
 
-            <!-- Nhóm menu: Quản trị viên (Chỉ Admin) -->
-            @if(user.admin === 1 || user.admin === true)
+            <!-- Nhóm menu: Quản trị viên -->
+            @if(isAdmin || can('taikhoan', 'read') || can('phongban', 'read') || can('phanquyen', 'read') || can('migrations', 'read') || can('system_logs', 'read') || can('activity_logs', 'read'))
             <div class="sidebar-section-title">
                 <span class="sidebar-hide-collapsed">Quản trị hệ thống</span>
                 <span class="d-none" :class="{ 'd-inline': collapsed }">Admin</span>
             </div>
             <ul class="sidebar-nav">
+                @if(isAdmin || can('dashboard', 'read'))
                 <li>
                     <a href="/admin/dashboard"
                         class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/admin/dashboard') ? 'active' : '' }}"
@@ -341,6 +342,8 @@
                         <span class="sidebar-hide-collapsed">Dashboard</span>
                     </a>
                 </li>
+                @end
+                @if(can('taikhoan', 'read'))
                 <li>
                     <a href="/admin/users"
                         class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/admin/users') ? 'active' : '' }}"
@@ -349,6 +352,8 @@
                         <span class="sidebar-hide-collapsed">Quản lý tài khoản</span>
                     </a>
                 </li>
+                @end
+                @if(can('phongban', 'read'))
                 <li>
                     <a href="/admin/departments"
                         class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/admin/departments') ? 'active' : '' }}"
@@ -357,6 +362,18 @@
                         <span class="sidebar-hide-collapsed">Quản lý phòng ban</span>
                     </a>
                 </li>
+                @end
+                @if(can('phanquyen', 'read'))
+                <li>
+                    <a href="/admin/permissions"
+                        class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/admin/permissions') ? 'active' : '' }}"
+                        title="Quản trị phân quyền">
+                        <i class="ti ti-shield-lock"></i>
+                        <span class="sidebar-hide-collapsed">Phân quyền</span>
+                    </a>
+                </li>
+                @end
+                @if(can('migrations', 'read'))
                 <li>
                     <a href="/admin/migrations"
                         class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/admin/migrations') ? 'active' : '' }}"
@@ -365,6 +382,8 @@
                         <span class="sidebar-hide-collapsed">Migration Monitor</span>
                     </a>
                 </li>
+                @end
+                @if(can('system_logs', 'read'))
                 <li>
                     <a href="/admin/logs"
                         class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/admin/logs') ? 'active' : '' }}"
@@ -373,6 +392,8 @@
                         <span class="sidebar-hide-collapsed">Nhật ký hệ thống</span>
                     </a>
                 </li>
+                @end
+                @if(can('activity_logs', 'read'))
                 <li>
                     <a href="/admin/activity-logs"
                         class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/admin/activity-logs') ? 'active' : '' }}"
@@ -381,6 +402,7 @@
                         <span class="sidebar-hide-collapsed">Nhật ký người dùng</span>
                     </a>
                 </li>
+                @end
             </ul>
             @end
 

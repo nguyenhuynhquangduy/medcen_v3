@@ -11,11 +11,28 @@ module.exports = function (passport) {
     passport.deserializeUser(async (MATK, done) => {
         try {
             const include = [];
-            if (db.phanquyen && db.taikhoan_phanquyen) {
+            if (db.taikhoan_quyen && db.quyen) {
                 include.push({
-                    model: db.phanquyen,
-                    as: 'phanquyens',
-                    through: db.taikhoan_phanquyen
+                    model: db.taikhoan_quyen,
+                    as: 'chiTietQuyen',
+                    required: false,
+                    include: [{
+                        model: db.quyen,
+                        as: 'quyen',
+                        attributes: ['id', 'maQuyen', 'tenQuyen', 'isActive'],
+                        where: { isActive: true },
+                        required: false
+                    }]
+                });
+            }
+            if (db.nhomquyen && db.taikhoan_nhomquyen) {
+                include.push({
+                    model: db.nhomquyen,
+                    as: 'nhomquyens',
+                    attributes: ['id', 'maNhom', 'tenNhom'],
+                    through: { attributes: [] },
+                    where: { isActive: true },
+                    required: false
                 });
             }
 
@@ -26,9 +43,29 @@ module.exports = function (passport) {
 
             const userData = user.toJSON();
             delete userData.password;
-            userData.phanquyens = Array.isArray(userData.phanquyens)
-                ? userData.phanquyens.map(q => q.tenquyen)
+
+            const permissionsMap = {};
+            if (Array.isArray(userData.chiTietQuyen)) {
+                for (const item of userData.chiTietQuyen) {
+                    const quyenObj = item.quyen;
+                    if (!quyenObj || !quyenObj.maQuyen || quyenObj.isActive === false) {
+                        continue;
+                    }
+                    permissionsMap[quyenObj.maQuyen] = {
+                        create: Boolean(item.coTheTao),
+                        read: Boolean(item.coTheXem),
+                        update: Boolean(item.coTheSua),
+                        delete: Boolean(item.coTheXoa)
+                    };
+                }
+            }
+
+            userData.permissionsMap = permissionsMap;
+            userData.nhomQuyens = Array.isArray(userData.nhomquyens)
+                ? userData.nhomquyens.map(n => ({ id: n.id, maNhom: n.maNhom, tenNhom: n.tenNhom }))
                 : [];
+            delete userData.chiTietQuyen;
+            delete userData.nhomquyens;
 
             done(null, userData);
         } catch (err) {

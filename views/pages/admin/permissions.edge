@@ -1,0 +1,738 @@
+@component('layouts/main', { title: title || 'Quản trị phân quyền - MEDCEN' })
+@slot('main')
+<div class="container-xl py-4">
+    {{-- Flash Messages --}}
+    @if(errorMessages && errorMessages.length)
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="ti ti-alert-circle me-2"></i>
+        @each(msg in errorMessages)
+        <span>{{ msg }}</span>
+        @end
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    @end
+
+    @if(successMessages && successMessages.length)
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="ti ti-circle-check me-2"></i>
+        @each(msg in successMessages)
+        <span>{{ msg }}</span>
+        @end
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    @end
+
+    {{-- Page Header --}}
+    <div class="page-header d-print-none mb-4">
+        <div class="row align-items-center">
+            <div class="col">
+                <div class="page-pretitle text-primary fw-bold">QUẢN TRỊ HỆ THỐNG</div>
+                <h2 class="page-title">Quản Trị Phân Quyền (RBAC)</h2>
+            </div>
+            <div class="col-auto ms-auto d-print-none d-flex gap-2">
+                @if(can('taikhoan', 'read'))
+                <a href="/admin/users" class="btn btn-outline-secondary">
+                    <i class="ti ti-users me-1"></i>Tài khoản
+                </a>
+                @end
+                @if(can('phanquyen', 'create'))
+                <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#createQuyenModal">
+                    <i class="ti ti-key me-1"></i>Tạo quyền
+                </button>
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createNhomQuyenModal">
+                    <i class="ti ti-users-group me-1"></i>Tạo nhóm quyền
+                </button>
+                @end
+            </div>
+        </div>
+    </div>
+
+    {{-- Stats --}}
+    <div class="row row-cards mb-4">
+        <div class="col-md-4">
+            <div class="card card-sm shadow-sm border-0">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-auto">
+                            <span class="bg-primary text-white avatar"><i class="ti ti-key"></i></span>
+                        </div>
+                        <div class="col">
+                            <div class="font-weight-medium">{{ stats.totalQuyens }} Quyền (Resources)</div>
+                            <div class="text-muted small">Danh mục module / chức năng</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-sm shadow-sm border-0">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-auto">
+                            <span class="bg-green text-white avatar"><i class="ti ti-users-group"></i></span>
+                        </div>
+                        <div class="col">
+                            <div class="font-weight-medium">{{ stats.totalNhomQuyens }} Nhóm quyền (Roles)</div>
+                            <div class="text-muted small">Gom nhóm CRUD theo vị trí</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-sm shadow-sm border-0">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-auto">
+                            <span class="bg-azure text-white avatar"><i class="ti ti-user-shield"></i></span>
+                        </div>
+                        <div class="col">
+                            <div class="font-weight-medium">{{ stats.totalUsers }} Tài khoản</div>
+                            <div class="text-muted small">Gán nhóm & tùy chỉnh CRUD từng user</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Navigation Tabs + Search --}}
+    <div class="card shadow-sm border-0">
+        <div class="card-header">
+            <ul class="nav nav-tabs card-header-tabs">
+                <li class="nav-item">
+                    <a href="/admin/permissions?tab=quyen" class="nav-link {{ activeTab === 'quyen' ? 'active fw-bold' : '' }}">
+                        <i class="ti ti-key me-1"></i>1. Danh mục Quyền ({{ stats.totalQuyens }})
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/permissions?tab=nhomquyen" class="nav-link {{ activeTab === 'nhomquyen' ? 'active fw-bold' : '' }}">
+                        <i class="ti ti-users-group me-1"></i>2. Nhóm quyền ({{ stats.totalNhomQuyens }})
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/permissions?tab=phanquyen" class="nav-link {{ activeTab === 'phanquyen' ? 'active fw-bold' : '' }}">
+                        <i class="ti ti-user-shield me-1"></i>3. Phân quyền Người dùng ({{ stats.totalUsers }})
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="card-body border-bottom py-3">
+            <form action="/admin/permissions" method="GET" class="row g-2 align-items-center">
+                <input type="hidden" name="tab" value="{{ activeTab }}">
+                <div class="col-md-10">
+                    <input type="text" name="q" class="form-control" value="{{ search }}"
+                        placeholder="Tìm kiếm trong tab hiện tại...">
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="ti ti-search me-1"></i>Tìm
+                    </button>
+                    <a href="/admin/permissions?tab={{ activeTab }}" class="btn btn-outline-secondary" title="Xóa bộ lọc">
+                        <i class="ti ti-x"></i>
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        {{-- ================================================================ --}}
+        {{-- TAB 1: DANH MỤC QUYỀN --}}
+        {{-- ================================================================ --}}
+        @if(activeTab === 'quyen')
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Mã quyền</th>
+                        <th>Tên quyền</th>
+                        <th>Nhóm chức năng</th>
+                        <th>Mô tả</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if(quyens.length === 0)
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">Chưa có quyền nào.</td>
+                    </tr>
+                    @else
+                    @each(q in quyens)
+                    <tr>
+                        <td><span class="badge bg-light text-dark border">{{ q.id }}</span></td>
+                        <td><code>{{ q.maQuyen }}</code></td>
+                        <td class="fw-semibold">{{ q.tenQuyen }}</td>
+                        <td><span class="badge bg-azure-lt text-azure">{{ q.nhomChucNang || 'Chung' }}</span></td>
+                        <td class="text-muted">{{ q.moTa || '-' }}</td>
+                        <td>
+                            @if(q.isActive)
+                            <span class="badge bg-success-lt text-success">Hoạt động</span>
+                            @else
+                            <span class="badge bg-secondary-lt text-secondary">Tạm tắt</span>
+                            @end
+                        </td>
+                        <td class="text-end">
+                            <div class="btn-list justify-content-end flex-nowrap">
+                                @if(can('phanquyen', 'update'))
+                                <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal"
+                                    data-bs-target="#editQuyenModal{{ q.id }}">
+                                    <i class="ti ti-edit me-1"></i>Sửa
+                                </button>
+                                @end
+                                @if(can('phanquyen', 'delete'))
+                                <form action="/admin/permissions/quyens/{{ q.id }}/delete" method="POST" class="d-inline"
+                                    onsubmit="return confirm('Xóa quyền {{ q.tenQuyen }} ({{ q.maQuyen }})? Thao tác này cũng gỡ quyền khỏi các nhóm và user liên quan.');">
+                                    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="ti ti-trash"></i>
+                                    </button>
+                                </form>
+                                @end
+                            </div>
+                        </td>
+                    </tr>
+                    @end
+                    @end
+                </tbody>
+            </table>
+        </div>
+        @end
+
+        {{-- ================================================================ --}}
+        {{-- TAB 2: NHÓM QUYỀN --}}
+        {{-- ================================================================ --}}
+        @if(activeTab === 'nhomquyen')
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Mã nhóm</th>
+                        <th>Tên nhóm quyền</th>
+                        <th>Mô tả</th>
+                        <th>Số quyền</th>
+                        <th>Thành viên</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if(nhomquyens.length === 0)
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">Chưa có nhóm quyền nào.</td>
+                    </tr>
+                    @else
+                    @each(nq in nhomquyens)
+                    <tr>
+                        <td><span class="badge bg-light text-dark border">{{ nq.id }}</span></td>
+                        <td>
+                            <code>{{ nq.maNhom }}</code>
+                            @if(nq.isSystem)
+                            <span class="badge bg-warning-lt text-warning ms-1">Hệ thống</span>
+                            @end
+                        </td>
+                        <td class="fw-semibold">{{ nq.tenNhom }}</td>
+                        <td class="text-muted">{{ nq.moTa || '-' }}</td>
+                        <td><span class="badge bg-primary-lt text-primary">{{ nq.permissionCount }} quyền</span></td>
+                        <td><span class="badge bg-azure-lt text-azure">{{ nq.memberCount }} nhân sự</span></td>
+                        <td>
+                            @if(nq.isActive)
+                            <span class="badge bg-success-lt text-success">Hoạt động</span>
+                            @else
+                            <span class="badge bg-secondary-lt text-secondary">Tạm tắt</span>
+                            @end
+                        </td>
+                        <td class="text-end">
+                            <div class="btn-list justify-content-end flex-nowrap">
+                                @if(can('phanquyen', 'update'))
+                                <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal"
+                                    data-bs-target="#rolePermsModal{{ nq.id }}">
+                                    <i class="ti ti-checklist me-1"></i>Quyền CRUD
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal"
+                                    data-bs-target="#editNhomQuyenModal{{ nq.id }}">
+                                    <i class="ti ti-edit"></i>
+                                </button>
+                                @end
+                                @if(can('phanquyen', 'delete') && !nq.isSystem)
+                                <form action="/admin/permissions/nhomquyens/{{ nq.id }}/delete" method="POST" class="d-inline"
+                                    onsubmit="return confirm('Xóa nhóm quyền {{ nq.tenNhom }}? Quyền của các thành viên trong nhóm sẽ được tính lại.');">
+                                    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="ti ti-trash"></i>
+                                    </button>
+                                </form>
+                                @end
+                            </div>
+                        </td>
+                    </tr>
+                    @end
+                    @end
+                </tbody>
+            </table>
+        </div>
+        @end
+
+        {{-- ================================================================ --}}
+        {{-- TAB 3: PHÂN QUYỀN NGƯỜI DÙNG --}}
+        {{-- ================================================================ --}}
+        @if(activeTab === 'phanquyen')
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table table-hover">
+                <thead>
+                    <tr>
+                        <th>MATK</th>
+                        <th>Tài khoản</th>
+                        <th>Họ và tên</th>
+                        <th>Phòng ban</th>
+                        <th>Nhóm quyền đang tham gia</th>
+                        <th>Quyền hiệu lực</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if(users.length === 0)
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">Không tìm thấy tài khoản nào.</td>
+                    </tr>
+                    @else
+                    @each(u in users)
+                    <tr>
+                        <td><span class="badge bg-light text-dark border">{{ u.MATK }}</span></td>
+                        <td>
+                            <span class="fw-semibold">{{ u.username }}</span>
+                            @if(u.admin === 1 || u.admin === true)
+                            <span class="badge bg-warning-lt text-warning ms-1">Super Admin</span>
+                            @end
+                        </td>
+                        <td>{{ u.fullname || '-' }}</td>
+                        <td>{{ u.tenPhongBan || u.MAPB || '-' }}</td>
+                        <td>
+                            @if(u.nhomquyens && u.nhomquyens.length > 0)
+                            <div class="d-flex flex-wrap gap-1">
+                                @each(r in u.nhomquyens)
+                                <span class="badge bg-green-lt text-green">{{ r.tenNhom }}</span>
+                                @end
+                            </div>
+                            @else
+                            <span class="text-muted small">Chưa gán nhóm</span>
+                            @end
+                        </td>
+                        <td>
+                            @if(u.admin === 1 || u.admin === true)
+                            <span class="badge bg-warning-lt text-warning">Toàn quyền (Admin)</span>
+                            @else
+                            <span class="badge bg-primary-lt text-primary">{{ u.permissionCount }} module</span>
+                            @end
+                        </td>
+                        <td class="text-end">
+                            @if(can('phanquyen', 'update'))
+                            <div class="btn-list justify-content-end flex-nowrap">
+                                <button type="button" class="btn btn-sm btn-outline-success" data-bs-toggle="modal"
+                                    data-bs-target="#userRolesModal{{ u.MATK }}">
+                                    <i class="ti ti-users-group me-1"></i>Gán nhóm
+                                </button>
+                                <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal"
+                                    data-bs-target="#userPermsModal{{ u.MATK }}">
+                                    <i class="ti ti-shield-check me-1"></i>Quyền CRUD
+                                </button>
+                            </div>
+                            @end
+                        </td>
+                    </tr>
+                    @end
+                    @end
+                </tbody>
+            </table>
+        </div>
+        @end
+    </div>
+</div>
+
+{{-- ======================================================================== --}}
+{{-- MODALS: TẠO & SỬA QUYỀN --}}
+{{-- ======================================================================== --}}
+@if(can('phanquyen', 'create'))
+<div class="modal modal-blur fade" id="createQuyenModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form action="/admin/permissions/quyens" method="POST" class="modal-content">
+            <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+            <div class="modal-header">
+                <h5 class="modal-title">Tạo quyền mới</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label required">Mã quyền (maQuyen)</label>
+                    <input type="text" name="maQuyen" class="form-control" required placeholder="vd: taikhoan, phongban, benhnhan">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label required">Tên quyền</label>
+                    <input type="text" name="tenQuyen" class="form-control" required placeholder="vd: Quản lý tài khoản">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Nhóm chức năng</label>
+                    <input type="text" name="nhomChucNang" class="form-control" value="Hệ thống" placeholder="vd: Hệ thống, Nghiệp vụ">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Mô tả</label>
+                    <input type="text" name="moTa" class="form-control" placeholder="Mô tả ngắn gọn">
+                </div>
+                <label class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" name="isActive" checked>
+                    <span class="form-check-label">Đang hoạt động</span>
+                </label>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-link link-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" class="btn btn-primary">Lưu quyền</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal modal-blur fade" id="createNhomQuyenModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form action="/admin/permissions/nhomquyens" method="POST" class="modal-content">
+            <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+            <div class="modal-header">
+                <h5 class="modal-title">Tạo nhóm quyền mới</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label required">Mã nhóm (maNhom)</label>
+                    <input type="text" name="maNhom" class="form-control" required placeholder="vd: IT, BAN_GIAM_DOC, LE_TAN">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label required">Tên nhóm quyền</label>
+                    <input type="text" name="tenNhom" class="form-control" required placeholder="vd: Nhóm IT, Ban giám đốc">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Mô tả</label>
+                    <input type="text" name="moTa" class="form-control" placeholder="Mô tả vai trò của nhóm">
+                </div>
+                <label class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" name="isActive" checked>
+                    <span class="form-check-label">Đang hoạt động</span>
+                </label>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-link link-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" class="btn btn-primary">Tạo nhóm</button>
+            </div>
+        </form>
+    </div>
+</div>
+@end
+
+@if(activeTab === 'quyen' && can('phanquyen', 'update'))
+@each(q in quyens)
+<div class="modal modal-blur fade" id="editQuyenModal{{ q.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form action="/admin/permissions/quyens/{{ q.id }}/update" method="POST" class="modal-content">
+            <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+            <div class="modal-header">
+                <h5 class="modal-title">Sửa quyền: {{ q.tenQuyen }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label required">Mã quyền</label>
+                    <input type="text" name="maQuyen" class="form-control" required value="{{ q.maQuyen }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label required">Tên quyền</label>
+                    <input type="text" name="tenQuyen" class="form-control" required value="{{ q.tenQuyen }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Nhóm chức năng</label>
+                    <input type="text" name="nhomChucNang" class="form-control" value="{{ q.nhomChucNang || '' }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Mô tả</label>
+                    <input type="text" name="moTa" class="form-control" value="{{ q.moTa || '' }}">
+                </div>
+                <label class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" name="isActive" {{ q.isActive ? 'checked' : '' }}>
+                    <span class="form-check-label">Đang hoạt động</span>
+                </label>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-link link-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" class="btn btn-primary">Cập nhật</button>
+            </div>
+        </form>
+    </div>
+</div>
+@end
+@end
+
+{{-- ======================================================================== --}}
+{{-- MODALS: SỬA NHÓM QUYỀN & CẤU HÌNH QUYỀN CRUD CỦA NHÓM --}}
+{{-- ======================================================================== --}}
+@if(activeTab === 'nhomquyen' && can('phanquyen', 'update'))
+@each(nq in nhomquyens)
+<div class="modal modal-blur fade" id="editNhomQuyenModal{{ nq.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form action="/admin/permissions/nhomquyens/{{ nq.id }}/update" method="POST" class="modal-content">
+            <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+            <div class="modal-header">
+                <h5 class="modal-title">Sửa nhóm quyền: {{ nq.tenNhom }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label required">Mã nhóm</label>
+                    <input type="text" name="maNhom" class="form-control" required value="{{ nq.maNhom }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label required">Tên nhóm quyền</label>
+                    <input type="text" name="tenNhom" class="form-control" required value="{{ nq.tenNhom }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Mô tả</label>
+                    <input type="text" name="moTa" class="form-control" value="{{ nq.moTa || '' }}">
+                </div>
+                <label class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" name="isActive" {{ nq.isActive ? 'checked' : '' }}>
+                    <span class="form-check-label">Đang hoạt động</span>
+                </label>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-link link-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" class="btn btn-primary">Cập nhật</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal modal-blur fade" id="rolePermsModal{{ nq.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <form action="/admin/permissions/nhomquyens/{{ nq.id }}/permissions" method="POST" class="modal-content">
+            <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title">Cấu hình quyền CRUD cho nhóm: {{ nq.tenNhom }}</h5>
+                    <div class="text-muted small">Tick ít nhất 1 quyền (C/R/U/D) để thêm vào nhóm; bỏ hết để gỡ quyền khỏi nhóm.</div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-vcenter card-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Quyền (Module)</th>
+                                <th class="text-center">Tạo (C)</th>
+                                <th class="text-center">Xem (R)</th>
+                                <th class="text-center">Sửa (U)</th>
+                                <th class="text-center">Xóa (D)</th>
+                                <th class="text-end">Nhanh</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if(allQuyens.length === 0)
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">Chưa có quyền nào. Hãy tạo quyền ở Tab 1 trước.</td>
+                            </tr>
+                            @else
+                            @each(q in allQuyens)
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">{{ q.tenQuyen }}</div>
+                                    <div class="small text-muted"><code>{{ q.maQuyen }}</code> · {{ q.nhomChucNang || 'Chung' }}</div>
+                                </td>
+                                <td class="text-center">
+                                    <input type="checkbox" class="form-check-input perm-cb"
+                                        name="perms[{{ q.id }}][coTheTao]"
+                                        {{ nq.permMap[q.id]?.coTheTao ? 'checked' : '' }}>
+                                </td>
+                                <td class="text-center">
+                                    <input type="checkbox" class="form-check-input perm-cb"
+                                        name="perms[{{ q.id }}][coTheXem]"
+                                        {{ nq.permMap[q.id]?.coTheXem ? 'checked' : '' }}>
+                                </td>
+                                <td class="text-center">
+                                    <input type="checkbox" class="form-check-input perm-cb"
+                                        name="perms[{{ q.id }}][coTheSua]"
+                                        {{ nq.permMap[q.id]?.coTheSua ? 'checked' : '' }}>
+                                </td>
+                                <td class="text-center">
+                                    <input type="checkbox" class="form-check-input perm-cb"
+                                        name="perms[{{ q.id }}][coTheXoa]"
+                                        {{ nq.permMap[q.id]?.coTheXoa ? 'checked' : '' }}>
+                                </td>
+                                <td class="text-end">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="toggleRowPerms(this)">
+                                        All
+                                    </button>
+                                </td>
+                            </tr>
+                            @end
+                            @end
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer justify-content-between">
+                <label class="form-check m-0">
+                    <input class="form-check-input" type="checkbox" name="syncMembers">
+                    <span class="form-check-label small">Đồng bộ lại quyền xuống {{ nq.memberCount }} thành viên của nhóm</span>
+                </label>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-link link-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Lưu phân quyền nhóm</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+@end
+@end
+
+{{-- ======================================================================== --}}
+{{-- MODALS: GÁN NHÓM & CHỈNH CRUD CHI TIẾT CHO USER --}}
+{{-- ======================================================================== --}}
+@if(activeTab === 'phanquyen' && can('phanquyen', 'update'))
+@each(u in users)
+<div class="modal modal-blur fade" id="userRolesModal{{ u.MATK }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form action="/admin/permissions/users/{{ u.MATK }}/roles" method="POST" class="modal-content">
+            <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title">Gán nhóm quyền: {{ u.fullname || u.username }}</h5>
+                    <div class="text-muted small">Khi lưu, hệ thống tự gộp quyền cao nhất từ các nhóm đã chọn vào tài khoản.</div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                @if(allNhomQuyens.length === 0)
+                <p class="text-muted mb-0">Chưa có nhóm quyền nào. Hãy tạo nhóm ở Tab 2 trước.</p>
+                @else
+                <div class="d-flex flex-column gap-2">
+                    @each(nq in allNhomQuyens)
+                    <label class="form-check border rounded p-2 px-3 m-0 d-flex align-items-center justify-content-between">
+                        <span class="d-flex align-items-center gap-2">
+                            <input class="form-check-input m-0" type="checkbox" name="nhomQuyenIds" value="{{ nq.id }}"
+                                {{ u.roleIds.includes(nq.id) ? 'checked' : '' }}>
+                            <span>
+                                <span class="fw-semibold">{{ nq.tenNhom }}</span>
+                                <code class="ms-1 small">{{ nq.maNhom }}</code>
+                            </span>
+                        </span>
+                        <span class="badge bg-primary-lt text-primary">{{ nq.permissionCount }} quyền</span>
+                    </label>
+                    @end
+                </div>
+                @end
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-link link-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" class="btn btn-success">Lưu nhóm & Đồng bộ quyền</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal modal-blur fade" id="userPermsModal{{ u.MATK }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <form action="/admin/permissions/users/{{ u.MATK }}/permissions" method="POST" class="modal-content">
+            <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title">Quyền CRUD chi tiết: {{ u.fullname || u.username }}</h5>
+                    <div class="text-muted small">Bỏ check ô nào thì tài khoản sẽ không được phép thực hiện thao tác đó.</div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-vcenter card-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Quyền (Module)</th>
+                                <th class="text-center">Tạo (C)</th>
+                                <th class="text-center">Xem (R)</th>
+                                <th class="text-center">Sửa (U)</th>
+                                <th class="text-center">Xóa (D)</th>
+                                <th class="text-end">Nhanh</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if(allQuyens.length === 0)
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">Chưa có quyền nào.</td>
+                            </tr>
+                            @else
+                            @each(q in allQuyens)
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">{{ q.tenQuyen }}</div>
+                                    <div class="small text-muted"><code>{{ q.maQuyen }}</code></div>
+                                </td>
+                                <td class="text-center">
+                                    <input type="checkbox" class="form-check-input perm-cb"
+                                        name="perms[{{ q.id }}][coTheTao]"
+                                        {{ u.permMap[q.id]?.coTheTao ? 'checked' : '' }}>
+                                </td>
+                                <td class="text-center">
+                                    <input type="checkbox" class="form-check-input perm-cb"
+                                        name="perms[{{ q.id }}][coTheXem]"
+                                        {{ u.permMap[q.id]?.coTheXem ? 'checked' : '' }}>
+                                </td>
+                                <td class="text-center">
+                                    <input type="checkbox" class="form-check-input perm-cb"
+                                        name="perms[{{ q.id }}][coTheSua]"
+                                        {{ u.permMap[q.id]?.coTheSua ? 'checked' : '' }}>
+                                </td>
+                                <td class="text-center">
+                                    <input type="checkbox" class="form-check-input perm-cb"
+                                        name="perms[{{ q.id }}][coTheXoa]"
+                                        {{ u.permMap[q.id]?.coTheXoa ? 'checked' : '' }}>
+                                </td>
+                                <td class="text-end">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="toggleRowPerms(this)">
+                                        All
+                                    </button>
+                                </td>
+                            </tr>
+                            @end
+                            @end
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer justify-content-between">
+                <button type="submit" formaction="/admin/permissions/users/{{ u.MATK }}/sync-roles"
+                    class="btn btn-outline-warning"
+                    onclick="return confirm('Khôi phục toàn bộ quyền của {{ u.username }} theo mặc định các nhóm đang tham gia?');">
+                    <i class="ti ti-refresh me-1"></i>Khôi phục theo nhóm
+                </button>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-link link-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Lưu quyền tài khoản</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+@end
+@end
+
+<script>
+    function toggleRowPerms(btn) {
+        const row = btn.closest('tr');
+        if (!row) return;
+        const checkboxes = Array.from(row.querySelectorAll('input.perm-cb'));
+        const allChecked = checkboxes.every(cb => cb.checked);
+        checkboxes.forEach(cb => {
+            cb.checked = !allChecked;
+        });
+    }
+</script>
+@end
+@end

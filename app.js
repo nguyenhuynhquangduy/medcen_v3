@@ -11,6 +11,7 @@ const PORT = process.env.PORT || 3000;
 const db = require('./db/models');
 const passport = require('passport');
 const systemLogger = require('./services/logger.service');
+const { isAdmin, hasPermission } = require('./middleware/auth');
 
 //midelleware của umzug thay vì lấy trực tiếp umzug
 const migrationService = require('./services/migration.service');
@@ -117,6 +118,8 @@ app.use((req, res, next) => {
 app.use((req, res, next) => {
     res.locals.user = req.user || null;
     res.locals.isAuthenticated = req.isAuthenticated ? req.isAuthenticated() : false;
+    res.locals.isAdmin = isAdmin(req.user);
+    res.locals.can = (maQuyen, actions = 'read') => hasPermission(req.user, maQuyen, actions);
     res.locals.currentPath = req.path;
     res.locals.moment = moment;
     res.locals.successMessages = req.flash('success');

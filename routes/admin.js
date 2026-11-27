@@ -5,7 +5,8 @@ const systemLogController = require('../controllers/systemLogController');
 const activityLogController = require('../controllers/activityLogController');
 const userAdminController = require('../controllers/userAdminController');
 const departmentController = require('../controllers/departmentController');
-const { ensureAdmin } = require('../middleware/auth');
+const permissionController = require('../controllers/permissionController');
+const { ensureAdmin, requirePermission } = require('../middleware/auth');
 const logs = require('../utils/log');
 
 
@@ -22,17 +23,32 @@ router.post('/users/:id/unlock', ensureAdmin, adminController.unlockUser);
 router.use(logs);
 
 // User Management
-router.get('/users', ensureAdmin, userAdminController.index);
-router.post('/users', ensureAdmin, userAdminController.create);
-router.post('/users/:id/update', ensureAdmin, userAdminController.update);
-router.post('/users/:id/delete', ensureAdmin, userAdminController.destroy);
-router.post('/users/:id/unlock', ensureAdmin, userAdminController.unlock);
+router.get('/users', requirePermission('taikhoan', 'read'), userAdminController.index);
+router.post('/users', requirePermission('taikhoan', 'create'), userAdminController.create);
+router.post('/users/:id/update', requirePermission('taikhoan', 'update'), userAdminController.update);
+router.post('/users/:id/delete', requirePermission('taikhoan', 'delete'), userAdminController.destroy);
+router.post('/users/:id/unlock', requirePermission('taikhoan', 'update'), userAdminController.unlock);
 
 // Department Management
-router.get('/departments', ensureAdmin, departmentController.index);
-router.post('/departments', ensureAdmin, departmentController.create);
-router.post('/departments/:id/update', ensureAdmin, departmentController.update);
-router.post('/departments/:id/delete', ensureAdmin, departmentController.destroy);
+router.get('/departments', requirePermission('phongban', 'read'), departmentController.index);
+router.post('/departments', requirePermission('phongban', 'create'), departmentController.create);
+router.post('/departments/:id/update', requirePermission('phongban', 'update'), departmentController.update);
+router.post('/departments/:id/delete', requirePermission('phongban', 'delete'), departmentController.destroy);
+
+// Permission Management (RBAC)
+router.get('/permissions', requirePermission('phanquyen', 'read'), permissionController.index);
+router.post('/permissions/quyens', requirePermission('phanquyen', 'create'), permissionController.createQuyen);
+router.post('/permissions/quyens/:id/update', requirePermission('phanquyen', 'update'), permissionController.updateQuyen);
+router.post('/permissions/quyens/:id/delete', requirePermission('phanquyen', 'delete'), permissionController.deleteQuyen);
+
+router.post('/permissions/nhomquyens', requirePermission('phanquyen', 'create'), permissionController.createNhomQuyen);
+router.post('/permissions/nhomquyens/:id/update', requirePermission('phanquyen', 'update'), permissionController.updateNhomQuyen);
+router.post('/permissions/nhomquyens/:id/delete', requirePermission('phanquyen', 'delete'), permissionController.deleteNhomQuyen);
+router.post('/permissions/nhomquyens/:id/permissions', requirePermission('phanquyen', 'update'), permissionController.saveNhomQuyenPermissions);
+
+router.post('/permissions/users/:matk/roles', requirePermission('phanquyen', 'update'), permissionController.saveUserRoles);
+router.post('/permissions/users/:matk/permissions', requirePermission('phanquyen', 'update'), permissionController.saveUserPermissions);
+router.post('/permissions/users/:matk/sync-roles', requirePermission('phanquyen', 'update'), permissionController.syncUserFromRoles);
 
 
 
