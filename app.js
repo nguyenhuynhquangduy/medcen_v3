@@ -156,6 +156,7 @@ app.use('/', require('./routes/home'));
 app.use('/auth', require('./routes/auth'));
 app.use('/admin', require('./routes/admin'));
 app.use('/profile', require('./routes/profile'));
+app.use('/du-an', require('./routes/project'));
 // Đặt trước middleware bắt 404 / error handler trong app.js
 app.get('/.well-known/appspecific/com.chrome.devtools.json', (req, res) => {
     res.status(204).end();

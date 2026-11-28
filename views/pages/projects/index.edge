@@ -1,0 +1,253 @@
+@component('layouts/main', { title: title || 'Quản lý dự án - MEDCEN' })
+@slot('main')
+<div class="container-xl py-4">
+    {{-- Flash Messages --}}
+    @if(errorMessages && errorMessages.length)
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="ti ti-alert-circle me-2"></i>
+        @each(msg in errorMessages)
+        <span>{{ msg }}</span>
+        @end
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    @end
+
+    @if(successMessages && successMessages.length)
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="ti ti-circle-check me-2"></i>
+        @each(msg in successMessages)
+        <span>{{ msg }}</span>
+        @end
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    @end
+
+    {{-- Page Header --}}
+    <div class="page-header d-print-none mb-4">
+        <div class="row align-items-center">
+            <div class="col">
+                <div class="page-pretitle text-primary fw-bold">NGHIỆP VỤ CÔNG VIỆC</div>
+                <h2 class="page-title">Quản Lý Dự Án &amp; Giao Việc</h2>
+            </div>
+            @if(isManager)
+            <div class="col-auto ms-auto d-print-none">
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createProjectModal">
+                    <i class="ti ti-plus me-1"></i>Tạo dự án mới
+                </button>
+            </div>
+            @end
+        </div>
+    </div>
+
+    {{-- Filter Bar --}}
+    <div class="card shadow-sm border-0 mb-3">
+        <div class="card-body py-3">
+            <form action="/du-an" method="GET" class="row g-2 align-items-end">
+                <div class="col-md-6">
+                    <label class="form-label mb-1">Tìm kiếm dự án</label>
+                    <input type="text" name="q" class="form-control" value="{{ filters.q }}"
+                        placeholder="Mã dự án, tên dự án, mô tả...">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label mb-1">Trạng thái</label>
+                    <select name="trangThai" class="form-select">
+                        <option value="">-- Tất cả trạng thái --</option>
+                        <option value="ASSIGNED" {{ filters.trangThai === 'ASSIGNED' ? 'selected' : '' }}>Mới giao (ASSIGNED)</option>
+                        <option value="IN_PROGRESS" {{ filters.trangThai === 'IN_PROGRESS' ? 'selected' : '' }}>Đang thực hiện (IN_PROGRESS)</option>
+                        <option value="COMPLETED" {{ filters.trangThai === 'COMPLETED' ? 'selected' : '' }}>Đã hoàn tất (COMPLETED)</option>
+                        <option value="CANCELLED" {{ filters.trangThai === 'CANCELLED' ? 'selected' : '' }}>Đã hủy (CANCELLED)</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="ti ti-search me-1"></i>Lọc
+                    </button>
+                    <a href="/du-an" class="btn btn-outline-secondary" title="Xóa bộ lọc">
+                        <i class="ti ti-x"></i>
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {{-- Projects Table --}}
+    <div class="card shadow-sm border-0">
+        <div class="card-header">
+            <h3 class="card-title fw-bold mb-0">
+                <i class="ti ti-briefcase me-2 text-primary"></i>Danh sách dự án ({{ projects.length }})
+            </h3>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table table-hover">
+                <thead>
+                    <tr>
+                        <th>Mã dự án</th>
+                        <th>Tên dự án</th>
+                        <th>Ưu tiên</th>
+                        <th>Trạng thái</th>
+                        <th>Hạn chót</th>
+                        <th>Tiến độ chung</th>
+                        <th>Nhân sự</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if(projects.length === 0)
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-5">
+                            <i class="ti ti-folder-off fs-1 d-block mb-2"></i>
+                            Chưa có dự án nào phù hợp.
+                        </td>
+                    </tr>
+                    @end
+                    @each(p in projects)
+                    <tr>
+                        <td><span class="badge bg-blue-lt text-blue fw-semibold">{{ p.maDuAn }}</span></td>
+                        <td>
+                            <a href="/du-an/{{ p.id }}" class="fw-bold text-dark text-decoration-none">
+                                {{ p.tenDuAn }}
+                            </a>
+                            @if(p.myMembership)
+                            <div class="small text-muted mt-1">
+                                Phần việc của bạn:
+                                <span class="badge bg-secondary-lt">{{ p.myMembership.trangThaiCaNhan }} ({{ p.myMembership.tienDoHienTai }}%)</span>
+                            </div>
+                            @end
+                        </td>
+                        <td>
+                            @if(p.mucDoUuTien === 'URGENT')
+                            <span class="badge bg-red-lt text-red">Khẩn cấp</span>
+                            @elseif(p.mucDoUuTien === 'HIGH')
+                            <span class="badge bg-orange-lt text-orange">Cao</span>
+                            @elseif(p.mucDoUuTien === 'LOW')
+                            <span class="badge bg-secondary-lt text-secondary">Thấp</span>
+                            @else
+                            <span class="badge bg-azure-lt text-azure">Trung bình</span>
+                            @end
+                        </td>
+                        <td>
+                            @if(p.trangThai === 'COMPLETED')
+                            <span class="badge bg-green-lt text-green">Hoàn tất</span>
+                            @elseif(p.trangThai === 'CANCELLED')
+                            <span class="badge bg-red-lt text-red">Đã hủy</span>
+                            @elseif(p.trangThai === 'IN_PROGRESS')
+                            <span class="badge bg-blue-lt text-blue">Đang thực hiện</span>
+                            @else
+                            <span class="badge bg-yellow-lt text-yellow">Mới giao</span>
+                            @end
+
+                            @if(p.isOverdue)
+                            <span class="badge bg-danger text-white ms-1">Quá hạn</span>
+                            @end
+                        </td>
+                        <td class="text-nowrap">
+                            @if(p.hanChot)
+                            <span class="{{ p.isOverdue ? 'text-danger fw-bold' : '' }}">
+                                {{ moment(p.hanChot).format('DD/MM/YYYY') }}
+                            </span>
+                            @else
+                            <span class="text-muted">--</span>
+                            @end
+                        </td>
+                        <td style="min-width: 140px;">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="progress progress-sm flex-grow-1">
+                                    <div class="progress-bar bg-primary" style="width: {{ p.avgProgress }}%"></div>
+                                </div>
+                                <span class="small fw-semibold">{{ p.avgProgress }}%</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-teal-lt text-teal">{{ p.completedCount }}/{{ p.totalMembers }} xong</span>
+                            @if(p.pendingReviewCount > 0)
+                            <span class="badge bg-purple-lt text-purple ms-1">{{ p.pendingReviewCount }} chờ duyệt</span>
+                            @end
+                        </td>
+                        <td class="text-end">
+                            <a href="/du-an/{{ p.id }}" class="btn btn-sm btn-outline-primary">
+                                <i class="ti ti-eye me-1"></i>Chi tiết
+                            </a>
+                        </td>
+                    </tr>
+                    @end
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@if(isManager)
+{{-- Modal Tạo Dự Án --}}
+<div class="modal modal-blur fade" id="createProjectModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <form action="/du-an" method="POST" class="modal-content">
+            <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">
+                    <i class="ti ti-briefcase-2 me-2 text-primary"></i>Khởi Tạo Dự Án Mới
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Mã dự án</label>
+                        <input type="text" name="maDuAn" class="form-control" placeholder="Để trống để tự sinh">
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label required">Tên dự án</label>
+                        <input type="text" name="tenDuAn" class="form-control" required placeholder="Nhập tên dự án / công việc tổng">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Mức độ ưu tiên</label>
+                        <select name="mucDoUuTien" class="form-select">
+                            <option value="LOW">Thấp</option>
+                            <option value="MEDIUM" selected>Trung bình</option>
+                            <option value="HIGH">Cao</option>
+                            <option value="URGENT">Khẩn cấp</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Ngày bắt đầu</label>
+                        <input type="date" name="ngayBatDau" class="form-control">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Hạn chót (Deadline)</label>
+                        <input type="date" name="hanChot" class="form-control">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Mô tả công việc</label>
+                        <textarea name="moTa" rows="3" class="form-control" placeholder="Mô tả yêu cầu, mục tiêu..."></textarea>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Tệp đính kèm / Tài liệu tham khảo (Link hoặc đường dẫn)</label>
+                        <input type="text" name="tepDinhKem" class="form-control" placeholder="https://... hoặc /uploads/...">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Gán nhân viên thực hiện</label>
+                        <div class="border rounded p-2" style="max-height: 180px; overflow-y: auto;">
+                            @each(u in users)
+                            <label class="form-check">
+                                <input class="form-check-input" type="checkbox" name="memberIds" value="{{ u.MATK }}">
+                                <span class="form-check-label">
+                                    <strong>{{ u.fullname || u.username }}</strong>
+                                    <span class="text-muted small">(@{{ u.username }}{{ u.tenPhongBan ? ' - ' + u.tenPhongBan : '' }})</span>
+                                </span>
+                            </label>
+                            @end
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="ti ti-device-floppy me-1"></i>Tạo dự án
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+@end
+@end
+@end

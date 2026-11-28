@@ -1,0 +1,580 @@
+@component('layouts/main', { title: title || 'Chi tiết dự án - MEDCEN' })
+@slot('main')
+<div class="container-xl py-4" x-data="{
+    editReport: { id: null, phanTramHoanThanh: 0, noiDung: '', vuongMac: '', tepMinhChung: '', loaiBaoCao: 'TIEN_DO' },
+    returnMember: { id: null, name: '' },
+    openEditReport(bc) {
+        this.editReport = {
+            id: bc.id,
+            phanTramHoanThanh: bc.phanTramHoanThanh || 0,
+            noiDung: bc.noiDung || '',
+            vuongMac: bc.vuongMac || '',
+            tepMinhChung: bc.tepMinhChung || '',
+            loaiBaoCao: bc.loaiBaoCao || 'TIEN_DO'
+        };
+        new bootstrap.Modal(document.getElementById('editReportModal')).show();
+    },
+    openReturnMember(id, name) {
+        this.returnMember = { id, name };
+        new bootstrap.Modal(document.getElementById('returnMemberModal')).show();
+    }
+}">
+    {{-- Flash Messages --}}
+    @if(errorMessages && errorMessages.length)
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="ti ti-alert-circle me-2"></i>
+        @each(msg in errorMessages)
+        <span>{{ msg }}</span>
+        @end
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    @end
+
+    @if(successMessages && successMessages.length)
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="ti ti-circle-check me-2"></i>
+        @each(msg in successMessages)
+        <span>{{ msg }}</span>
+        @end
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    @end
+
+    {{-- Header --}}
+    <div class="page-header d-print-none mb-4">
+        <div class="row align-items-center g-2">
+            <div class="col">
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <a href="/du-an" class="btn btn-sm btn-outline-secondary">
+                        <i class="ti ti-arrow-left me-1"></i>Danh sách
+                    </a>
+                    <span class="badge bg-blue-lt text-blue">{{ project.maDuAn }}</span>
+                    @if(project.trangThai === 'COMPLETED')
+                    <span class="badge bg-green text-white">HOÀN TẤT</span>
+                    @elseif(project.trangThai === 'CANCELLED')
+                    <span class="badge bg-red text-white">ĐÃ HỦY</span>
+                    @elseif(project.trangThai === 'IN_PROGRESS')
+                    <span class="badge bg-blue text-white">ĐANG THỰC HIỆN</span>
+                    @else
+                    <span class="badge bg-yellow text-dark">MỚI GIAO</span>
+                    @end
+
+                    @if(project.isOverdue)
+                    <span class="badge bg-danger text-white">QUÁ HẠN</span>
+                    @end
+                </div>
+                <h2 class="page-title">{{ project.tenDuAn }}</h2>
+            </div>
+
+            @if(isManager && !project.isClosed)
+            <div class="col-auto ms-auto d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editProjectModal">
+                    <i class="ti ti-edit me-1"></i>Sửa dự án
+                </button>
+                <form action="/du-an/{{ project.id }}/complete" method="POST" class="m-0"
+                    onsubmit="return confirm('Xác nhận chốt hoàn tất toàn bộ dự án này? Sau khi chốt, dự án sẽ chuyển sang chế độ chỉ đọc.');">
+                    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+                    <button type="submit" class="btn {{ project.allActiveCompleted ? 'btn-success' : 'btn-outline-success' }}">
+                        <i class="ti ti-checks me-1"></i>Chốt hoàn tất dự án
+                    </button>
+                </form>
+                <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#cancelProjectModal">
+                    <i class="ti ti-ban me-1"></i>Hủy dự án
+                </button>
+            </div>
+            @end
+        </div>
+    </div>
+
+    {{-- Alerts theo ngữ cảnh --}}
+    @if(project.trangThai === 'CANCELLED')
+    <div class="alert alert-danger mb-4">
+        <h4 class="alert-title"><i class="ti ti-ban me-1"></i>Dự án đã bị hủy</h4>
+        <div class="text-secondary">Lý do hủy: {{ project.lyDoHuy || 'Không có ghi chú' }}</div>
+    </div>
+    @elseif(isManager && project.allActiveCompleted && !project.isClosed)
+    <div class="alert alert-success mb-4">
+        <h4 class="alert-title"><i class="ti ti-sparkles me-1"></i>Tất cả thành viên đã hoàn tất!</h4>
+        <div class="text-secondary">Bạn có thể bấm <strong>Chốt hoàn tất dự án</strong> ở góc trên để kết thúc dự án.</div>
+    </div>
+    @end
+
+    @if(myMembership && myMembership.trangThaiCaNhan === 'REVISION_REQUIRED')
+    <div class="alert alert-warning mb-4">
+        <h4 class="alert-title"><i class="ti ti-rotate-clockwise me-1"></i>Quản lý yêu cầu làm lại</h4>
+        <div class="text-secondary">Lý do trả về: <strong>{{ myMembership.lyDoTraVe }}</strong>. Quyền báo cáo của bạn đã được mở khóa lại.</div>
+    </div>
+    @elseif(myMembership && myMembership.trangThaiCaNhan === 'PENDING_REVIEW')
+    <div class="alert alert-info mb-4">
+        <i class="ti ti-hourglass me-1"></i>Bạn đã nộp báo cáo hoàn tất (100%). Quyền sửa/xóa báo cáo đang tạm khóa để chờ quản lý nghiệm thu.
+    </div>
+    @end
+
+    <div class="row g-4">
+        {{-- Cột trái: Thông tin dự án + Thành viên --}}
+        <div class="col-lg-5">
+            {{-- Thông tin chung --}}
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header">
+                    <h3 class="card-title fw-bold mb-0"><i class="ti ti-info-circle me-2 text-primary"></i>Thông tin dự án</h3>
+                </div>
+                <div class="card-body">
+                    <p class="text-secondary mb-3">{{ project.moTa || 'Chưa có mô tả chi tiết.' }}</p>
+                    <dl class="row mb-0 small">
+                        <dt class="col-5 text-muted">Mức ưu tiên:</dt>
+                        <dd class="col-7 fw-semibold">{{ project.mucDoUuTien || 'MEDIUM' }}</dd>
+
+                        <dt class="col-5 text-muted">Người tạo:</dt>
+                        <dd class="col-7">{{ project.nguoiTao ? (project.nguoiTao.fullname || project.nguoiTao.username) : '--' }}</dd>
+
+                        <dt class="col-5 text-muted">Ngày bắt đầu:</dt>
+                        <dd class="col-7">{{ project.ngayBatDau ? moment(project.ngayBatDau).format('DD/MM/YYYY') : '--' }}</dd>
+
+                        <dt class="col-5 text-muted">Hạn chót:</dt>
+                        <dd class="col-7 {{ project.isOverdue ? 'text-danger fw-bold' : '' }}">
+                            {{ project.hanChot ? moment(project.hanChot).format('DD/MM/YYYY') : '--' }}
+                        </dd>
+
+                        <dt class="col-5 text-muted">Tiến độ chung:</dt>
+                        <dd class="col-7">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="progress progress-sm flex-grow-1">
+                                    <div class="progress-bar bg-primary" style="width: {{ project.avgProgress }}%"></div>
+                                </div>
+                                <span class="fw-bold">{{ project.avgProgress }}%</span>
+                            </div>
+                        </dd>
+
+                        @if(project.tepDinhKem)
+                        <dt class="col-5 text-muted">Tài liệu:</dt>
+                        <dd class="col-7 text-break">{{ project.tepDinhKem }}</dd>
+                        @end
+
+                        @if(project.ngayChot)
+                        <dt class="col-5 text-muted">Ngày chốt:</dt>
+                        <dd class="col-7">
+                            {{ moment(project.ngayChot).format('DD/MM/YYYY HH:mm') }}
+                            @if(project.nguoiChot)
+                            ({{ project.nguoiChot.fullname || project.nguoiChot.username }})
+                            @end
+                        </dd>
+                        @end
+                    </dl>
+                </div>
+            </div>
+
+            {{-- Thành viên dự án --}}
+            <div class="card shadow-sm border-0">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="card-title fw-bold mb-0">
+                        <i class="ti ti-users me-2 text-primary"></i>Thành viên ({{ project.activeMembers.length }})
+                    </h3>
+                    @if(isManager && !project.isClosed)
+                    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addMembersModal">
+                        <i class="ti ti-user-plus me-1"></i>Thêm nhân viên
+                    </button>
+                    @end
+                </div>
+                <div class="list-group list-group-flush">
+                    @if(project.activeMembers.length === 0)
+                    <div class="list-group-item text-center text-muted py-4">Chưa có nhân viên nào được gán.</div>
+                    @end
+                    @each(m in project.activeMembers)
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <div>
+                                <div class="fw-bold">{{ m.nguoiDung ? (m.nguoiDung.fullname || m.nguoiDung.username) : ('MATK #' + m.nguoiDungId) }}</div>
+                                <div class="small text-muted">{{ m.nguoiDung && m.nguoiDung.tenPhongBan ? m.nguoiDung.tenPhongBan : 'Nhân viên' }}</div>
+                            </div>
+                            <div class="text-end">
+                                @if(m.trangThaiCaNhan === 'COMPLETED')
+                                <span class="badge bg-green-lt text-green">Hoàn tất (100%)</span>
+                                @elseif(m.trangThaiCaNhan === 'PENDING_REVIEW')
+                                <span class="badge bg-purple-lt text-purple">Chờ duyệt (100%)</span>
+                                @elseif(m.trangThaiCaNhan === 'REVISION_REQUIRED')
+                                <span class="badge bg-warning-lt text-warning">Yêu cầu làm lại</span>
+                                @elseif(m.trangThaiCaNhan === 'IN_PROGRESS')
+                                <span class="badge bg-blue-lt text-blue">Đang làm ({{ m.tienDoHienTai }}%)</span>
+                                @else
+                                <span class="badge bg-secondary-lt text-secondary">Mới giao (0%)</span>
+                                @end
+                            </div>
+                        </div>
+
+                        <div class="progress progress-xs mt-2">
+                            <div class="progress-bar {{ m.trangThaiCaNhan === 'COMPLETED' ? 'bg-green' : 'bg-primary' }}"
+                                style="width: {{ m.tienDoHienTai }}%"></div>
+                        </div>
+
+                        @if(m.lyDoTraVe)
+                        <div class="small text-warning mt-1">
+                            <i class="ti ti-message-report me-1"></i>Trả về: {{ m.lyDoTraVe }}
+                        </div>
+                        @end
+
+                        @if(isManager && !project.isClosed)
+                        <div class="d-flex flex-wrap gap-1 mt-2">
+                            @if(m.trangThaiCaNhan !== 'COMPLETED')
+                            <form action="/du-an/{{ project.id }}/members/{{ m.id }}/approve" method="POST" class="m-0"
+                                onsubmit="return confirm('Xác nhận nghiệm thu hoàn tất cho nhân viên này?');">
+                                <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+                                <button type="submit" class="btn btn-xs btn-success">
+                                    <i class="ti ti-check me-1"></i>Chốt hoàn tất
+                                </button>
+                            </form>
+                            <button type="button" class="btn btn-xs btn-warning"
+                                @click="openReturnMember({{ m.id }}, '{{ m.nguoiDung ? (m.nguoiDung.fullname || m.nguoiDung.username) : m.nguoiDungId }}')">
+                                <i class="ti ti-rotate-clockwise me-1"></i>Trả về
+                            </button>
+                            @end
+                            <form action="/du-an/{{ project.id }}/members/{{ m.id }}/remove" method="POST" class="m-0 ms-auto"
+                                onsubmit="return confirm('Gỡ nhân viên này khỏi dự án? Lịch sử báo cáo cũ vẫn được giữ lại.');">
+                                <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+                                <button type="submit" class="btn btn-xs btn-outline-danger">
+                                    <i class="ti ti-user-minus me-1"></i>Gỡ
+                                </button>
+                            </form>
+                        </div>
+                        @end
+                    </div>
+                    @end
+
+                    @if(project.inactiveMembers.length > 0)
+                    <div class="list-group-item bg-light">
+                        <div class="small fw-bold text-muted mb-1">Đã gỡ khỏi dự án ({{ project.inactiveMembers.length }})</div>
+                        @each(im in project.inactiveMembers)
+                        <div class="small text-muted d-flex justify-content-between">
+                            <span>{{ im.nguoiDung ? (im.nguoiDung.fullname || im.nguoiDung.username) : ('MATK #' + im.nguoiDungId) }}</span>
+                            <span>Gỡ lúc: {{ im.ngayGoBo ? moment(im.ngayGoBo).format('DD/MM/YYYY HH:mm') : '--' }}</span>
+                        </div>
+                        @end
+                    </div>
+                    @end
+                </div>
+            </div>
+        </div>
+
+        {{-- Cột phải: Gửi báo cáo + Dòng thời gian + Nhật ký --}}
+        <div class="col-lg-7">
+            {{-- Form gửi báo cáo (Chỉ hiển thị cho Nhân viên hợp lệ chưa bị khóa) --}}
+            @if(canSubmitReport)
+            <div class="card shadow-sm border-0 mb-4" x-data="{ loaiBaoCao: 'TIEN_DO', phanTram: {{ myMembership ? (myMembership.tienDoHienTai < 100 ? myMembership.tienDoHienTai : 50) : 0 }} }">
+                <div class="card-header bg-primary-lt">
+                    <h3 class="card-title fw-bold mb-0 text-primary">
+                        <i class="ti ti-send me-2"></i>Gửi Báo Cáo Tiến Độ / Hoàn Tất
+                    </h3>
+                </div>
+                <form action="/du-an/{{ project.id }}/bao-cao" method="POST" class="card-body">
+                    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label required">Loại báo cáo</label>
+                            <select name="loaiBaoCao" class="form-select" x-model="loaiBaoCao">
+                                <option value="TIEN_DO">Báo cáo tiến độ (0% - 99%)</option>
+                                <option value="HOAN_TAT">Báo cáo hoàn tất (100% - Chờ duyệt)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label required">Phần trăm hoàn thành (%)</label>
+                            <input type="number" name="phanTramHoanThanh" class="form-control"
+                                :min="loaiBaoCao === 'HOAN_TAT' ? 100 : 0"
+                                :max="loaiBaoCao === 'HOAN_TAT' ? 100 : 99"
+                                :value="loaiBaoCao === 'HOAN_TAT' ? 100 : phanTram"
+                                :readonly="loaiBaoCao === 'HOAN_TAT'"
+                                @input="if(loaiBaoCao === 'TIEN_DO') phanTram = $event.target.value"
+                                required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label required">Nội dung công việc đã thực hiện</label>
+                            <textarea name="noiDung" rows="3" class="form-control" required
+                                placeholder="Mô tả kết quả đạt được..."></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Vướng mắc (nếu có)</label>
+                            <input type="text" name="vuongMac" class="form-control" placeholder="Khó khăn, cần hỗ trợ...">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Minh chứng (link / đường dẫn)</label>
+                            <input type="text" name="tepMinhChung" class="form-control" placeholder="Link tài liệu kết quả...">
+                        </div>
+                        <div class="col-12 text-end">
+                            <button type="submit" class="btn" :class="loaiBaoCao === 'HOAN_TAT' ? 'btn-success' : 'btn-primary'">
+                                <i class="ti ti-check me-1"></i>
+                                <span x-text="loaiBaoCao === 'HOAN_TAT' ? 'Nộp báo cáo hoàn tất (100%)' : 'Cập nhật tiến độ'"></span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            @end
+
+            {{-- Dòng thời gian báo cáo --}}
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header">
+                    <h3 class="card-title fw-bold mb-0">
+                        <i class="ti ti-timeline me-2 text-primary"></i>Dòng thời gian báo cáo ({{ project.baoCaos.length }})
+                    </h3>
+                </div>
+                <div class="card-body">
+                    @if(project.baoCaos.length === 0)
+                    <div class="text-center text-muted py-4">Chưa có báo cáo tiến độ nào.</div>
+                    @else
+                    <ul class="timeline">
+                        @each(bc in project.baoCaos)
+                        <li class="timeline-event">
+                            <div class="timeline-event-icon {{ bc.loaiBaoCao === 'HOAN_TAT' ? 'bg-green-lt' : 'bg-blue-lt' }}">
+                                <i class="ti {{ bc.loaiBaoCao === 'HOAN_TAT' ? 'ti-flag-check' : 'ti-progress' }}"></i>
+                            </div>
+                            <div class="card timeline-event-card">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                        <div>
+                                            <strong>{{ bc.nguoiTao ? (bc.nguoiTao.fullname || bc.nguoiTao.username) : ('MATK #' + bc.nguoiTaoId) }}</strong>
+                                            @if(bc.loaiBaoCao === 'HOAN_TAT')
+                                            <span class="badge bg-green-lt text-green ms-1">Hoàn tất (100%)</span>
+                                            @else
+                                            <span class="badge bg-blue-lt text-blue ms-1">Tiến độ: {{ bc.phanTramHoanThanh }}%</span>
+                                            @end
+                                            @if(bc.isLocked)
+                                            <span class="badge bg-secondary-lt text-secondary ms-1" title="Đã khóa chỉnh sửa">
+                                                <i class="ti ti-lock me-1"></i>Đã khóa
+                                            </span>
+                                            @end
+                                        </div>
+                                        <span class="text-muted small text-nowrap">{{ moment(bc.createdAt).format('DD/MM/YYYY HH:mm') }}</span>
+                                    </div>
+                                    <p class="mb-2">{{ bc.noiDung }}</p>
+                                    @if(bc.vuongMac)
+                                    <div class="small text-danger mb-1">
+                                        <strong>Vướng mắc:</strong> {{ bc.vuongMac }}
+                                    </div>
+                                    @end
+                                    @if(bc.tepMinhChung)
+                                    <div class="small text-muted mb-2">
+                                        <strong>Minh chứng:</strong> {{ bc.tepMinhChung }}
+                                    </div>
+                                    @end
+
+                                    {{-- Chỉ hiển thị nút Sửa/Xóa cho đúng tác giả khi chưa bị khóa --}}
+                                    @if(bc.canEditOrDelete)
+                                    <div class="d-flex gap-2 mt-2 pt-2 border-top">
+                                        <button type="button" class="btn btn-xs btn-outline-primary"
+                                            @click="openEditReport({ id: {{ bc.id }}, phanTramHoanThanh: {{ bc.phanTramHoanThanh || 0 }}, noiDung: {{ JSON.stringify(bc.noiDung || '') }}, vuongMac: {{ JSON.stringify(bc.vuongMac || '') }}, tepMinhChung: {{ JSON.stringify(bc.tepMinhChung || '') }}, loaiBaoCao: '{{ bc.loaiBaoCao }}' })">
+                                            <i class="ti ti-edit me-1"></i>Sửa
+                                        </button>
+                                        <form action="/du-an/bao-cao/{{ bc.id }}/delete" method="POST" class="m-0"
+                                            onsubmit="return confirm('Bạn chắc chắn muốn xóa báo cáo này?');">
+                                            <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+                                            <button type="submit" class="btn btn-xs btn-outline-danger">
+                                                <i class="ti ti-trash me-1"></i>Xóa
+                                            </button>
+                                        </form>
+                                    </div>
+                                    @end
+                                </div>
+                            </div>
+                        </li>
+                        @end
+                    </ul>
+                    @end
+                </div>
+            </div>
+
+            {{-- Nhật ký kiểm toán (Audit Log) --}}
+            <div class="card shadow-sm border-0">
+                <div class="card-header">
+                    <h3 class="card-title fw-bold mb-0">
+                        <i class="ti ti-history me-2 text-secondary"></i>Lịch sử thay đổi ({{ project.lichSus.length }})
+                    </h3>
+                </div>
+                <div class="list-group list-group-flush" style="max-height: 320px; overflow-y: auto;">
+                    @each(log in project.lichSus)
+                    <div class="list-group-item py-2">
+                        <div class="d-flex justify-content-between small">
+                            <div>
+                                <span class="badge bg-secondary-lt text-secondary me-1">{{ log.hanhDong }}</span>
+                                <strong>{{ log.nguoiThaoTac ? (log.nguoiThaoTac.fullname || log.nguoiThaoTac.username) : 'Hệ thống' }}</strong>
+                                — {{ log.ghiChu }}
+                            </div>
+                            <span class="text-muted text-nowrap ms-2">{{ moment(log.createdAt).format('DD/MM/YYYY HH:mm') }}</span>
+                        </div>
+                    </div>
+                    @end
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Modal Sửa Báo Cáo (Nhân viên tác giả) --}}
+    <div class="modal modal-blur fade" id="editReportModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form :action="'/du-an/bao-cao/' + editReport.id + '/update'" method="POST" class="modal-content">
+                <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Chỉnh Sửa Báo Cáo</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label required">Phần trăm hoàn thành (%)</label>
+                        <input type="number" name="phanTramHoanThanh" class="form-control" min="0" max="99"
+                            x-model="editReport.phanTramHoanThanh" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label required">Nội dung</label>
+                        <textarea name="noiDung" rows="3" class="form-control" x-model="editReport.noiDung" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Vướng mắc</label>
+                        <input type="text" name="vuongMac" class="form-control" x-model="editReport.vuongMac">
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label">Minh chứng</label>
+                        <input type="text" name="tepMinhChung" class="form-control" x-model="editReport.tepMinhChung">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if(isManager && !project.isClosed)
+    {{-- Modal Thêm Thành Viên --}}
+    <div class="modal modal-blur fade" id="addMembersModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form action="/du-an/{{ project.id }}/members" method="POST" class="modal-content">
+                <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Thêm Nhân Viên Vào Dự Án</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    @if(availableUsers.length === 0)
+                    <div class="text-muted text-center py-3">Tất cả nhân viên đang hoạt động đã ở trong dự án này.</div>
+                    @else
+                    <div class="border rounded p-2" style="max-height: 280px; overflow-y: auto;">
+                        @each(u in availableUsers)
+                        <label class="form-check">
+                            <input class="form-check-input" type="checkbox" name="memberIds" value="{{ u.MATK }}">
+                            <span class="form-check-label">
+                                <strong>{{ u.fullname || u.username }}</strong>
+                                <span class="text-muted small">(@{{ u.username }}{{ u.tenPhongBan ? ' - ' + u.tenPhongBan : '' }})</span>
+                            </span>
+                        </label>
+                        @end
+                    </div>
+                    @end
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+                    @if(availableUsers.length > 0)
+                    <button type="submit" class="btn btn-primary">Thêm đã chọn</button>
+                    @end
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {{-- Modal Trả Về Làm Lại --}}
+    <div class="modal modal-blur fade" id="returnMemberModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form :action="'/du-an/{{ project.id }}/members/' + returnMember.id + '/return'" method="POST" class="modal-content">
+                <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold text-warning">Yêu Cầu Làm Lại</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-2">Nhân viên: <strong x-text="returnMember.name"></strong></p>
+                    <label class="form-label required">Lý do trả về</label>
+                    <textarea name="lyDoTraVe" rows="3" class="form-control" required
+                        placeholder="Nhập rõ nội dung cần nhân viên chỉnh sửa / bổ sung..."></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-warning">Xác nhận trả về</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {{-- Modal Sửa Dự Án --}}
+    <div class="modal modal-blur fade" id="editProjectModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <form action="/du-an/{{ project.id }}/update" method="POST" class="modal-content">
+                <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Cập Nhật Thông Tin Dự Án</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label required">Tên dự án</label>
+                            <input type="text" name="tenDuAn" class="form-control" value="{{ project.tenDuAn }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Mức ưu tiên</label>
+                            <select name="mucDoUuTien" class="form-select">
+                                <option value="LOW" {{ project.mucDoUuTien === 'LOW' ? 'selected' : '' }}>Thấp</option>
+                                <option value="MEDIUM" {{ project.mucDoUuTien === 'MEDIUM' ? 'selected' : '' }}>Trung bình</option>
+                                <option value="HIGH" {{ project.mucDoUuTien === 'HIGH' ? 'selected' : '' }}>Cao</option>
+                                <option value="URGENT" {{ project.mucDoUuTien === 'URGENT' ? 'selected' : '' }}>Khẩn cấp</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Ngày bắt đầu</label>
+                            <input type="date" name="ngayBatDau" class="form-control"
+                                value="{{ project.ngayBatDau ? moment(project.ngayBatDau).format('YYYY-MM-DD') : '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Hạn chót</label>
+                            <input type="date" name="hanChot" class="form-control"
+                                value="{{ project.hanChot ? moment(project.hanChot).format('YYYY-MM-DD') : '' }}">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Mô tả</label>
+                            <textarea name="moTa" rows="3" class="form-control">{{ project.moTa || '' }}</textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Tài liệu đính kèm</label>
+                            <input type="text" name="tepDinhKem" class="form-control" value="{{ project.tepDinhKem || '' }}">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {{-- Modal Hủy Dự Án --}}
+    <div class="modal modal-blur fade" id="cancelProjectModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form action="/du-an/{{ project.id }}/cancel" method="POST" class="modal-content">
+                <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold text-danger">Hủy Dự Án</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <label class="form-label required">Lý do hủy dự án</label>
+                    <textarea name="lyDoHuy" rows="3" class="form-control" required
+                        placeholder="Bắt buộc nhập lý do hủy dự án..."></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-danger">Xác nhận hủy dự án</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    @end
+</div>
+@end
+@end
