@@ -50,6 +50,17 @@
               </button>
             </li>
             @if(isAuthenticated && user)
+            <!-- Nút đóng/mở Menu nghiệp vụ (sidebar-left) cho mọi user -->
+            <li class="nav-item" x-data="{ leftOpen: window.medcenLeftSidebar ? window.medcenLeftSidebar.isOpen() : false }"
+              @medcen-left-sidebar-changed.window="leftOpen = $event.detail.open">
+              <button type="button" class="btn btn-outline-light btn-sm d-inline-flex align-items-center gap-1"
+                :class="{ 'active': leftOpen }"
+                @click="window.medcenLeftSidebar && window.medcenLeftSidebar.toggle()"
+                title="Đóng/mở Menu nghiệp vụ">
+                <i class="ti" :class="leftOpen ? 'ti-layout-sidebar-left-collapse' : 'ti-layout-sidebar-left-expand'"></i>
+                <span>Menu nghiệp vụ</span>
+              </button>
+            </li>
             @if(user.admin === 1 || user.admin === true)
             <span class="badge bg-warning-lt text-warning">{{user.username}}</span>
             <li class="nav-item">
