@@ -28,3 +28,7 @@ npx sequelize model:generate --name baoCaoTienDo --attributes duAnId:integer,tha
 
 # 4. Bảng Nhật ký kiểm toán (Audit Log)
 npx sequelize model:generate --name lichSuDuAn --attributes duAnId:integer,nguoiThaoTacId:integer,hanhDong:string,duLieuCu:text,duLieuMoi:text,ghiChu:text
+
+## Bổ sung file cho báo cáo tiến độ
+# 5. Bảng Quản lý tệp đính kèm (dùng chung cho cả Dự án và Báo cáo)
+npx sequelize model:generate --name tepDinhKem --attributes duAnId:integer,baoCaoTienDoId:integer,nguoiTaiLenId:integer,tenGoc:string,tenLuuTru:string,duongDan:string,loaiFile:string,kichThuoc:integer

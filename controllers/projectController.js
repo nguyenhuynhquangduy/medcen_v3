@@ -108,7 +108,8 @@ const create = async (req, res) => {
         const currentUserId = getCurrentUserId(req.user);
         const project = await projectService.createProject({
             payload: req.body,
-            currentUserId
+            currentUserId,
+            files: req.files || []
         });
 
         if (isApiRequest(req)) {
@@ -131,7 +132,8 @@ const update = async (req, res) => {
         const project = await projectService.updateProject({
             duAnId: req.params.id,
             payload: req.body,
-            currentUserId
+            currentUserId,
+            files: req.files || []
         });
 
         if (isApiRequest(req)) {
@@ -201,7 +203,8 @@ const createReport = async (req, res) => {
             duAn: req.duAn,
             thanhVien: req.thanhVienDuAn,
             currentUserId,
-            payload: req.body
+            payload: req.body,
+            files: req.files || []
         });
 
         if (isApiRequest(req)) {
@@ -230,7 +233,8 @@ const updateReport = async (req, res) => {
             baoCao: req.baoCao,
             thanhVien: req.thanhVienDuAn,
             currentUserId,
-            payload: req.body
+            payload: req.body,
+            files: req.files || []
         });
 
         if (isApiRequest(req)) {

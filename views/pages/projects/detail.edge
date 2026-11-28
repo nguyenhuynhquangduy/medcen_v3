@@ -9,7 +9,6 @@
             phanTramHoanThanh: bc.phanTramHoanThanh || 0,
             noiDung: bc.noiDung || '',
             vuongMac: bc.vuongMac || '',
-            tepMinhChung: bc.tepMinhChung || '',
             loaiBaoCao: bc.loaiBaoCao || 'TIEN_DO'
         };
         new bootstrap.Modal(document.getElementById('editReportModal')).show();
@@ -145,9 +144,28 @@
                             </div>
                         </dd>
 
-                        @if(project.tepDinhKem)
-                        <dt class="col-5 text-muted">Tài liệu:</dt>
-                        <dd class="col-7 text-break">{{ project.tepDinhKem }}</dd>
+                        @if(project.tepDinhKems && project.tepDinhKems.length > 0)
+                        <dt class="col-5 text-muted">Tài liệu dự án:</dt>
+                        <dd class="col-7">
+                            <div class="d-flex flex-column gap-1">
+                                @each(f in project.tepDinhKems)
+                                <div class="d-flex align-items-center justify-content-between gap-2 bg-light rounded px-2 py-1">
+                                    <a href="/tep-dinh-kem/{{ f.id }}" target="_blank" class="text-truncate text-decoration-none" title="{{ f.tenGoc }}">
+                                        <i class="ti ti-paperclip me-1"></i>{{ f.tenGoc }}
+                                    </a>
+                                    @if(f.canDelete)
+                                    <form action="/tep-dinh-kem/{{ f.id }}/delete" method="POST" class="m-0"
+                                        onsubmit="return confirm('Xóa tệp đính kèm này?');">
+                                        <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+                                        <button type="submit" class="btn btn-xs btn-ghost-danger p-0 px-1" title="Xóa tệp">
+                                            <i class="ti ti-x"></i>
+                                        </button>
+                                    </form>
+                                    @end
+                                </div>
+                                @end
+                            </div>
+                        </dd>
                         @end
 
                         @if(project.ngayChot)
@@ -264,7 +282,7 @@
                         <i class="ti ti-send me-2"></i>Gửi Báo Cáo Tiến Độ / Hoàn Tất
                     </h3>
                 </div>
-                <form action="/du-an/{{ project.id }}/bao-cao" method="POST" class="card-body">
+                <form action="/du-an/{{ project.id }}/bao-cao?_csrf={{ csrfToken }}" method="POST" enctype="multipart/form-data" class="card-body">
                     <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                     <div class="row g-3">
                         <div class="col-md-6">
@@ -294,8 +312,9 @@
                             <input type="text" name="vuongMac" class="form-control" placeholder="Khó khăn, cần hỗ trợ...">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Minh chứng (link / đường dẫn)</label>
-                            <input type="text" name="tepMinhChung" class="form-control" placeholder="Link tài liệu kết quả...">
+                            <label class="form-label">Tệp minh chứng (PDF, JPG, PNG, Excel)</label>
+                            <input type="file" name="files" class="form-control" multiple accept=".pdf,.jpg,.jpeg,.png,.xlsx,.xls">
+                            <div class="form-hint">Tối đa 5 tệp, mỗi tệp ≤ 10MB.</div>
                         </div>
                         <div class="col-12 text-end">
                             <button type="submit" class="btn" :class="loaiBaoCao === 'HOAN_TAT' ? 'btn-success' : 'btn-primary'">
@@ -349,9 +368,25 @@
                                         <strong>Vướng mắc:</strong> {{ bc.vuongMac }}
                                     </div>
                                     @end
-                                    @if(bc.tepMinhChung)
-                                    <div class="small text-muted mb-2">
-                                        <strong>Minh chứng:</strong> {{ bc.tepMinhChung }}
+                                    @if(bc.tepDinhKems && bc.tepDinhKems.length > 0)
+                                    <div class="d-flex flex-wrap gap-2 mb-2">
+                                        @each(f in bc.tepDinhKems)
+                                        <div class="d-inline-flex align-items-center gap-1 border rounded px-2 py-1 small bg-light">
+                                            <a href="/tep-dinh-kem/{{ f.id }}" target="_blank" class="text-decoration-none">
+                                                <i class="ti ti-file-text me-1"></i>{{ f.tenGoc }}
+                                            </a>
+                                            <span class="text-muted">({{ Math.max(1, Math.round(f.kichThuoc / 1024)) }} KB)</span>
+                                            @if(f.canDelete)
+                                            <form action="/tep-dinh-kem/{{ f.id }}/delete" method="POST" class="m-0"
+                                                onsubmit="return confirm('Xóa tệp đính kèm này?');">
+                                                <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+                                                <button type="submit" class="btn btn-xs btn-ghost-danger p-0 px-1" title="Xóa tệp">
+                                                    <i class="ti ti-x"></i>
+                                                </button>
+                                            </form>
+                                            @end
+                                        </div>
+                                        @end
                                     </div>
                                     @end
 
@@ -359,7 +394,7 @@
                                     @if(bc.canEditOrDelete)
                                     <div class="d-flex gap-2 mt-2 pt-2 border-top">
                                         <button type="button" class="btn btn-xs btn-outline-primary"
-                                            @click="openEditReport({ id: {{ bc.id }}, phanTramHoanThanh: {{ bc.phanTramHoanThanh || 0 }}, noiDung: {{ JSON.stringify(bc.noiDung || '') }}, vuongMac: {{ JSON.stringify(bc.vuongMac || '') }}, tepMinhChung: {{ JSON.stringify(bc.tepMinhChung || '') }}, loaiBaoCao: '{{ bc.loaiBaoCao }}' })">
+                                            @click="openEditReport({ id: {{ bc.id }}, phanTramHoanThanh: {{ bc.phanTramHoanThanh || 0 }}, noiDung: {{ JSON.stringify(bc.noiDung || '') }}, vuongMac: {{ JSON.stringify(bc.vuongMac || '') }}, loaiBaoCao: '{{ bc.loaiBaoCao }}' })">
                                             <i class="ti ti-edit me-1"></i>Sửa
                                         </button>
                                         <form action="/du-an/bao-cao/{{ bc.id }}/delete" method="POST" class="m-0"
@@ -408,7 +443,7 @@
     {{-- Modal Sửa Báo Cáo (Nhân viên tác giả) --}}
     <div class="modal modal-blur fade" id="editReportModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
-            <form :action="'/du-an/bao-cao/' + editReport.id + '/update'" method="POST" class="modal-content">
+            <form :action="'/du-an/bao-cao/' + editReport.id + '/update?_csrf={{ csrfToken }}'" method="POST" enctype="multipart/form-data" class="modal-content">
                 <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                 <div class="modal-header">
                     <h5 class="modal-title fw-bold">Chỉnh Sửa Báo Cáo</h5>
@@ -429,8 +464,8 @@
                         <input type="text" name="vuongMac" class="form-control" x-model="editReport.vuongMac">
                     </div>
                     <div class="mb-0">
-                        <label class="form-label">Minh chứng</label>
-                        <input type="text" name="tepMinhChung" class="form-control" x-model="editReport.tepMinhChung">
+                        <label class="form-label">Thêm tệp minh chứng (PDF, JPG, PNG, Excel)</label>
+                        <input type="file" name="files" class="form-control" multiple accept=".pdf,.jpg,.jpeg,.png,.xlsx,.xls">
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -504,7 +539,7 @@
     {{-- Modal Sửa Dự Án --}}
     <div class="modal modal-blur fade" id="editProjectModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered">
-            <form action="/du-an/{{ project.id }}/update" method="POST" class="modal-content">
+            <form action="/du-an/{{ project.id }}/update?_csrf={{ csrfToken }}" method="POST" enctype="multipart/form-data" class="modal-content">
                 <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                 <div class="modal-header">
                     <h5 class="modal-title fw-bold">Cập Nhật Thông Tin Dự Án</h5>
@@ -540,8 +575,8 @@
                             <textarea name="moTa" rows="3" class="form-control">{{ project.moTa || '' }}</textarea>
                         </div>
                         <div class="col-12">
-                            <label class="form-label">Tài liệu đính kèm</label>
-                            <input type="text" name="tepDinhKem" class="form-control" value="{{ project.tepDinhKem || '' }}">
+                            <label class="form-label">Thêm tệp đính kèm mới (PDF, JPG, PNG, Excel)</label>
+                            <input type="file" name="files" class="form-control" multiple accept=".pdf,.jpg,.jpeg,.png,.xlsx,.xls">
                         </div>
                     </div>
                 </div>

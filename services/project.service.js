@@ -1,3 +1,5 @@
+const fs = require('node:fs');
+const path = require('node:path');
 const { Op } = require('sequelize');
 const db = require('../db/models');
 
@@ -146,8 +148,20 @@ async function getProjectDetail({ duAnId, userId, isManager }) {
                 as: 'baoCaos',
                 include: [
                     { model: db.taikhoan, as: 'nguoiTao', attributes: ['MATK', 'username', 'fullname'] },
-                    { model: db.thanhVienDuAn, as: 'thanhVienDuAn', attributes: ['id', 'trangThaiCaNhan', 'isActive'] }
+                    { model: db.thanhVienDuAn, as: 'thanhVienDuAn', attributes: ['id', 'trangThaiCaNhan', 'isActive'] },
+                    {
+                        model: db.tepDinhKem,
+                        as: 'tepDinhKems',
+                        include: [{ model: db.taikhoan, as: 'nguoiTaiLen', attributes: ['MATK', 'username', 'fullname'] }]
+                    }
                 ]
+            },
+            {
+                model: db.tepDinhKem,
+                as: 'tepDinhKems',
+                where: { baoCaoTienDoId: null },
+                required: false,
+                include: [{ model: db.taikhoan, as: 'nguoiTaiLen', attributes: ['MATK', 'username', 'fullname'] }]
             },
             {
                 model: db.lichSuDuAn,
@@ -207,19 +221,32 @@ async function getProjectDetail({ duAnId, userId, isManager }) {
         !['PENDING_REVIEW', 'COMPLETED'].includes(myMembership.trangThaiCaNhan)
     );
 
-    const baoCaos = (data.baoCaos || []).map(bc => ({
-        ...bc,
-        canEditOrDelete: Boolean(
+    const baoCaos = (data.baoCaos || []).map(bc => {
+        const canEditOrDelete = Boolean(
             canSubmitReport &&
             !bc.isLocked &&
             Number(bc.nguoiTaoId) === Number(userId)
-        )
+        );
+        return {
+            ...bc,
+            canEditOrDelete,
+            tepDinhKems: (bc.tepDinhKems || []).map(f => ({
+                ...f,
+                canDelete: Boolean(canEditOrDelete && Number(f.nguoiTaiLenId) === Number(userId))
+            }))
+        };
+    });
+
+    const projectAttachments = (data.tepDinhKems || []).map(f => ({
+        ...f,
+        canDelete: Boolean(!projectClosed && Number(f.nguoiTaiLenId) === Number(userId))
     }));
 
     return {
         project: {
             ...data,
             baoCaos,
+            tepDinhKems: projectAttachments,
             isOverdue: isOverdue(data.hanChot, data.trangThai),
             isClosed: projectClosed,
             activeMembers,
@@ -233,50 +260,107 @@ async function getProjectDetail({ duAnId, userId, isManager }) {
     };
 }
 
+function removePhysicalFile(relativeOrAbsPath) {
+    if (!relativeOrAbsPath) return;
+    const absPath = path.isAbsolute(relativeOrAbsPath)
+        ? relativeOrAbsPath
+        : path.resolve(process.cwd(), relativeOrAbsPath);
+    try {
+        if (fs.existsSync(absPath)) {
+            fs.unlinkSync(absPath);
+        }
+    } catch {
+        // Bỏ qua lỗi xóa file vật lý nếu file không tồn tại
+    }
+}
+
+async function saveUploadedAttachments(transaction, { duAnId, baoCaoTienDoId = null, nguoiTaiLenId, files = [] }) {
+    if (!Array.isArray(files) || files.length === 0) return [];
+
+    const targetDir = path.resolve(process.cwd(), 'uploads', 'du-an', String(duAnId));
+    fs.mkdirSync(targetDir, { recursive: true });
+
+    const rows = [];
+    for (const file of files) {
+        const currentAbsPath = path.resolve(file.path);
+        const targetAbsPath = path.join(targetDir, file.filename);
+        if (currentAbsPath !== targetAbsPath && fs.existsSync(currentAbsPath)) {
+            fs.renameSync(currentAbsPath, targetAbsPath);
+        }
+
+        const relativePath = path.join('uploads', 'du-an', String(duAnId), file.filename).replace(/\\/g, '/');
+        rows.push({
+            duAnId,
+            baoCaoTienDoId,
+            nguoiTaiLenId,
+            tenGoc: file.decodedOriginalName || file.originalname,
+            tenLuuTru: file.filename,
+            duongDan: relativePath,
+            mimeType: file.mimetype,
+            kichThuoc: file.size
+        });
+    }
+
+    return db.tepDinhKem.bulkCreate(rows, { transaction });
+}
+
 /**
  * Tạo dự án mới + gán thành viên ban đầu (nếu có) trong 1 transaction.
  */
-async function createProject({ payload, currentUserId }) {
+async function createProject({ payload, currentUserId, files = [] }) {
     const tenDuAn = String(payload.tenDuAn || '').trim();
     if (!tenDuAn) {
+        files.forEach(f => removePhysicalFile(f.path));
         throw new AppError('Tên dự án không được để trống.', 400);
     }
 
     const maDuAn = String(payload.maDuAn || '').trim() || generateProjectCode();
     const existingCode = await db.duAn.findOne({ where: { maDuAn } });
     if (existingCode) {
+        files.forEach(f => removePhysicalFile(f.path));
         throw new AppError(`Mã dự án "${maDuAn}" đã tồn tại.`, 400);
     }
 
     const memberIds = normalizeIdArray(payload.memberIds);
 
-    return db.sequelize.transaction(async (t) => {
-        const project = await db.duAn.create({
-            maDuAn,
-            tenDuAn,
-            moTa: payload.moTa ? String(payload.moTa).trim() : null,
-            mucDoUuTien: payload.mucDoUuTien || 'MEDIUM',
-            trangThai: 'ASSIGNED',
-            ngayBatDau: payload.ngayBatDau || null,
-            hanChot: payload.hanChot || null,
-            nguoiTaoId: currentUserId,
-            tepDinhKem: payload.tepDinhKem ? String(payload.tepDinhKem).trim() : null
-        }, { transaction: t });
+    try {
+        return await db.sequelize.transaction(async (t) => {
+            const project = await db.duAn.create({
+                maDuAn,
+                tenDuAn,
+                moTa: payload.moTa ? String(payload.moTa).trim() : null,
+                mucDoUuTien: payload.mucDoUuTien || 'MEDIUM',
+                trangThai: 'ASSIGNED',
+                ngayBatDau: payload.ngayBatDau || null,
+                hanChot: payload.hanChot || null,
+                nguoiTaoId: currentUserId
+            }, { transaction: t });
 
-        await writeAuditLog(t, {
-            duAnId: project.id,
-            nguoiThaoTacId: currentUserId,
-            hanhDong: 'TAO_DU_AN',
-            duLieuMoi: { maDuAn, tenDuAn, trangThai: 'ASSIGNED', hanChot: project.hanChot },
-            ghiChu: `Khởi tạo dự án "${tenDuAn}"`
+            await saveUploadedAttachments(t, {
+                duAnId: project.id,
+                baoCaoTienDoId: null,
+                nguoiTaiLenId: currentUserId,
+                files
+            });
+
+            await writeAuditLog(t, {
+                duAnId: project.id,
+                nguoiThaoTacId: currentUserId,
+                hanhDong: 'TAO_DU_AN',
+                duLieuMoi: { maDuAn, tenDuAn, trangThai: 'ASSIGNED', hanChot: project.hanChot, soTepDinhKem: files.length },
+                ghiChu: `Khởi tạo dự án "${tenDuAn}"`
+            });
+
+            if (memberIds.length > 0) {
+                await addMembersInternal(t, project.id, memberIds, currentUserId);
+            }
+
+            return project;
         });
-
-        if (memberIds.length > 0) {
-            await addMembersInternal(t, project.id, memberIds, currentUserId);
-        }
-
-        return project;
-    });
+    } catch (err) {
+        files.forEach(f => removePhysicalFile(f.path));
+        throw err;
+    }
 }
 
 function normalizeIdArray(input) {
@@ -363,14 +447,14 @@ async function removeMember({ duAnId, memberId, currentUserId }) {
             isActive: false,
             ngayGoBo: new Date()
         }, { transaction: t });
-
+        const username = await findUsername(member.nguoiDungId);
         await writeAuditLog(t, {
             duAnId: project.id,
             nguoiThaoTacId: currentUserId,
             hanhDong: 'GO_THANH_VIEN',
             duLieuCu: oldState,
             duLieuMoi: { nguoiDungId: member.nguoiDungId, isActive: false, ngayGoBo: member.ngayGoBo },
-            ghiChu: `Gỡ nhân viên (MATK: ${member.nguoiDungId}) khỏi dự án`
+            ghiChu: `Gỡ nhân viên ${username}  (MATK: ${member.nguoiDungId}) khỏi dự án`
         });
 
         return member;
@@ -378,62 +462,76 @@ async function removeMember({ duAnId, memberId, currentUserId }) {
 }
 
 /**
- * Cập nhật thông tin dự án (mô tả, deadline, mức ưu tiên...).
+ * Cập nhật thông tin dự án (mô tả, deadline, mức ưu tiên, tệp đính kèm...).
  */
-async function updateProject({ duAnId, payload, currentUserId }) {
-    return db.sequelize.transaction(async (t) => {
-        const project = await db.duAn.findByPk(duAnId, { transaction: t });
-        if (!project) throw new AppError('Không tìm thấy dự án.', 404);
-        ensureProjectOpen(project);
+async function updateProject({ duAnId, payload, currentUserId, files = [] }) {
+    try {
+        return await db.sequelize.transaction(async (t) => {
+            const project = await db.duAn.findByPk(duAnId, { transaction: t });
+            if (!project) throw new AppError('Không tìm thấy dự án.', 404);
+            ensureProjectOpen(project);
 
-        const tenDuAn = String(payload.tenDuAn || '').trim();
-        if (!tenDuAn) throw new AppError('Tên dự án không được để trống.', 400);
+            const tenDuAn = String(payload.tenDuAn || '').trim();
+            if (!tenDuAn) throw new AppError('Tên dự án không được để trống.', 400);
 
-        const oldData = {
-            tenDuAn: project.tenDuAn,
-            mucDoUuTien: project.mucDoUuTien,
-            ngayBatDau: project.ngayBatDau,
-            hanChot: project.hanChot
-        };
-
-        await project.update({
-            tenDuAn,
-            moTa: payload.moTa !== undefined ? (String(payload.moTa).trim() || null) : project.moTa,
-            mucDoUuTien: payload.mucDoUuTien || project.mucDoUuTien,
-            ngayBatDau: payload.ngayBatDau || null,
-            hanChot: payload.hanChot || null,
-            tepDinhKem: payload.tepDinhKem !== undefined ? (String(payload.tepDinhKem).trim() || null) : project.tepDinhKem
-        }, { transaction: t });
-
-        await writeAuditLog(t, {
-            duAnId: project.id,
-            nguoiThaoTacId: currentUserId,
-            hanhDong: 'CAP_NHAT_DU_AN',
-            duLieuCu: oldData,
-            duLieuMoi: {
+            const oldData = {
                 tenDuAn: project.tenDuAn,
                 mucDoUuTien: project.mucDoUuTien,
                 ngayBatDau: project.ngayBatDau,
                 hanChot: project.hanChot
-            },
-            ghiChu: 'Cập nhật thông tin dự án'
-        });
+            };
 
-        return project;
-    });
+            await project.update({
+                tenDuAn,
+                moTa: payload.moTa !== undefined ? (String(payload.moTa).trim() || null) : project.moTa,
+                mucDoUuTien: payload.mucDoUuTien || project.mucDoUuTien,
+                ngayBatDau: payload.ngayBatDau || null,
+                hanChot: payload.hanChot || null
+            }, { transaction: t });
+
+            await saveUploadedAttachments(t, {
+                duAnId: project.id,
+                baoCaoTienDoId: null,
+                nguoiTaiLenId: currentUserId,
+                files
+            });
+
+            await writeAuditLog(t, {
+                duAnId: project.id,
+                nguoiThaoTacId: currentUserId,
+                hanhDong: 'CAP_NHAT_DU_AN',
+                duLieuCu: oldData,
+                duLieuMoi: {
+                    tenDuAn: project.tenDuAn,
+                    mucDoUuTien: project.mucDoUuTien,
+                    ngayBatDau: project.ngayBatDau,
+                    hanChot: project.hanChot,
+                    soTepMoi: files.length
+                },
+                ghiChu: 'Cập nhật thông tin dự án'
+            });
+
+            return project;
+        });
+    } catch (err) {
+        files.forEach(f => removePhysicalFile(f.path));
+        throw err;
+    }
 }
 
 /**
  * Nhân viên tạo báo cáo tiến độ (0-99%) hoặc báo cáo hoàn tất (100%).
  */
-async function createReport({ duAn, thanhVien, currentUserId, payload }) {
+async function createReport({ duAn, thanhVien, currentUserId, payload, files = [] }) {
     const loaiBaoCao = String(payload.loaiBaoCao || 'TIEN_DO').trim().toUpperCase();
     if (!['TIEN_DO', 'HOAN_TAT'].includes(loaiBaoCao)) {
+        files.forEach(f => removePhysicalFile(f.path));
         throw new AppError('Loại báo cáo không hợp lệ (chỉ nhận TIEN_DO hoặc HOAN_TAT).', 400);
     }
 
     const noiDung = String(payload.noiDung || '').trim();
     if (!noiDung) {
+        files.forEach(f => removePhysicalFile(f.path));
         throw new AppError('Vui lòng nhập nội dung báo cáo.', 400);
     }
 
@@ -441,82 +539,96 @@ async function createReport({ duAn, thanhVien, currentUserId, payload }) {
     if (loaiBaoCao === 'HOAN_TAT') {
         phanTram = 100;
     } else if (Number.isNaN(phanTram) || phanTram < 0 || phanTram > 99) {
+        files.forEach(f => removePhysicalFile(f.path));
         throw new AppError('Báo cáo tiến độ phải có phần trăm hoàn thành từ 0 đến 99.', 400);
     }
 
-    return db.sequelize.transaction(async (t) => {
-        const oldMemberStatus = thanhVien.trangThaiCaNhan;
-        const oldProjectStatus = duAn.trangThai;
-        const isCompletion = loaiBaoCao === 'HOAN_TAT';
+    try {
+        return await db.sequelize.transaction(async (t) => {
+            const oldMemberStatus = thanhVien.trangThaiCaNhan;
+            const oldProjectStatus = duAn.trangThai;
+            const isCompletion = loaiBaoCao === 'HOAN_TAT';
 
-        const report = await db.baoCaoTienDo.create({
-            duAnId: duAn.id,
-            thanhVienDuAnId: thanhVien.id,
-            nguoiTaoId: currentUserId,
-            loaiBaoCao,
-            phanTramHoanThanh: phanTram,
-            noiDung,
-            vuongMac: payload.vuongMac ? String(payload.vuongMac).trim() : null,
-            tepMinhChung: payload.tepMinhChung ? String(payload.tepMinhChung).trim() : null,
-            isLocked: isCompletion
-        }, { transaction: t });
-
-        if (isCompletion) {
-            await db.baoCaoTienDo.update(
-                { isLocked: true },
-                {
-                    where: { thanhVienDuAnId: thanhVien.id },
-                    transaction: t
-                }
-            );
-
-            await thanhVien.update({
-                trangThaiCaNhan: 'PENDING_REVIEW',
-                tienDoHienTai: 100,
-                ngayNopHoanTat: new Date()
-            }, { transaction: t });
-        } else {
-            const nextMemberStatus = ['ASSIGNED', 'REVISION_REQUIRED'].includes(thanhVien.trangThaiCaNhan)
-                ? 'IN_PROGRESS'
-                : thanhVien.trangThaiCaNhan;
-
-            await thanhVien.update({
-                trangThaiCaNhan: nextMemberStatus,
-                tienDoHienTai: phanTram
-            }, { transaction: t });
-        }
-
-        if (duAn.trangThai === 'ASSIGNED') {
-            await duAn.update({ trangThai: 'IN_PROGRESS' }, { transaction: t });
-        }
-
-        await writeAuditLog(t, {
-            duAnId: duAn.id,
-            nguoiThaoTacId: currentUserId,
-            hanhDong: isCompletion ? 'NOP_BAO_CAO_HOAN_TAT' : 'BAO_CAO_TIEN_DO',
-            duLieuCu: { trangThaiCaNhan: oldMemberStatus, trangThaiDuAn: oldProjectStatus },
-            duLieuMoi: {
-                baoCaoId: report.id,
+            const report = await db.baoCaoTienDo.create({
+                duAnId: duAn.id,
+                thanhVienDuAnId: thanhVien.id,
+                nguoiTaoId: currentUserId,
                 loaiBaoCao,
                 phanTramHoanThanh: phanTram,
-                trangThaiCaNhan: thanhVien.trangThaiCaNhan,
-                trangThaiDuAn: duAn.trangThai
-            },
-            ghiChu: isCompletion
-                ? 'Nhân viên nộp báo cáo hoàn tất (100%), chờ quản lý nghiệm thu'
-                : `Nhân viên cập nhật tiến độ (${phanTram}%)`
-        });
+                noiDung,
+                vuongMac: payload.vuongMac ? String(payload.vuongMac).trim() : null,
+                isLocked: isCompletion
+            }, { transaction: t });
 
-        return report;
-    });
+            await saveUploadedAttachments(t, {
+                duAnId: duAn.id,
+                baoCaoTienDoId: report.id,
+                nguoiTaiLenId: currentUserId,
+                files
+            });
+
+            if (isCompletion) {
+                await db.baoCaoTienDo.update(
+                    { isLocked: true },
+                    {
+                        where: { thanhVienDuAnId: thanhVien.id },
+                        transaction: t
+                    }
+                );
+
+                await thanhVien.update({
+                    trangThaiCaNhan: 'PENDING_REVIEW',
+                    tienDoHienTai: 100,
+                    ngayNopHoanTat: new Date()
+                }, { transaction: t });
+            } else {
+                const nextMemberStatus = ['ASSIGNED', 'REVISION_REQUIRED'].includes(thanhVien.trangThaiCaNhan)
+                    ? 'IN_PROGRESS'
+                    : thanhVien.trangThaiCaNhan;
+
+                await thanhVien.update({
+                    trangThaiCaNhan: nextMemberStatus,
+                    tienDoHienTai: phanTram
+                }, { transaction: t });
+            }
+
+            if (duAn.trangThai === 'ASSIGNED') {
+                await duAn.update({ trangThai: 'IN_PROGRESS' }, { transaction: t });
+            }
+
+            await writeAuditLog(t, {
+                duAnId: duAn.id,
+                nguoiThaoTacId: currentUserId,
+                hanhDong: isCompletion ? 'NOP_BAO_CAO_HOAN_TAT' : 'BAO_CAO_TIEN_DO',
+                duLieuCu: { trangThaiCaNhan: oldMemberStatus, trangThaiDuAn: oldProjectStatus },
+                duLieuMoi: {
+                    baoCaoId: report.id,
+                    loaiBaoCao,
+                    phanTramHoanThanh: phanTram,
+                    trangThaiCaNhan: thanhVien.trangThaiCaNhan,
+                    trangThaiDuAn: duAn.trangThai,
+                    soTepDinhKem: files.length
+                },
+                ghiChu: isCompletion
+                    ? 'Nhân viên nộp báo cáo hoàn tất (100%), chờ quản lý nghiệm thu'
+                    : `Nhân viên cập nhật tiến độ (${phanTram}%)`
+            });
+
+            return report;
+        });
+    } catch (err) {
+        files.forEach(f => removePhysicalFile(f.path));
+        throw err;
+    }
 }
 
 /**
  * Nhân viên sửa báo cáo của chính mình (khi chưa bị khóa).
  */
-async function updateReport({ baoCao, thanhVien, currentUserId, payload }) {
+async function updateReport({ baoCao, thanhVien, currentUserId, payload, files = [] }) {
     const noiDung = String(payload.noiDung || '').trim();
     if (!noiDung) {
+        files.forEach(f => removePhysicalFile(f.path));
         throw new AppError('Nội dung báo cáo không được để trống.', 400);
     }
 
@@ -524,52 +636,69 @@ async function updateReport({ baoCao, thanhVien, currentUserId, payload }) {
     if (baoCao.loaiBaoCao === 'HOAN_TAT') {
         phanTram = 100;
     } else if (Number.isNaN(phanTram) || phanTram < 0 || phanTram > 99) {
+        files.forEach(f => removePhysicalFile(f.path));
         throw new AppError('Phần trăm hoàn thành phải từ 0 đến 99.', 400);
     }
 
-    return db.sequelize.transaction(async (t) => {
-        const oldData = {
-            phanTramHoanThanh: baoCao.phanTramHoanThanh,
-            noiDung: baoCao.noiDung,
-            vuongMac: baoCao.vuongMac
-        };
+    try {
+        return await db.sequelize.transaction(async (t) => {
+            const oldData = {
+                phanTramHoanThanh: baoCao.phanTramHoanThanh,
+                noiDung: baoCao.noiDung,
+                vuongMac: baoCao.vuongMac
+            };
 
-        await baoCao.update({
-            phanTramHoanThanh: phanTram,
-            noiDung,
-            vuongMac: payload.vuongMac !== undefined ? (String(payload.vuongMac).trim() || null) : baoCao.vuongMac,
-            tepMinhChung: payload.tepMinhChung !== undefined ? (String(payload.tepMinhChung).trim() || null) : baoCao.tepMinhChung
-        }, { transaction: t });
+            await baoCao.update({
+                phanTramHoanThanh: phanTram,
+                noiDung,
+                vuongMac: payload.vuongMac !== undefined ? (String(payload.vuongMac).trim() || null) : baoCao.vuongMac
+            }, { transaction: t });
 
-        if (baoCao.loaiBaoCao === 'TIEN_DO') {
-            const latest = await db.baoCaoTienDo.findOne({
-                where: { thanhVienDuAnId: thanhVien.id },
-                order: [['createdAt', 'DESC'], ['id', 'DESC']],
-                transaction: t
+            await saveUploadedAttachments(t, {
+                duAnId: baoCao.duAnId,
+                baoCaoTienDoId: baoCao.id,
+                nguoiTaiLenId: currentUserId,
+                files
             });
-            if (latest && latest.id === baoCao.id) {
-                await thanhVien.update({ tienDoHienTai: phanTram }, { transaction: t });
+
+            if (baoCao.loaiBaoCao === 'TIEN_DO') {
+                const latest = await db.baoCaoTienDo.findOne({
+                    where: { thanhVienDuAnId: thanhVien.id },
+                    order: [['createdAt', 'DESC'], ['id', 'DESC']],
+                    transaction: t
+                });
+                if (latest && latest.id === baoCao.id) {
+                    await thanhVien.update({ tienDoHienTai: phanTram }, { transaction: t });
+                }
             }
-        }
 
-        await writeAuditLog(t, {
-            duAnId: baoCao.duAnId,
-            nguoiThaoTacId: currentUserId,
-            hanhDong: 'SUA_BAO_CAO',
-            duLieuCu: oldData,
-            duLieuMoi: { phanTramHoanThanh: phanTram, noiDung: baoCao.noiDung },
-            ghiChu: `Chỉnh sửa báo cáo #${baoCao.id}`
+            await writeAuditLog(t, {
+                duAnId: baoCao.duAnId,
+                nguoiThaoTacId: currentUserId,
+                hanhDong: 'SUA_BAO_CAO',
+                duLieuCu: oldData,
+                duLieuMoi: { phanTramHoanThanh: phanTram, noiDung: baoCao.noiDung, soTepMoi: files.length },
+                ghiChu: `Chỉnh sửa báo cáo #${baoCao.id}`
+            });
+
+            return baoCao;
         });
-
-        return baoCao;
-    });
+    } catch (err) {
+        files.forEach(f => removePhysicalFile(f.path));
+        throw err;
+    }
 }
 
 /**
  * Nhân viên xóa báo cáo của chính mình (khi chưa bị khóa).
  */
 async function deleteReport({ baoCao, thanhVien, currentUserId }) {
-    return db.sequelize.transaction(async (t) => {
+    const attachedFiles = await db.tepDinhKem.findAll({
+        where: { baoCaoTienDoId: baoCao.id },
+        raw: true
+    });
+
+    await db.sequelize.transaction(async (t) => {
         const deletedId = baoCao.id;
         const duAnId = baoCao.duAnId;
         const oldData = {
@@ -598,6 +727,8 @@ async function deleteReport({ baoCao, thanhVien, currentUserId }) {
             ghiChu: `Xóa báo cáo #${deletedId}`
         });
     });
+
+    attachedFiles.forEach(f => removePhysicalFile(f.duongDan));
 }
 
 /**
@@ -628,14 +759,14 @@ async function approveMember({ duAnId, memberId, currentUserId }) {
             { isLocked: true },
             { where: { thanhVienDuAnId: member.id }, transaction: t }
         );
-
+        const username = await findUsername(member.nguoiDungId);
         await writeAuditLog(t, {
             duAnId: project.id,
             nguoiThaoTacId: currentUserId,
             hanhDong: 'NGHIEM_THU_HOAN_TAT_THANH_VIEN',
             duLieuCu: { nguoiDungId: member.nguoiDungId, trangThaiCaNhan: oldStatus },
             duLieuMoi: { nguoiDungId: member.nguoiDungId, trangThaiCaNhan: 'COMPLETED' },
-            ghiChu: `Chốt hoàn tất phần việc cho nhân viên (MATK: ${member.nguoiDungId})`
+            ghiChu: `Chốt hoàn tất phần việc cho nhân viên ${username} (MATK: ${member.nguoiDungId})`
         });
 
         const remainingIncomplete = await db.thanhVienDuAn.count({
@@ -684,6 +815,7 @@ async function returnMember({ duAnId, memberId, lyDoTraVe, currentUserId }) {
             { isLocked: false },
             { where: { thanhVienDuAnId: member.id }, transaction: t }
         );
+        const username = await findUsername(member.nguoiDungId);
 
         await writeAuditLog(t, {
             duAnId: project.id,
@@ -691,13 +823,20 @@ async function returnMember({ duAnId, memberId, lyDoTraVe, currentUserId }) {
             hanhDong: 'TRA_VE_LAM_LAI',
             duLieuCu: { nguoiDungId: member.nguoiDungId, trangThaiCaNhan: oldStatus },
             duLieuMoi: { nguoiDungId: member.nguoiDungId, trangThaiCaNhan: 'REVISION_REQUIRED', lyDoTraVe: reason },
-            ghiChu: `Trả về yêu cầu làm lại cho nhân viên (MATK: ${member.nguoiDungId}): ${reason}`
+            ghiChu: `Trả về yêu cầu làm lại cho nhân viên ${username}  (MATK: ${member.nguoiDungId}): ${reason}`
         });
 
         return member;
     });
 }
 
+async function findUsername(id) {
+    const taikhoan = await db.taikhoan.findByPk(id);
+
+    return taikhoan
+        ? taikhoan.fullname || taikhoan.username
+        : 'noname';
+}
 /**
  * Quản lý chốt hoàn tất toàn bộ dự án.
  */
@@ -762,6 +901,118 @@ async function cancelProject({ duAnId, lyDoHuy, currentUserId }) {
     });
 }
 
+/**
+ * Kiểm tra quyền xem/tải tệp đính kèm (Quản lý hoặc thành viên thuộc dự án).
+ */
+async function getAttachmentForDownload({ attachmentId, userId, isManager }) {
+    const file = await db.tepDinhKem.findByPk(attachmentId);
+    if (!file) {
+        throw new AppError('Không tìm thấy tệp đính kèm.', 404);
+    }
+
+    if (!isManager) {
+        const member = await db.thanhVienDuAn.findOne({
+            where: {
+                duAnId: file.duAnId,
+                nguoiDungId: userId,
+                isActive: true
+            }
+        });
+        if (!member) {
+            throw new AppError('Bạn không có quyền truy cập tệp đính kèm của dự án này.', 403);
+        }
+    }
+
+    const absPath = path.resolve(process.cwd(), file.duongDan);
+    if (!fs.existsSync(absPath)) {
+        throw new AppError('Tệp vật lý không tồn tại trên hệ thống.', 404);
+    }
+
+    const isInline = file.mimeType === 'application/pdf' || file.mimeType.startsWith('image/');
+    return {
+        file,
+        absPath,
+        disposition: isInline ? 'inline' : 'attachment'
+    };
+}
+
+/**
+ * Xóa tệp đính kèm theo quy tắc 4 lớp:
+ * - Dự án chưa đóng (COMPLETED / CANCELLED)
+ * - Chỉ nguoiTaiLenId mới được xóa file của mình
+ * - Nếu là tệp của báo cáo: thành viên phải active, báo cáo isLocked = false, trạng thái cá nhân chưa PENDING_REVIEW/COMPLETED
+ * - Xóa trong DB thành công thì xóa luôn file vật lý trên ổ cứng.
+ */
+async function deleteAttachment({ attachmentId, userId, isManager }) {
+    const file = await db.tepDinhKem.findByPk(attachmentId, {
+        include: [
+            { model: db.duAn, as: 'duAn' },
+            { model: db.baoCaoTienDo, as: 'baoCaoTienDo' }
+        ]
+    });
+
+    if (!file) {
+        throw new AppError('Không tìm thấy tệp đính kèm.', 404);
+    }
+
+    const duAn = file.duAn;
+    if (!duAn || CLOSED_PROJECT_STATUSES.includes(duAn.trangThai)) {
+        throw new AppError('Dự án đã hoàn tất hoặc bị hủy, không thể xóa tệp đính kèm.', 403);
+    }
+
+    if (Number(file.nguoiTaiLenId) !== Number(userId)) {
+        throw new AppError('Bạn chỉ được phép xóa tệp đính kèm do chính mình tải lên.', 403);
+    }
+
+    if (file.baoCaoTienDoId) {
+        const baoCao = file.baoCaoTienDo;
+        if (!baoCao || baoCao.isLocked) {
+            throw new AppError('Báo cáo đã bị khóa, không thể xóa tệp đính kèm.', 403);
+        }
+
+        const thanhVien = await db.thanhVienDuAn.findOne({
+            where: {
+                duAnId: duAn.id,
+                nguoiDungId: userId,
+                isActive: true,
+                vaiTro: 'NHAN_VIEN'
+            }
+        });
+        if (!thanhVien || ['PENDING_REVIEW', 'COMPLETED'].includes(thanhVien.trangThaiCaNhan)) {
+            throw new AppError('Phần việc của bạn không còn quyền chỉnh sửa hoặc đang chờ nghiệm thu.', 403);
+        }
+    } else if (!isManager) {
+        const thanhVien = await db.thanhVienDuAn.findOne({
+            where: {
+                duAnId: duAn.id,
+                nguoiDungId: userId,
+                isActive: true
+            }
+        });
+        if (!thanhVien || ['PENDING_REVIEW', 'COMPLETED'].includes(thanhVien.trangThaiCaNhan)) {
+            throw new AppError('Bạn không có quyền xóa tệp đính kèm này.', 403);
+        }
+    }
+
+    const duAnId = file.duAnId;
+    const tenGoc = file.tenGoc;
+    const duongDan = file.duongDan;
+
+    await db.sequelize.transaction(async (t) => {
+        await file.destroy({ transaction: t });
+        await writeAuditLog(t, {
+            duAnId,
+            nguoiThaoTacId: userId,
+            hanhDong: 'XOA_TEP_DINH_KEM',
+            duLieuCu: { id: attachmentId, tenGoc, baoCaoTienDoId: file.baoCaoTienDoId },
+            ghiChu: `Xóa tệp đính kèm "${tenGoc}"`
+        });
+    });
+
+    removePhysicalFile(duongDan);
+    return { duAnId, tenGoc };
+}
+
 module.exports = {
     AppError,
     isOverdue,
@@ -777,5 +1028,7 @@ module.exports = {
     approveMember,
     returnMember,
     completeProject,
-    cancelProject
+    cancelProject,
+    getAttachmentForDownload,
+    deleteAttachment
 };

@@ -32,6 +32,10 @@ module.exports = (sequelize, DataTypes) => {
         targetKey: 'MATK',
         as: 'nguoiChot'
       });
+      duAn.hasMany(models.tepDinhKem, {
+        foreignKey: 'duAnId',
+        as: 'tepDinhKems'
+      });
     }
   }
   duAn.init({
@@ -49,8 +53,7 @@ module.exports = (sequelize, DataTypes) => {
     nguoiTaoId: DataTypes.INTEGER,
     nguoiChotId: DataTypes.INTEGER,
     ngayChot: DataTypes.DATE,
-    lyDoHuy: DataTypes.TEXT,
-    tepDinhKem: DataTypes.TEXT
+    lyDoHuy: DataTypes.TEXT
   }, {
     sequelize,
     modelName: 'duAn',

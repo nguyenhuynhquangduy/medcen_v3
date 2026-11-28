@@ -2,6 +2,7 @@ const router = require('express').Router();
 const projectController = require('../controllers/projectController');
 const { ensureAuthenticated, isAdmin, hasPermission } = require('../middleware/auth');
 const { checkReportPermission } = require('../middleware/projectReportAuth');
+const { uploadProjectFiles } = require('../middleware/uploadProjectFiles');
 const logs = require('../utils/log');
 
 function requireProjectManager(req, res, next) {
@@ -26,8 +27,8 @@ router.get('/', projectController.index);
 router.get('/:id', projectController.show);
 
 // Nghiệp vụ Quản lý dự án
-router.post('/', requireProjectManager, projectController.create);
-router.post('/:id/update', requireProjectManager, projectController.update);
+router.post('/', requireProjectManager, uploadProjectFiles('files'), projectController.create);
+router.post('/:id/update', requireProjectManager, uploadProjectFiles('files'), projectController.update);
 router.post('/:id/members', requireProjectManager, projectController.addMembers);
 router.post('/:id/members/:memberId/remove', requireProjectManager, projectController.removeMember);
 router.post('/:id/members/:memberId/approve', requireProjectManager, projectController.approveMember);
@@ -36,9 +37,9 @@ router.post('/:id/complete', requireProjectManager, projectController.completePr
 router.post('/:id/cancel', requireProjectManager, projectController.cancelProject);
 
 // Nghiệp vụ Báo cáo tiến độ của Nhân viên (Bắt buộc qua Middleware 4 lớp)
-router.post('/:duAnId/bao-cao', checkReportPermission('create'), projectController.createReport);
-router.put('/bao-cao/:baoCaoId', checkReportPermission('update'), projectController.updateReport);
-router.post('/bao-cao/:baoCaoId/update', checkReportPermission('update'), projectController.updateReport);
+router.post('/:duAnId/bao-cao', checkReportPermission('create'), uploadProjectFiles('files'), projectController.createReport);
+router.put('/bao-cao/:baoCaoId', checkReportPermission('update'), uploadProjectFiles('files'), projectController.updateReport);
+router.post('/bao-cao/:baoCaoId/update', checkReportPermission('update'), uploadProjectFiles('files'), projectController.updateReport);
 router.delete('/bao-cao/:baoCaoId', checkReportPermission('delete'), projectController.deleteReport);
 router.post('/bao-cao/:baoCaoId/delete', checkReportPermission('delete'), projectController.deleteReport);
 

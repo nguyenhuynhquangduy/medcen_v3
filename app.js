@@ -88,8 +88,8 @@ const {
     csrfSynchronisedProtection,
     invalidCsrfTokenError,
 } = csrfSync({
-    // Đọc token từ body field "_csrf" (form HTML) hoặc header "x-csrf-token" (AJAX)
-    getTokenFromRequest: (req) => req.body?._csrf || req.headers['x-csrf-token'],
+    // Đọc token từ body field "_csrf" (form HTML), header "x-csrf-token" (AJAX) hoặc query "_csrf" (multipart/form-data)
+    getTokenFromRequest: (req) => req.body?._csrf || req.headers['x-csrf-token'] || req.query?._csrf,
 });
 
 // Generate token và expose cho Edge templates
@@ -157,6 +157,7 @@ app.use('/auth', require('./routes/auth'));
 app.use('/admin', require('./routes/admin'));
 app.use('/profile', require('./routes/profile'));
 app.use('/du-an', require('./routes/project'));
+app.use('/tep-dinh-kem', require('./routes/attachment'));
 // Đặt trước middleware bắt 404 / error handler trong app.js
 app.get('/.well-known/appspecific/com.chrome.devtools.json', (req, res) => {
     res.status(204).end();

@@ -23,6 +23,10 @@ module.exports = (sequelize, DataTypes) => {
         targetKey: 'MATK',
         as: 'nguoiTao'
       });
+      baoCaoTienDo.hasMany(models.tepDinhKem, {
+        foreignKey: 'baoCaoTienDoId',
+        as: 'tepDinhKems'
+      });
     }
   }
   baoCaoTienDo.init({
@@ -33,7 +37,6 @@ module.exports = (sequelize, DataTypes) => {
     phanTramHoanThanh: DataTypes.INTEGER,
     noiDung: DataTypes.TEXT,
     vuongMac: DataTypes.TEXT,
-    tepMinhChung: DataTypes.TEXT,
     isLocked: {
       type: DataTypes.BOOLEAN,
       allowNull: false,
