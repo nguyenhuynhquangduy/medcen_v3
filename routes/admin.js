@@ -12,9 +12,9 @@ const logs = require('../utils/log');
 
 
 // User Activity Logs
-router.get('/activity-logs', ensureAdmin, activityLogController.index);
-router.get('/activity-logs/export', ensureAdmin, activityLogController.exportExcel);
-router.post('/activity-logs/clear', ensureAdmin, activityLogController.clear);
+router.get('/activity-logs', requirePermission('Log_User', 'read'), activityLogController.index);
+router.get('/activity-logs/export', requirePermission('Log_User', 'read'), activityLogController.exportExcel);
+router.post('/activity-logs/clear', requirePermission('Log_User', 'delete'), activityLogController.clear);
 
 // Dashboard
 router.get('/dashboard', ensureAdmin, adminController.getDashboard);

@@ -327,7 +327,8 @@
             </ul>
 
             <!-- Nhóm menu: Quản trị viên -->
-            @if(isAdmin || can('taikhoan', 'read') || can('phongban', 'read') || can('phanquyen', 'read') || can('migrations', 'read') || can('system_logs', 'read') || can('activity_logs', 'read'))
+            @if(isAdmin || can('taikhoan', 'read') || can('phongban', 'read') || can('phanquyen', 'read') ||
+            can('migrations', 'read') || can('system_logs', 'read') || can('activity_logs', 'read'))
             <div class="sidebar-section-title">
                 <span class="sidebar-hide-collapsed">Quản trị hệ thống</span>
                 <span class="d-none" :class="{ 'd-inline': collapsed }">Admin</span>
@@ -383,7 +384,7 @@
                     </a>
                 </li>
                 @end
-                @if(can('system_logs', 'read'))
+                @if(can('system_logs', 'read')||can('activity_logs', 'read'))
                 <li>
                     <a href="/admin/logs"
                         class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/admin/logs') ? 'active' : '' }}"
@@ -393,7 +394,7 @@
                     </a>
                 </li>
                 @end
-                @if(can('activity_logs', 'read'))
+                @if(can('activity_logs', 'read')||can('Log_User', 'read'))
                 <li>
                     <a href="/admin/activity-logs"
                         class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/admin/activity-logs') ? 'active' : '' }}"
