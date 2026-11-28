@@ -7,6 +7,7 @@ const session = require('express-session');
 require('dotenv').config();
 const flash = require('connect-flash');
 const favicon = require('serve-favicon');
+const cors = require('cors');
 const PORT = process.env.PORT || 3000;
 const db = require('./db/models');
 const passport = require('passport');
@@ -19,6 +20,17 @@ const initAdminAccount = require('./config/init-admin');
 // Xữ lý storage cho session
 const SequelizeStore = require('connect-session-sequelize')(session.Store);
 const SECRET = process.env.SECRET || 'secret';
+
+const allowedOrigins = process.env.CORS_ORIGIN
+    ? process.env.CORS_ORIGIN.split(',').map((origin) => origin.trim()).filter(Boolean)
+    : null;
+
+app.use(cors({
+    origin: allowedOrigins && allowedOrigins.length > 0 ? allowedOrigins : true,
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token', 'x-csrf-token'],
+}));
 
 app.use(express.static(path.resolve(__dirname, 'public')));
 app.use(express.json({ limit: '50mb' }));
