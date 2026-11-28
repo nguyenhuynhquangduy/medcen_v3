@@ -31,7 +31,8 @@
             </div>
             @if(isManager)
             <div class="col-auto ms-auto d-print-none">
-                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createProjectModal">
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal"
+                    data-bs-target="#createProjectModal">
                     <i class="ti ti-plus me-1"></i>Tạo dự án mới
                 </button>
             </div>
@@ -52,10 +53,14 @@
                     <label class="form-label mb-1">Trạng thái</label>
                     <select name="trangThai" class="form-select">
                         <option value="">-- Tất cả trạng thái --</option>
-                        <option value="ASSIGNED" {{ filters.trangThai === 'ASSIGNED' ? 'selected' : '' }}>Mới giao (ASSIGNED)</option>
-                        <option value="IN_PROGRESS" {{ filters.trangThai === 'IN_PROGRESS' ? 'selected' : '' }}>Đang thực hiện (IN_PROGRESS)</option>
-                        <option value="COMPLETED" {{ filters.trangThai === 'COMPLETED' ? 'selected' : '' }}>Đã hoàn tất (COMPLETED)</option>
-                        <option value="CANCELLED" {{ filters.trangThai === 'CANCELLED' ? 'selected' : '' }}>Đã hủy (CANCELLED)</option>
+                        <option value="ASSIGNED" {{ filters.trangThai==='ASSIGNED' ? 'selected' : '' }}>Mới giao
+                            (ASSIGNED)</option>
+                        <option value="IN_PROGRESS" {{ filters.trangThai==='IN_PROGRESS' ? 'selected' : '' }}>Đang thực
+                            hiện (IN_PROGRESS)</option>
+                        <option value="COMPLETED" {{ filters.trangThai==='COMPLETED' ? 'selected' : '' }}>Đã hoàn tất
+                            (COMPLETED)</option>
+                        <option value="CANCELLED" {{ filters.trangThai==='CANCELLED' ? 'selected' : '' }}>Đã hủy
+                            (CANCELLED)</option>
                     </select>
                 </div>
                 <div class="col-md-2 d-flex gap-2">
@@ -110,7 +115,8 @@
                             @if(p.myMembership)
                             <div class="small text-muted mt-1">
                                 Phần việc của bạn:
-                                <span class="badge bg-secondary-lt">{{ p.myMembership.trangThaiCaNhan }} ({{ p.myMembership.tienDoHienTai }}%)</span>
+                                <span class="badge bg-secondary-lt">{{ p.myMembership.trangThaiCaNhan }} ({{
+                                    p.myMembership.tienDoHienTai }}%)</span>
                             </div>
                             @end
                         </td>
@@ -158,9 +164,11 @@
                             </div>
                         </td>
                         <td>
-                            <span class="badge bg-teal-lt text-teal">{{ p.completedCount }}/{{ p.totalMembers }} xong</span>
+                            <span class="badge bg-teal-lt text-teal">{{ p.completedCount }}/{{ p.totalMembers }}
+                                xong</span>
                             @if(p.pendingReviewCount > 0)
-                            <span class="badge bg-purple-lt text-purple ms-1">{{ p.pendingReviewCount }} chờ duyệt</span>
+                            <span class="badge bg-purple-lt text-purple ms-1">{{ p.pendingReviewCount }} chờ
+                                duyệt</span>
                             @end
                         </td>
                         <td class="text-end">
@@ -196,7 +204,8 @@
                     </div>
                     <div class="col-md-8">
                         <label class="form-label required">Tên dự án</label>
-                        <input type="text" name="tenDuAn" class="form-control" required placeholder="Nhập tên dự án / công việc tổng">
+                        <input type="text" name="tenDuAn" class="form-control" required
+                            placeholder="Nhập tên dự án / công việc tổng">
                     </div>
                     <div class="col-md-4">
                         <label class="form-label">Mức độ ưu tiên</label>
@@ -217,22 +226,64 @@
                     </div>
                     <div class="col-12">
                         <label class="form-label">Mô tả công việc</label>
-                        <textarea name="moTa" rows="3" class="form-control" placeholder="Mô tả yêu cầu, mục tiêu..."></textarea>
+                        <textarea name="moTa" rows="3" class="form-control"
+                            placeholder="Mô tả yêu cầu, mục tiêu..."></textarea>
                     </div>
                     <div class="col-12">
                         <label class="form-label">Tệp đính kèm (PDF, JPG, PNG, Excel)</label>
-                        <input type="file" name="files" class="form-control" multiple accept=".pdf,.jpg,.jpeg,.png,.xlsx,.xls">
+                        <input type="file" name="files" class="form-control" multiple
+                            accept=".pdf,.jpg,.jpeg,.png,.xlsx,.xls">
                         <div class="form-hint">Tối đa 5 tệp mỗi lần tải lên, tối đa 10MB/tệp.</div>
                     </div>
-                    <div class="col-12">
-                        <label class="form-label">Gán nhân viên thực hiện</label>
-                        <div class="border rounded p-2" style="max-height: 180px; overflow-y: auto;">
+                    <div class="col-12" x-data="{
+                        memberSearch: '',
+                        selectedIds: [],
+                        normalizeText(str) {
+                            return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+                        },
+                        matchesSearch(text) {
+                            const q = this.normalizeText(this.memberSearch.trim());
+                            return !q || this.normalizeText(text).includes(q);
+                        },
+                        toggleVisible(select) {
+                            this.$refs.memberList.querySelectorAll('label[data-search]').forEach(row => {
+                                if (this.matchesSearch(row.dataset.search)) {
+                                    const val = row.dataset.id;
+                                    if (select && !this.selectedIds.includes(val)) this.selectedIds.push(val);
+                                    if (!select) this.selectedIds = this.selectedIds.filter(id => id !== val);
+                                }
+                            });
+                        }
+                    }">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label class="form-label mb-0">Gán nhân viên thực hiện</label>
+                            <span class="badge bg-blue-lt text-blue">Đã chọn: <span
+                                    x-text="selectedIds.length"></span></span>
+                        </div>
+                        <div class="input-group input-group-sm mb-2">
+                            <span class="input-group-text"><i class="ti ti-search"></i></span>
+                            <input type="text" class="form-control" x-model="memberSearch"
+                                placeholder="Tìm theo tên, tài khoản hoặc phòng ban...">
+                            <button type="button" class="btn btn-outline-secondary" x-show="memberSearch"
+                                @click="memberSearch = ''" title="Xóa tìm kiếm">
+                                <i class="ti ti-x"></i>
+                            </button>
+                            <button type="button" class="btn btn-outline-primary" @click="toggleVisible(true)">Chọn đang
+                                lọc</button>
+                            <button type="button" class="btn btn-outline-secondary" @click="toggleVisible(false)">Bỏ
+                                chọn</button>
+                        </div>
+                        <div class="border rounded p-2" style="max-height: 200px; overflow-y: auto;" x-ref="memberList">
                             @each(u in users)
-                            <label class="form-check">
-                                <input class="form-check-input" type="checkbox" name="memberIds" value="{{ u.MATK }}">
+                            <label class="form-check py-1 mb-0" data-id="{{ u.MATK }}"
+                                data-search="{{ u.fullname || '' }} {{ u.username }} {{ u.tenPhongBan || '' }}"
+                                x-show="matchesSearch($el.dataset.search)">
+                                <input class="form-check-input" type="checkbox" name="memberIds" value="{{ u.MATK }}"
+                                    x-model="selectedIds">
                                 <span class="form-check-label">
                                     <strong>{{ u.fullname || u.username }}</strong>
-                                    <span class="text-muted small">(@{{ u.username }}{{ u.tenPhongBan ? ' - ' + u.tenPhongBan : '' }})</span>
+                                    <span class="text-muted small">( {{ u.username }}{{ u.tenPhongBan ? ' - ' +
+                                        u.tenPhongBan : '' }})</span>
                                 </span>
                             </label>
                             @end

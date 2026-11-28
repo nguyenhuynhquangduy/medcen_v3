@@ -4,5 +4,9 @@
   },
   "emmet.includeLanguages": {
     "edge": "html"
+  },
+  "html.format.wrapLineLength": 0,
+  "[html]": {
+    "editor.formatOnSave": false
   }
 }

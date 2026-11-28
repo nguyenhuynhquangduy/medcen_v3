@@ -67,17 +67,20 @@
 
             @if(isManager && !project.isClosed)
             <div class="col-auto ms-auto d-flex flex-wrap gap-2">
-                <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editProjectModal">
+                <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal"
+                    data-bs-target="#editProjectModal">
                     <i class="ti ti-edit me-1"></i>Sửa dự án
                 </button>
                 <form action="/du-an/{{ project.id }}/complete" method="POST" class="m-0"
                     onsubmit="return confirm('Xác nhận chốt hoàn tất toàn bộ dự án này? Sau khi chốt, dự án sẽ chuyển sang chế độ chỉ đọc.');">
                     <input type="hidden" name="_csrf" value="{{ csrfToken }}">
-                    <button type="submit" class="btn {{ project.allActiveCompleted ? 'btn-success' : 'btn-outline-success' }}">
+                    <button type="submit"
+                        class="btn {{ project.allActiveCompleted ? 'btn-success' : 'btn-outline-success' }}">
                         <i class="ti ti-checks me-1"></i>Chốt hoàn tất dự án
                     </button>
                 </form>
-                <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#cancelProjectModal">
+                <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal"
+                    data-bs-target="#cancelProjectModal">
                     <i class="ti ti-ban me-1"></i>Hủy dự án
                 </button>
             </div>
@@ -94,18 +97,21 @@
     @elseif(isManager && project.allActiveCompleted && !project.isClosed)
     <div class="alert alert-success mb-4">
         <h4 class="alert-title"><i class="ti ti-sparkles me-1"></i>Tất cả thành viên đã hoàn tất!</h4>
-        <div class="text-secondary">Bạn có thể bấm <strong>Chốt hoàn tất dự án</strong> ở góc trên để kết thúc dự án.</div>
+        <div class="text-secondary">Bạn có thể bấm <strong>Chốt hoàn tất dự án</strong> ở góc trên để kết thúc dự án.
+        </div>
     </div>
     @end
 
     @if(myMembership && myMembership.trangThaiCaNhan === 'REVISION_REQUIRED')
     <div class="alert alert-warning mb-4">
         <h4 class="alert-title"><i class="ti ti-rotate-clockwise me-1"></i>Quản lý yêu cầu làm lại</h4>
-        <div class="text-secondary">Lý do trả về: <strong>{{ myMembership.lyDoTraVe }}</strong>. Quyền báo cáo của bạn đã được mở khóa lại.</div>
+        <div class="text-secondary">Lý do trả về: <strong>{{ myMembership.lyDoTraVe }}</strong>. Quyền báo cáo của bạn
+            đã được mở khóa lại.</div>
     </div>
     @elseif(myMembership && myMembership.trangThaiCaNhan === 'PENDING_REVIEW')
     <div class="alert alert-info mb-4">
-        <i class="ti ti-hourglass me-1"></i>Bạn đã nộp báo cáo hoàn tất (100%). Quyền sửa/xóa báo cáo đang tạm khóa để chờ quản lý nghiệm thu.
+        <i class="ti ti-hourglass me-1"></i>Bạn đã nộp báo cáo hoàn tất (100%). Quyền sửa/xóa báo cáo đang tạm khóa để
+        chờ quản lý nghiệm thu.
     </div>
     @end
 
@@ -115,7 +121,8 @@
             {{-- Thông tin chung --}}
             <div class="card shadow-sm border-0 mb-4">
                 <div class="card-header">
-                    <h3 class="card-title fw-bold mb-0"><i class="ti ti-info-circle me-2 text-primary"></i>Thông tin dự án</h3>
+                    <h3 class="card-title fw-bold mb-0"><i class="ti ti-info-circle me-2 text-primary"></i>Thông tin dự
+                        án</h3>
                 </div>
                 <div class="card-body">
                     <p class="text-secondary mb-3">{{ project.moTa || 'Chưa có mô tả chi tiết.' }}</p>
@@ -124,10 +131,12 @@
                         <dd class="col-7 fw-semibold">{{ project.mucDoUuTien || 'MEDIUM' }}</dd>
 
                         <dt class="col-5 text-muted">Người tạo:</dt>
-                        <dd class="col-7">{{ project.nguoiTao ? (project.nguoiTao.fullname || project.nguoiTao.username) : '--' }}</dd>
+                        <dd class="col-7">{{ project.nguoiTao ? (project.nguoiTao.fullname || project.nguoiTao.username)
+                            : '--' }}</dd>
 
                         <dt class="col-5 text-muted">Ngày bắt đầu:</dt>
-                        <dd class="col-7">{{ project.ngayBatDau ? moment(project.ngayBatDau).format('DD/MM/YYYY') : '--' }}</dd>
+                        <dd class="col-7">{{ project.ngayBatDau ? moment(project.ngayBatDau).format('DD/MM/YYYY') : '--'
+                            }}</dd>
 
                         <dt class="col-5 text-muted">Hạn chót:</dt>
                         <dd class="col-7 {{ project.isOverdue ? 'text-danger fw-bold' : '' }}">
@@ -138,7 +147,8 @@
                         <dd class="col-7">
                             <div class="d-flex align-items-center gap-2">
                                 <div class="progress progress-sm flex-grow-1">
-                                    <div class="progress-bar bg-primary" style="width: {{ project.avgProgress }}%"></div>
+                                    <div class="progress-bar bg-primary" style="width: {{ project.avgProgress }}%">
+                                    </div>
                                 </div>
                                 <span class="fw-bold">{{ project.avgProgress }}%</span>
                             </div>
@@ -149,15 +159,18 @@
                         <dd class="col-7">
                             <div class="d-flex flex-column gap-1">
                                 @each(f in project.tepDinhKems)
-                                <div class="d-flex align-items-center justify-content-between gap-2 bg-light rounded px-2 py-1">
-                                    <a href="/tep-dinh-kem/{{ f.id }}" target="_blank" class="text-truncate text-decoration-none" title="{{ f.tenGoc }}">
+                                <div
+                                    class="d-flex align-items-center justify-content-between gap-2 bg-light rounded px-2 py-1">
+                                    <a href="/tep-dinh-kem/{{ f.id }}" target="_blank"
+                                        class="text-truncate text-decoration-none" title="{{ f.tenGoc }}">
                                         <i class="ti ti-paperclip me-1"></i>{{ f.tenGoc }}
                                     </a>
                                     @if(f.canDelete)
                                     <form action="/tep-dinh-kem/{{ f.id }}/delete" method="POST" class="m-0"
                                         onsubmit="return confirm('Xóa tệp đính kèm này?');">
                                         <input type="hidden" name="_csrf" value="{{ csrfToken }}">
-                                        <button type="submit" class="btn btn-xs btn-ghost-danger p-0 px-1" title="Xóa tệp">
+                                        <button type="submit" class="btn btn-xs btn-ghost-danger p-0 px-1"
+                                            title="Xóa tệp">
                                             <i class="ti ti-x"></i>
                                         </button>
                                     </form>
@@ -188,7 +201,8 @@
                         <i class="ti ti-users me-2 text-primary"></i>Thành viên ({{ project.activeMembers.length }})
                     </h3>
                     @if(isManager && !project.isClosed)
-                    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addMembersModal">
+                    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal"
+                        data-bs-target="#addMembersModal">
                         <i class="ti ti-user-plus me-1"></i>Thêm nhân viên
                     </button>
                     @end
@@ -201,8 +215,10 @@
                     <div class="list-group-item">
                         <div class="d-flex justify-content-between align-items-start gap-2">
                             <div>
-                                <div class="fw-bold">{{ m.nguoiDung ? (m.nguoiDung.fullname || m.nguoiDung.username) : ('MATK #' + m.nguoiDungId) }}</div>
-                                <div class="small text-muted">{{ m.nguoiDung && m.nguoiDung.tenPhongBan ? m.nguoiDung.tenPhongBan : 'Nhân viên' }}</div>
+                                <div class="fw-bold">{{ m.nguoiDung ? (m.nguoiDung.fullname || m.nguoiDung.username) :
+                                    ('MATK #' + m.nguoiDungId) }}</div>
+                                <div class="small text-muted">{{ m.nguoiDung && m.nguoiDung.tenPhongBan ?
+                                    m.nguoiDung.tenPhongBan : 'Nhân viên' }}</div>
                             </div>
                             <div class="text-end">
                                 @if(m.trangThaiCaNhan === 'COMPLETED')
@@ -245,7 +261,8 @@
                                 <i class="ti ti-rotate-clockwise me-1"></i>Trả về
                             </button>
                             @end
-                            <form action="/du-an/{{ project.id }}/members/{{ m.id }}/remove" method="POST" class="m-0 ms-auto"
+                            <form action="/du-an/{{ project.id }}/members/{{ m.id }}/remove" method="POST"
+                                class="m-0 ms-auto"
                                 onsubmit="return confirm('Gỡ nhân viên này khỏi dự án? Lịch sử báo cáo cũ vẫn được giữ lại.');">
                                 <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                                 <button type="submit" class="btn btn-xs btn-outline-danger">
@@ -259,11 +276,14 @@
 
                     @if(project.inactiveMembers.length > 0)
                     <div class="list-group-item bg-light">
-                        <div class="small fw-bold text-muted mb-1">Đã gỡ khỏi dự án ({{ project.inactiveMembers.length }})</div>
+                        <div class="small fw-bold text-muted mb-1">Đã gỡ khỏi dự án ({{ project.inactiveMembers.length
+                            }})</div>
                         @each(im in project.inactiveMembers)
                         <div class="small text-muted d-flex justify-content-between">
-                            <span>{{ im.nguoiDung ? (im.nguoiDung.fullname || im.nguoiDung.username) : ('MATK #' + im.nguoiDungId) }}</span>
-                            <span>Gỡ lúc: {{ im.ngayGoBo ? moment(im.ngayGoBo).format('DD/MM/YYYY HH:mm') : '--' }}</span>
+                            <span>{{ im.nguoiDung ? (im.nguoiDung.fullname || im.nguoiDung.username) : ('MATK #' +
+                                im.nguoiDungId) }}</span>
+                            <span>Gỡ lúc: {{ im.ngayGoBo ? moment(im.ngayGoBo).format('DD/MM/YYYY HH:mm') : '--'
+                                }}</span>
                         </div>
                         @end
                     </div>
@@ -276,13 +296,15 @@
         <div class="col-lg-7">
             {{-- Form gửi báo cáo (Chỉ hiển thị cho Nhân viên hợp lệ chưa bị khóa) --}}
             @if(canSubmitReport)
-            <div class="card shadow-sm border-0 mb-4" x-data="{ loaiBaoCao: 'TIEN_DO', phanTram: {{ myMembership ? (myMembership.tienDoHienTai < 100 ? myMembership.tienDoHienTai : 50) : 0 }} }">
+            <div class="card shadow-sm border-0 mb-4"
+                x-data="{ loaiBaoCao: 'TIEN_DO', phanTram: {{ myMembership ? (myMembership.tienDoHienTai < 100 ? myMembership.tienDoHienTai : 50) : 0 }} }">
                 <div class="card-header bg-primary-lt">
                     <h3 class="card-title fw-bold mb-0 text-primary">
                         <i class="ti ti-send me-2"></i>Gửi Báo Cáo Tiến Độ / Hoàn Tất
                     </h3>
                 </div>
-                <form action="/du-an/{{ project.id }}/bao-cao?_csrf={{ csrfToken }}" method="POST" enctype="multipart/form-data" class="card-body">
+                <form action="/du-an/{{ project.id }}/bao-cao?_csrf={{ csrfToken }}" method="POST"
+                    enctype="multipart/form-data" class="card-body">
                     <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                     <div class="row g-3">
                         <div class="col-md-6">
@@ -295,12 +317,10 @@
                         <div class="col-md-6">
                             <label class="form-label required">Phần trăm hoàn thành (%)</label>
                             <input type="number" name="phanTramHoanThanh" class="form-control"
-                                :min="loaiBaoCao === 'HOAN_TAT' ? 100 : 0"
-                                :max="loaiBaoCao === 'HOAN_TAT' ? 100 : 99"
+                                :min="loaiBaoCao === 'HOAN_TAT' ? 100 : 0" :max="loaiBaoCao === 'HOAN_TAT' ? 100 : 99"
                                 :value="loaiBaoCao === 'HOAN_TAT' ? 100 : phanTram"
                                 :readonly="loaiBaoCao === 'HOAN_TAT'"
-                                @input="if(loaiBaoCao === 'TIEN_DO') phanTram = $event.target.value"
-                                required>
+                                @input="if(loaiBaoCao === 'TIEN_DO') phanTram = $event.target.value" required>
                         </div>
                         <div class="col-12">
                             <label class="form-label required">Nội dung công việc đã thực hiện</label>
@@ -309,17 +329,21 @@
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Vướng mắc (nếu có)</label>
-                            <input type="text" name="vuongMac" class="form-control" placeholder="Khó khăn, cần hỗ trợ...">
+                            <input type="text" name="vuongMac" class="form-control"
+                                placeholder="Khó khăn, cần hỗ trợ...">
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Tệp minh chứng (PDF, JPG, PNG, Excel)</label>
-                            <input type="file" name="files" class="form-control" multiple accept=".pdf,.jpg,.jpeg,.png,.xlsx,.xls">
+                            <input type="file" name="files" class="form-control" multiple
+                                accept=".pdf,.jpg,.jpeg,.png,.xlsx,.xls">
                             <div class="form-hint">Tối đa 5 tệp, mỗi tệp ≤ 10MB.</div>
                         </div>
                         <div class="col-12 text-end">
-                            <button type="submit" class="btn" :class="loaiBaoCao === 'HOAN_TAT' ? 'btn-success' : 'btn-primary'">
+                            <button type="submit" class="btn"
+                                :class="loaiBaoCao === 'HOAN_TAT' ? 'btn-success' : 'btn-primary'">
                                 <i class="ti ti-check me-1"></i>
-                                <span x-text="loaiBaoCao === 'HOAN_TAT' ? 'Nộp báo cáo hoàn tất (100%)' : 'Cập nhật tiến độ'"></span>
+                                <span
+                                    x-text="loaiBaoCao === 'HOAN_TAT' ? 'Nộp báo cáo hoàn tất (100%)' : 'Cập nhật tiến độ'"></span>
                             </button>
                         </div>
                     </div>
@@ -331,7 +355,8 @@
             <div class="card shadow-sm border-0 mb-4">
                 <div class="card-header">
                     <h3 class="card-title fw-bold mb-0">
-                        <i class="ti ti-timeline me-2 text-primary"></i>Dòng thời gian báo cáo ({{ project.baoCaos.length }})
+                        <i class="ti ti-timeline me-2 text-primary"></i>Dòng thời gian báo cáo ({{
+                        project.baoCaos.length }})
                     </h3>
                 </div>
                 <div class="card-body">
@@ -341,26 +366,31 @@
                     <ul class="timeline">
                         @each(bc in project.baoCaos)
                         <li class="timeline-event">
-                            <div class="timeline-event-icon {{ bc.loaiBaoCao === 'HOAN_TAT' ? 'bg-green-lt' : 'bg-blue-lt' }}">
+                            <div
+                                class="timeline-event-icon {{ bc.loaiBaoCao === 'HOAN_TAT' ? 'bg-green-lt' : 'bg-blue-lt' }}">
                                 <i class="ti {{ bc.loaiBaoCao === 'HOAN_TAT' ? 'ti-flag-check' : 'ti-progress' }}"></i>
                             </div>
                             <div class="card timeline-event-card">
                                 <div class="card-body">
                                     <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
                                         <div>
-                                            <strong>{{ bc.nguoiTao ? (bc.nguoiTao.fullname || bc.nguoiTao.username) : ('MATK #' + bc.nguoiTaoId) }}</strong>
+                                            <strong>{{ bc.nguoiTao ? (bc.nguoiTao.fullname || bc.nguoiTao.username) :
+                                                ('MATK #' + bc.nguoiTaoId) }}</strong>
                                             @if(bc.loaiBaoCao === 'HOAN_TAT')
                                             <span class="badge bg-green-lt text-green ms-1">Hoàn tất (100%)</span>
                                             @else
-                                            <span class="badge bg-blue-lt text-blue ms-1">Tiến độ: {{ bc.phanTramHoanThanh }}%</span>
+                                            <span class="badge bg-blue-lt text-blue ms-1">Tiến độ: {{
+                                                bc.phanTramHoanThanh }}%</span>
                                             @end
                                             @if(bc.isLocked)
-                                            <span class="badge bg-secondary-lt text-secondary ms-1" title="Đã khóa chỉnh sửa">
+                                            <span class="badge bg-secondary-lt text-secondary ms-1"
+                                                title="Đã khóa chỉnh sửa">
                                                 <i class="ti ti-lock me-1"></i>Đã khóa
                                             </span>
                                             @end
                                         </div>
-                                        <span class="text-muted small text-nowrap">{{ moment(bc.createdAt).format('DD/MM/YYYY HH:mm') }}</span>
+                                        <span class="text-muted small text-nowrap">{{
+                                            moment(bc.createdAt).format('DD/MM/YYYY HH:mm') }}</span>
                                     </div>
                                     <p class="mb-2">{{ bc.noiDung }}</p>
                                     @if(bc.vuongMac)
@@ -371,16 +401,20 @@
                                     @if(bc.tepDinhKems && bc.tepDinhKems.length > 0)
                                     <div class="d-flex flex-wrap gap-2 mb-2">
                                         @each(f in bc.tepDinhKems)
-                                        <div class="d-inline-flex align-items-center gap-1 border rounded px-2 py-1 small bg-light">
-                                            <a href="/tep-dinh-kem/{{ f.id }}" target="_blank" class="text-decoration-none">
+                                        <div
+                                            class="d-inline-flex align-items-center gap-1 border rounded px-2 py-1 small bg-light">
+                                            <a href="/tep-dinh-kem/{{ f.id }}" target="_blank"
+                                                class="text-decoration-none">
                                                 <i class="ti ti-file-text me-1"></i>{{ f.tenGoc }}
                                             </a>
-                                            <span class="text-muted">({{ Math.max(1, Math.round(f.kichThuoc / 1024)) }} KB)</span>
+                                            <span class="text-muted">({{ Math.max(1, Math.round(f.kichThuoc / 1024)) }}
+                                                KB)</span>
                                             @if(f.canDelete)
                                             <form action="/tep-dinh-kem/{{ f.id }}/delete" method="POST" class="m-0"
                                                 onsubmit="return confirm('Xóa tệp đính kèm này?');">
                                                 <input type="hidden" name="_csrf" value="{{ csrfToken }}">
-                                                <button type="submit" class="btn btn-xs btn-ghost-danger p-0 px-1" title="Xóa tệp">
+                                                <button type="submit" class="btn btn-xs btn-ghost-danger p-0 px-1"
+                                                    title="Xóa tệp">
                                                     <i class="ti ti-x"></i>
                                                 </button>
                                             </form>
@@ -428,7 +462,8 @@
                         <div class="d-flex justify-content-between small">
                             <div>
                                 <span class="badge bg-secondary-lt text-secondary me-1">{{ log.hanhDong }}</span>
-                                <strong>{{ log.nguoiThaoTac ? (log.nguoiThaoTac.fullname || log.nguoiThaoTac.username) : 'Hệ thống' }}</strong>
+                                <strong>{{ log.nguoiThaoTac ? (log.nguoiThaoTac.fullname || log.nguoiThaoTac.username) :
+                                    'Hệ thống' }}</strong>
                                 — {{ log.ghiChu }}
                             </div>
                             <span class="text-muted text-nowrap ms-2">{{ moment(log.createdAt).format('DD/MM/YYYY HH:mm') }}</span>
@@ -443,7 +478,8 @@
     {{-- Modal Sửa Báo Cáo (Nhân viên tác giả) --}}
     <div class="modal modal-blur fade" id="editReportModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
-            <form :action="'/du-an/bao-cao/' + editReport.id + '/update?_csrf={{ csrfToken }}'" method="POST" enctype="multipart/form-data" class="modal-content">
+            <form :action="'/du-an/bao-cao/' + editReport.id + '/update?_csrf={{ csrfToken }}'" method="POST"
+                enctype="multipart/form-data" class="modal-content">
                 <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                 <div class="modal-header">
                     <h5 class="modal-title fw-bold">Chỉnh Sửa Báo Cáo</h5>
@@ -457,7 +493,8 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label required">Nội dung</label>
-                        <textarea name="noiDung" rows="3" class="form-control" x-model="editReport.noiDung" required></textarea>
+                        <textarea name="noiDung" rows="3" class="form-control" x-model="editReport.noiDung"
+                            required></textarea>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Vướng mắc</label>
@@ -465,7 +502,8 @@
                     </div>
                     <div class="mb-0">
                         <label class="form-label">Thêm tệp minh chứng (PDF, JPG, PNG, Excel)</label>
-                        <input type="file" name="files" class="form-control" multiple accept=".pdf,.jpg,.jpeg,.png,.xlsx,.xls">
+                        <input type="file" name="files" class="form-control" multiple
+                            accept=".pdf,.jpg,.jpeg,.png,.xlsx,.xls">
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -490,16 +528,60 @@
                     @if(availableUsers.length === 0)
                     <div class="text-muted text-center py-3">Tất cả nhân viên đang hoạt động đã ở trong dự án này.</div>
                     @else
-                    <div class="border rounded p-2" style="max-height: 280px; overflow-y: auto;">
-                        @each(u in availableUsers)
-                        <label class="form-check">
-                            <input class="form-check-input" type="checkbox" name="memberIds" value="{{ u.MATK }}">
-                            <span class="form-check-label">
-                                <strong>{{ u.fullname || u.username }}</strong>
-                                <span class="text-muted small">(@{{ u.username }}{{ u.tenPhongBan ? ' - ' + u.tenPhongBan : '' }})</span>
-                            </span>
-                        </label>
-                        @end
+                    <div x-data="{
+                        memberSearch: '',
+                        selectedIds: [],
+                        normalizeText(str) {
+                            return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+                        },
+                        matchesSearch(text) {
+                            const q = this.normalizeText(this.memberSearch.trim());
+                            return !q || this.normalizeText(text).includes(q);
+                        },
+                        toggleVisible(select) {
+                            this.$refs.addMemberList.querySelectorAll('label[data-search]').forEach(row => {
+                                if (this.matchesSearch(row.dataset.search)) {
+                                    const val = row.dataset.id;
+                                    if (select && !this.selectedIds.includes(val)) this.selectedIds.push(val);
+                                    if (!select) this.selectedIds = this.selectedIds.filter(id => id !== val);
+                                }
+                            });
+                        }
+                    }">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small text-muted">Chọn nhân viên cần thêm</span>
+                            <span class="badge bg-blue-lt text-blue">Đã chọn: <span
+                                    x-text="selectedIds.length"></span></span>
+                        </div>
+                        <div class="input-group input-group-sm mb-2">
+                            <span class="input-group-text"><i class="ti ti-search"></i></span>
+                            <input type="text" class="form-control" x-model="memberSearch"
+                                placeholder="Tìm theo tên, tài khoản hoặc phòng ban...">
+                            <button type="button" class="btn btn-outline-secondary" x-show="memberSearch"
+                                @click="memberSearch = ''" title="Xóa tìm kiếm">
+                                <i class="ti ti-x"></i>
+                            </button>
+                            <button type="button" class="btn btn-outline-primary" @click="toggleVisible(true)">Chọn đang
+                                lọc</button>
+                            <button type="button" class="btn btn-outline-secondary" @click="toggleVisible(false)">Bỏ
+                                chọn</button>
+                        </div>
+                        <div class="border rounded p-2" style="max-height: 280px; overflow-y: auto;"
+                            x-ref="addMemberList">
+                            @each(u in availableUsers)
+                            <label class="form-check py-1 mb-0" data-id="{{ u.MATK }}"
+                                data-search="{{ u.fullname || '' }} {{ u.username }} {{ u.tenPhongBan || '' }}"
+                                x-show="matchesSearch($el.dataset.search)">
+                                <input class="form-check-input" type="checkbox" name="memberIds" value="{{ u.MATK }}"
+                                    x-model="selectedIds">
+                                <span class="form-check-label">
+                                    <strong>{{ u.fullname || u.username }}</strong>
+                                    <span class="text-muted small">( {{ u.username }}{{ u.tenPhongBan ? ' - ' +
+                                        u.tenPhongBan : '' }})</span>
+                                </span>
+                            </label>
+                            @end
+                        </div>
                     </div>
                     @end
                 </div>
@@ -516,7 +598,8 @@
     {{-- Modal Trả Về Làm Lại --}}
     <div class="modal modal-blur fade" id="returnMemberModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
-            <form :action="'/du-an/{{ project.id }}/members/' + returnMember.id + '/return'" method="POST" class="modal-content">
+            <form :action="'/du-an/{{ project.id }}/members/' + returnMember.id + '/return'" method="POST"
+                class="modal-content">
                 <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                 <div class="modal-header">
                     <h5 class="modal-title fw-bold text-warning">Yêu Cầu Làm Lại</h5>
@@ -539,7 +622,8 @@
     {{-- Modal Sửa Dự Án --}}
     <div class="modal modal-blur fade" id="editProjectModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered">
-            <form action="/du-an/{{ project.id }}/update?_csrf={{ csrfToken }}" method="POST" enctype="multipart/form-data" class="modal-content">
+            <form action="/du-an/{{ project.id }}/update?_csrf={{ csrfToken }}" method="POST"
+                enctype="multipart/form-data" class="modal-content">
                 <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                 <div class="modal-header">
                     <h5 class="modal-title fw-bold">Cập Nhật Thông Tin Dự Án</h5>
@@ -549,15 +633,18 @@
                     <div class="row g-3">
                         <div class="col-12">
                             <label class="form-label required">Tên dự án</label>
-                            <input type="text" name="tenDuAn" class="form-control" value="{{ project.tenDuAn }}" required>
+                            <input type="text" name="tenDuAn" class="form-control" value="{{ project.tenDuAn }}"
+                                required>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label">Mức ưu tiên</label>
                             <select name="mucDoUuTien" class="form-select">
-                                <option value="LOW" {{ project.mucDoUuTien === 'LOW' ? 'selected' : '' }}>Thấp</option>
-                                <option value="MEDIUM" {{ project.mucDoUuTien === 'MEDIUM' ? 'selected' : '' }}>Trung bình</option>
-                                <option value="HIGH" {{ project.mucDoUuTien === 'HIGH' ? 'selected' : '' }}>Cao</option>
-                                <option value="URGENT" {{ project.mucDoUuTien === 'URGENT' ? 'selected' : '' }}>Khẩn cấp</option>
+                                <option value="LOW" {{ project.mucDoUuTien==='LOW' ? 'selected' : '' }}>Thấp</option>
+                                <option value="MEDIUM" {{ project.mucDoUuTien==='MEDIUM' ? 'selected' : '' }}>Trung bình
+                                </option>
+                                <option value="HIGH" {{ project.mucDoUuTien==='HIGH' ? 'selected' : '' }}>Cao</option>
+                                <option value="URGENT" {{ project.mucDoUuTien==='URGENT' ? 'selected' : '' }}>Khẩn cấp
+                                </option>
                             </select>
                         </div>
                         <div class="col-md-4">
@@ -576,7 +663,8 @@
                         </div>
                         <div class="col-12">
                             <label class="form-label">Thêm tệp đính kèm mới (PDF, JPG, PNG, Excel)</label>
-                            <input type="file" name="files" class="form-control" multiple accept=".pdf,.jpg,.jpeg,.png,.xlsx,.xls">
+                            <input type="file" name="files" class="form-control" multiple
+                                accept=".pdf,.jpg,.jpeg,.png,.xlsx,.xls">
                         </div>
                     </div>
                 </div>
