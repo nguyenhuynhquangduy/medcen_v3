@@ -1,0 +1,203 @@
+@component('layouts/main', { title: title || 'Tồn kho & Tra cứu Seri - MEDCEN' })
+@slot('main')
+<div class="container-xl py-4">
+    @include('pages/kho/_nav')
+
+    <div class="page-header d-print-none mb-3">
+        <div class="row align-items-center">
+            <div class="col">
+                <div class="page-pretitle text-success fw-bold">QUẢN LÝ KHO &amp; THIẾT BỊ</div>
+                <h2 class="page-title">Tra Cứu Tồn Kho &amp; Vòng Đời Số Seri</h2>
+            </div>
+            <div class="col-auto ms-auto d-flex gap-2">
+                <a href="/kho/phieu-kho/tao?loai=NHAP_MUA" class="btn btn-success">
+                    <i class="ti ti-package-import me-1"></i>Lập phiếu Nhập
+                </a>
+                <a href="/kho/phieu-kho/tao?loai=XUAT_BAN" class="btn btn-primary">
+                    <i class="ti ti-package-export me-1"></i>Lập phiếu Xuất
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {{-- Bộ lọc --}}
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body py-3">
+            <form action="/kho" method="GET" class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label mb-1">Tìm nhanh theo Số Seri</label>
+                    <input type="text" name="soSeri" class="form-control" value="{{ filters.soSeri }}"
+                        placeholder="Nhập số Seri cần tra cứu...">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label mb-1">Kho</label>
+                    <select name="khoId" class="form-select">
+                        <option value="">-- Tất cả kho --</option>
+                        @each(k in khos)
+                        <option value="{{ k.id }}" {{ String(filters.khoId)===String(k.id) ? 'selected' : '' }}>{{ k.tenKho }}</option>
+                        @end
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label mb-1">Thiết bị</label>
+                    <select name="thietBiId" class="form-select">
+                        <option value="">-- Tất cả --</option>
+                        @each(tb in thietBis)
+                        <option value="{{ tb.id }}" {{ String(filters.thietBiId)===String(tb.id) ? 'selected' : '' }}>{{ tb.tenTB }}</option>
+                        @end
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label mb-1">Trạng thái Seri</label>
+                    <select name="trangThaiSeri" class="form-select">
+                        <option value="">-- Tất cả --</option>
+                        <option value="TRONG_KHO" {{ filters.trangThaiSeri==='TRONG_KHO' ? 'selected' : '' }}>Trong kho</option>
+                        <option value="DA_XUAT_KHACH" {{ filters.trangThaiSeri==='DA_XUAT_KHACH' ? 'selected' : '' }}>Đã xuất khách</option>
+                        <option value="DANG_CHUYEN_KHO" {{ filters.trangThaiSeri==='DANG_CHUYEN_KHO' ? 'selected' : '' }}>Đang chuyển kho</option>
+                        <option value="BAO_HANH" {{ filters.trangThaiSeri==='BAO_HANH' ? 'selected' : '' }}>Bảo hành</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="ti ti-search me-1"></i>Tra cứu
+                    </button>
+                    <a href="/kho" class="btn btn-outline-secondary" title="Xóa lọc"><i class="ti ti-x"></i></a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {{-- Bảng Tồn kho thực tế --}}
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header">
+            <h3 class="card-title"><i class="ti ti-box me-2 text-success"></i>Tồn kho thực tế theo Kho</h3>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table table-hover">
+                <thead>
+                    <tr>
+                        <th>Kho</th>
+                        <th>Mã TB</th>
+                        <th>Tên thiết bị</th>
+                        <th>ĐVT</th>
+                        <th class="text-center">Quản lý Seri</th>
+                        <th class="text-end">Số lượng tồn</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if(tonKhos && tonKhos.length)
+                    @each(t in tonKhos)
+                    <tr>
+                        <td><span class="fw-semibold">{{ t.kho ? t.kho.tenKho : '' }}</span></td>
+                        <td><code>{{ t.thietBi ? t.thietBi.maTB : '' }}</code></td>
+                        <td>
+                            @if(t.thietBi)
+                            <a href="/kho/thiet-bi/{{ t.thietBi.id }}" class="text-decoration-none fw-medium">{{ t.thietBi.tenTB }}</a>
+                            @end
+                        </td>
+                        <td>{{ t.thietBi ? t.thietBi.donViTinh : '' }}</td>
+                        <td class="text-center">
+                            @if(t.thietBi && t.thietBi.quanLySeri)
+                            <span class="badge bg-blue-lt">Có Seri</span>
+                            @else
+                            <span class="badge bg-secondary-lt">Theo SL</span>
+                            @end
+                        </td>
+                        <td class="text-end">
+                            <span class="badge {{ t.soLuongTon > 0 ? 'bg-green-lt text-green' : 'bg-red-lt text-red' }} fs-5">
+                                {{ t.soLuongTon }}
+                            </span>
+                        </td>
+                    </tr>
+                    @end
+                    @else
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">Chưa có dữ liệu tồn kho.</td>
+                    </tr>
+                    @end
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {{-- Bảng Tra cứu Vòng đời Số Seri --}}
+    <div class="card shadow-sm border-0">
+        <div class="card-header">
+            <h3 class="card-title"><i class="ti ti-barcode me-2 text-primary"></i>Vòng đời Thiết bị theo Số Seri (tối đa 200 bản ghi gần nhất)</h3>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table table-hover">
+                <thead>
+                    <tr>
+                        <th>Số Seri</th>
+                        <th>Thiết bị</th>
+                        <th>Trạng thái</th>
+                        <th>Thông tin Nhập (Ngày / NCC / Số HĐ)</th>
+                        <th>Vị trí hiện tại / Khách hàng</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if(seris && seris.length)
+                    @each(s in seris)
+                    <tr>
+                        <td><span class="fw-bold font-monospace">{{ s.soSeri }}</span></td>
+                        <td>
+                            <div>{{ s.thietBi ? s.thietBi.tenTB : '' }}</div>
+                            <small class="text-muted">{{ s.thietBi ? s.thietBi.maTB : '' }}</small>
+                        </td>
+                        <td>
+                            @if(s.trangThai === 'TRONG_KHO')
+                            <span class="badge bg-green-lt text-green">TRONG KHO</span>
+                            @elseif(s.trangThai === 'DA_XUAT_KHACH')
+                            <span class="badge bg-blue-lt text-blue">ĐÃ XUẤT KHÁCH</span>
+                            @elseif(s.trangThai === 'DANG_CHUYEN_KHO')
+                            <span class="badge bg-yellow-lt text-yellow">ĐANG CHUYỂN KHO</span>
+                            @else
+                            <span class="badge bg-orange-lt text-orange">BẢO HÀNH</span>
+                            @end
+                        </td>
+                        <td>
+                            @if(s.phieuNhap)
+                            <div>
+                                <a href="/kho/phieu-kho/{{ s.phieuNhap.id }}" class="fw-medium">{{ s.phieuNhap.maPhieu }}</a>
+                                — {{ moment(s.phieuNhap.ngayChungTu).format('DD/MM/YYYY') }}
+                            </div>
+                            <small class="text-muted">
+                                NCC: {{ s.phieuNhap.nhaCungCap ? s.phieuNhap.nhaCungCap.tenNCC : 'Tồn đầu kỳ' }}
+                                @if(s.phieuNhap.soHoaDon)
+                                | HĐ: {{ s.phieuNhap.soHoaDon }}
+                                @end
+                            </small>
+                            @else
+                            <span class="text-muted">-</span>
+                            @end
+                        </td>
+                        <td>
+                            @if(s.trangThai === 'DA_XUAT_KHACH')
+                            <div class="fw-semibold text-primary">
+                                KH: {{ s.khachHang ? s.khachHang.tenKH : 'N/A' }}
+                            </div>
+                            @if(s.phieuXuat)
+                            <small class="text-muted">
+                                Phiếu xuất: <a href="/kho/phieu-kho/{{ s.phieuXuat.id }}">{{ s.phieuXuat.maPhieu }}</a>
+                                ({{ moment(s.phieuXuat.ngayChungTu).format('DD/MM/YYYY') }})
+                            </small>
+                            @end
+                            @else
+                            <span class="fw-medium">{{ s.khoHienTai ? s.khoHienTai.tenKho : 'N/A' }}</span>
+                            @end
+                        </td>
+                    </tr>
+                    @end
+                    @else
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">Không tìm thấy số Seri nào phù hợp.</td>
+                    </tr>
+                    @end
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+@end
+@end

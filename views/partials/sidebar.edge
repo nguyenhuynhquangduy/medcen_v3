@@ -331,7 +331,54 @@
                         <span class="sidebar-hide-collapsed">Quản lý dự án</span>
                     </a>
                 </li>
-                {{-- Có thể bổ sung thêm các nghiệp vụ chung tại đây sau này --}}
+            </ul>
+
+            <!-- Nhóm menu: Quản lý Kho & Thiết bị -->
+            <div class="sidebar-section-title">
+                <span class="sidebar-hide-collapsed">Kho &amp; Thiết bị</span>
+                <span class="d-none" :class="{ 'd-inline': collapsed }">Kho</span>
+            </div>
+            <ul class="sidebar-nav">
+                <li>
+                    <a href="/kho"
+                        class="sidebar-nav-link {{ currentPath === '/kho' ? 'active' : '' }}"
+                        title="Tồn kho &amp; Tra cứu Seri">
+                        <i class="ti ti-packages"></i>
+                        <span class="sidebar-hide-collapsed">Tồn kho &amp; Seri</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/kho/phieu-kho"
+                        class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/kho/phieu-kho') ? 'active' : '' }}"
+                        title="Phiếu Nhập / Xuất / Chuyển kho">
+                        <i class="ti ti-file-invoice"></i>
+                        <span class="sidebar-hide-collapsed">Phiếu Kho</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/kho/thiet-bi"
+                        class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/kho/thiet-bi') ? 'active' : '' }}"
+                        title="Danh mục Thiết bị">
+                        <i class="ti ti-devices"></i>
+                        <span class="sidebar-hide-collapsed">Thiết bị</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/kho/danh-muc/kho"
+                        class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/kho/danh-muc') ? 'active' : '' }}"
+                        title="Kho / NCC / Khách hàng">
+                        <i class="ti ti-building-warehouse"></i>
+                        <span class="sidebar-hide-collapsed">Danh mục Kho/Đối tác</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/kho/bao-cao"
+                        class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/kho/bao-cao') ? 'active' : '' }}"
+                        title="Báo cáo Nhập - Xuất - Tồn &amp; Excel">
+                        <i class="ti ti-file-spreadsheet"></i>
+                        <span class="sidebar-hide-collapsed">Báo cáo &amp; Excel</span>
+                    </a>
+                </li>
             </ul>
 
             <!-- Nhóm menu: Quản trị viên -->

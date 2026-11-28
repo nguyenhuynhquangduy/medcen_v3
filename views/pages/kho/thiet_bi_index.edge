@@ -1,0 +1,144 @@
+@component('layouts/main', { title: title || 'Danh mục Thiết bị - MEDCEN' })
+@slot('main')
+<div class="container-xl py-4">
+    @include('pages/kho/_nav')
+
+    <div class="page-header mb-3">
+        <div class="row align-items-center">
+            <div class="col">
+                <h2 class="page-title">Danh Mục Thiết Bị &amp; Đơn Giá Mặc Định</h2>
+            </div>
+            <div class="col-auto ms-auto">
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createTbModal">
+                    <i class="ti ti-plus me-1"></i>Thêm Thiết bị mới
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-3">
+        <div class="card-body py-2">
+            <form action="/kho/thiet-bi" method="GET" class="row g-2 align-items-center">
+                <div class="col-md-5">
+                    <input type="text" name="q" class="form-control" value="{{ filters.q }}" placeholder="Tìm mã TB, tên thiết bị...">
+                </div>
+                <div class="col-md-3">
+                    <select name="quanLySeri" class="form-select">
+                        <option value="">-- Tất cả loại quản lý --</option>
+                        <option value="true" {{ filters.quanLySeri==='true' ? 'selected' : '' }}>Quản lý theo Số Seri</option>
+                        <option value="false" {{ filters.quanLySeri==='false' ? 'selected' : '' }}>Quản lý theo Số lượng</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100"><i class="ti ti-search me-1"></i>Lọc</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table table-hover">
+                <thead>
+                    <tr>
+                        <th>Mã TB</th>
+                        <th>Tên Thiết bị</th>
+                        <th>ĐVT</th>
+                        <th class="text-center">Quản lý Seri</th>
+                        <th class="text-end">Giá nhập mặc định</th>
+                        <th class="text-end">Giá bán mặc định</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if(thietBis && thietBis.length)
+                    @each(tb in thietBis)
+                    <tr>
+                        <td><code>{{ tb.maTB }}</code></td>
+                        <td>
+                            <a href="/kho/thiet-bi/{{ tb.id }}" class="fw-semibold text-decoration-none">{{ tb.tenTB }}</a>
+                        </td>
+                        <td>{{ tb.donViTinh }}</td>
+                        <td class="text-center">
+                            @if(tb.quanLySeri)
+                            <span class="badge bg-blue-lt">Bắt buộc Seri</span>
+                            @else
+                            <span class="badge bg-secondary-lt">Theo SL</span>
+                            @end
+                        </td>
+                        <td class="text-end">{{ Number(tb.donGiaNhapMacDinh || 0).toLocaleString('vi-VN') }} đ</td>
+                        <td class="text-end">{{ Number(tb.donGiaBanMacDinh || 0).toLocaleString('vi-VN') }} đ</td>
+                        <td class="text-end">
+                            <a href="/kho/thiet-bi/{{ tb.id }}" class="btn btn-sm btn-outline-primary">
+                                <i class="ti ti-eye me-1"></i>Chi tiết &amp; Giá
+                            </a>
+                            <form action="/kho/thiet-bi/{{ tb.id }}/delete" method="POST" class="d-inline"
+                                onsubmit="return confirm('Xóa thiết bị {{ tb.tenTB }}?')">
+                                <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="ti ti-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                    @end
+                    @else
+                    <tr><td colspan="7" class="text-center text-muted py-4">Chưa có thiết bị nào.</td></tr>
+                    @end
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal modal-blur fade" id="createTbModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <form action="/kho/thiet-bi" method="POST" class="modal-content">
+            <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+            <div class="modal-header">
+                <h5 class="modal-title">Thêm Thiết bị mới</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label required">Mã thiết bị</label>
+                        <input type="text" name="maTB" class="form-control" placeholder="VD: T70" required>
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label required">Tên thiết bị</label>
+                        <input type="text" name="tenTB" class="form-control" placeholder="VD: Máy đo T70" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Đơn vị tính</label>
+                        <input type="text" name="donViTinh" class="form-control" value="Cái">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Đơn giá nhập mặc định</label>
+                        <input type="number" step="0.01" min="0" name="donGiaNhapMacDinh" class="form-control" value="0">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Đơn giá bán mặc định</label>
+                        <input type="number" step="0.01" min="0" name="donGiaBanMacDinh" class="form-control" value="0">
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="quanLySeri" value="true" id="createQuanLySeri">
+                            <label class="form-check-label fw-semibold" for="createQuanLySeri">
+                                Quản lý bắt buộc theo Số Seri (Máy, Pin, Sạc...)
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Mô tả</label>
+                        <textarea name="moTa" class="form-control" rows="2"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-link" data-bs-dismiss="modal">Đóng</button>
+                <button type="submit" class="btn btn-primary">Tạo thiết bị</button>
+            </div>
+        </form>
+    </div>
+</div>
+@end
+@end

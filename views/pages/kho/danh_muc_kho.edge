@@ -1,0 +1,131 @@
+@component('layouts/main', { title: title || 'Danh mục Kho - MEDCEN' })
+@slot('main')
+<div class="container-xl py-4">
+    @include('pages/kho/_nav')
+
+    <div class="page-header mb-3">
+        <div class="row align-items-center">
+            <div class="col">
+                <h2 class="page-title">Danh Mục Kho</h2>
+            </div>
+            <div class="col-auto ms-auto">
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createKhoModal">
+                    <i class="ti ti-plus me-1"></i>Thêm Kho mới
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table table-hover">
+                <thead>
+                    <tr>
+                        <th>Mã kho</th>
+                        <th>Tên kho</th>
+                        <th>Địa chỉ</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if(khos && khos.length)
+                    @each(k in khos)
+                    <tr>
+                        <td><code>{{ k.maKho }}</code></td>
+                        <td class="fw-semibold">{{ k.tenKho }}</td>
+                        <td>{{ k.diaChi || '-' }}</td>
+                        <td>
+                            @if(k.trangThai)
+                            <span class="badge bg-green-lt">Hoạt động</span>
+                            @else
+                            <span class="badge bg-secondary-lt">Ngừng</span>
+                            @end
+                        </td>
+                        <td class="text-end">
+                            <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal"
+                                data-bs-target="#editKhoModal{{ k.id }}">
+                                <i class="ti ti-edit"></i> Sửa
+                            </button>
+                            <form action="/kho/danh-muc/kho/{{ k.id }}/delete" method="POST" class="d-inline"
+                                onsubmit="return confirm('Xóa kho {{ k.tenKho }}?')">
+                                <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="ti ti-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+
+                    <div class="modal modal-blur fade" id="editKhoModal{{ k.id }}" tabindex="-1">
+                        <div class="modal-dialog">
+                            <form action="/kho/danh-muc/kho/{{ k.id }}/update" method="POST" class="modal-content">
+                                <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Cập nhật Kho</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="mb-3">
+                                        <label class="form-label required">Mã kho</label>
+                                        <input type="text" name="maKho" class="form-control" value="{{ k.maKho }}" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label required">Tên kho</label>
+                                        <input type="text" name="tenKho" class="form-control" value="{{ k.tenKho }}" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Địa chỉ</label>
+                                        <input type="text" name="diaChi" class="form-control" value="{{ k.diaChi || '' }}">
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" name="trangThai" value="true" {{ k.trangThai ? 'checked' : '' }}>
+                                        <label class="form-check-label">Đang hoạt động</label>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-link" data-bs-dismiss="modal">Đóng</button>
+                                    <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    @end
+                    @else
+                    <tr><td colspan="5" class="text-center text-muted py-4">Chưa có kho nào.</td></tr>
+                    @end
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal modal-blur fade" id="createKhoModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form action="/kho/danh-muc/kho" method="POST" class="modal-content">
+            <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+            <div class="modal-header">
+                <h5 class="modal-title">Thêm Kho mới</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label required">Mã kho</label>
+                    <input type="text" name="maKho" class="form-control" placeholder="VD: KHO-TS" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label required">Tên kho</label>
+                    <input type="text" name="tenKho" class="form-control" placeholder="VD: Kho Trụ Sở" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Địa chỉ</label>
+                    <input type="text" name="diaChi" class="form-control">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-link" data-bs-dismiss="modal">Đóng</button>
+                <button type="submit" class="btn btn-primary">Tạo mới</button>
+            </div>
+        </form>
+    </div>
+</div>
+@end
+@end

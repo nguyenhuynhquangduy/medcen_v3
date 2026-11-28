@@ -158,6 +158,7 @@ app.use('/admin', require('./routes/admin'));
 app.use('/profile', require('./routes/profile'));
 app.use('/du-an', require('./routes/project'));
 app.use('/tep-dinh-kem', require('./routes/attachment'));
+app.use('/kho', require('./routes/kho'));
 // Đặt trước middleware bắt 404 / error handler trong app.js
 app.get('/.well-known/appspecific/com.chrome.devtools.json', (req, res) => {
     res.status(204).end();
