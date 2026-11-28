@@ -76,7 +76,7 @@
                             </a>
                             @if(isAdmin || can('thiebikho', 'delete'))
                             <form action="/kho/thiet-bi/{{ tb.id }}/delete" method="POST" class="d-inline"
-                                onsubmit="return confirm('Xóa thiết bị {{ tb.tenTB }}?')">
+                                data-confirm="Xóa thiết bị {{ tb.tenTB }}?">
                                 <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                                 <button type="submit" class="btn btn-sm btn-outline-danger"><i class="ti ti-trash"></i></button>
                             </form>

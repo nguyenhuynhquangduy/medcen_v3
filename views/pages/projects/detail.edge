@@ -72,7 +72,7 @@
                     <i class="ti ti-edit me-1"></i>Sửa dự án
                 </button>
                 <form action="/du-an/{{ project.id }}/complete" method="POST" class="m-0"
-                    onsubmit="return confirm('Xác nhận chốt hoàn tất toàn bộ dự án này? Sau khi chốt, dự án sẽ chuyển sang chế độ chỉ đọc.');">
+                    data-confirm="Xác nhận chốt hoàn tất toàn bộ dự án này? Sau khi chốt, dự án sẽ chuyển sang chế độ chỉ đọc.">
                     <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                     <button type="submit"
                         class="btn {{ project.allActiveCompleted ? 'btn-success' : 'btn-outline-success' }}">
@@ -167,7 +167,7 @@
                                     </a>
                                     @if(f.canDelete)
                                     <form action="/tep-dinh-kem/{{ f.id }}/delete" method="POST" class="m-0"
-                                        onsubmit="return confirm('Xóa tệp đính kèm này?');">
+                                        data-confirm="Xóa tệp đính kèm này?">
                                         <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                                         <button type="submit" class="btn btn-xs btn-ghost-danger p-0 px-1"
                                             title="Xóa tệp">
@@ -250,7 +250,7 @@
                         <div class="d-flex flex-wrap gap-1 mt-2">
                             @if(m.trangThaiCaNhan !== 'COMPLETED')
                             <form action="/du-an/{{ project.id }}/members/{{ m.id }}/approve" method="POST" class="m-0"
-                                onsubmit="return confirm('Xác nhận nghiệm thu hoàn tất cho nhân viên này?');">
+                                data-confirm="Xác nhận nghiệm thu hoàn tất cho nhân viên này?">
                                 <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                                 <button type="submit" class="btn btn-xs btn-success">
                                     <i class="ti ti-check me-1"></i>Chốt hoàn tất
@@ -263,7 +263,7 @@
                             @end
                             <form action="/du-an/{{ project.id }}/members/{{ m.id }}/remove" method="POST"
                                 class="m-0 ms-auto"
-                                onsubmit="return confirm('Gỡ nhân viên này khỏi dự án? Lịch sử báo cáo cũ vẫn được giữ lại.');">
+                                data-confirm="Gỡ nhân viên này khỏi dự án? Lịch sử báo cáo cũ vẫn được giữ lại.">
                                 <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                                 <button type="submit" class="btn btn-xs btn-outline-danger">
                                     <i class="ti ti-user-minus me-1"></i>Gỡ
@@ -411,7 +411,7 @@
                                                 KB)</span>
                                             @if(f.canDelete)
                                             <form action="/tep-dinh-kem/{{ f.id }}/delete" method="POST" class="m-0"
-                                                onsubmit="return confirm('Xóa tệp đính kèm này?');">
+                                                data-confirm="Xóa tệp đính kèm này?">
                                                 <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                                                 <button type="submit" class="btn btn-xs btn-ghost-danger p-0 px-1"
                                                     title="Xóa tệp">
@@ -432,7 +432,7 @@
                                             <i class="ti ti-edit me-1"></i>Sửa
                                         </button>
                                         <form action="/du-an/bao-cao/{{ bc.id }}/delete" method="POST" class="m-0"
-                                            onsubmit="return confirm('Bạn chắc chắn muốn xóa báo cáo này?');">
+                                            data-confirm="Bạn chắc chắn muốn xóa báo cáo này?">
                                             <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                                             <button type="submit" class="btn btn-xs btn-outline-danger">
                                                 <i class="ti ti-trash me-1"></i>Xóa

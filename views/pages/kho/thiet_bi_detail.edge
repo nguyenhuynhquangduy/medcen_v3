@@ -169,7 +169,7 @@
                                 </a>
                                 <span class="badge bg-secondary-lt ms-2">{{ f.loaiFile }}</span>
                             </div>
-                            <form action="/kho/tep-dinh-kem/{{ f.id }}/delete" method="POST" onsubmit="return confirm('Xóa tệp này?')">
+                            <form action="/kho/tep-dinh-kem/{{ f.id }}/delete" method="POST" data-confirm="Xóa tệp này?">
                                 <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                                 <button type="submit" class="btn btn-sm btn-outline-danger"><i class="ti ti-trash"></i></button>
                             </form>

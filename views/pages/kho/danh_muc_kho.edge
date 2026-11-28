@@ -53,7 +53,7 @@
                             @end
                             @if(isAdmin || can('danhmuckho', 'delete'))
                             <form action="/kho/danh-muc/kho/{{ k.id }}/delete" method="POST" class="d-inline"
-                                onsubmit="return confirm('Xóa kho {{ k.tenKho }}?')">
+                                data-confirm="Xóa kho {{ k.tenKho }}?">
                                 <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                                 <button type="submit" class="btn btn-sm btn-outline-danger"><i class="ti ti-trash"></i></button>
                             </form>

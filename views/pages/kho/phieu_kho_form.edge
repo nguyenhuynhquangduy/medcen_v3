@@ -359,11 +359,21 @@
         const khoId = document.getElementById('khoNguonSelect').value;
         const row = rows[idx];
         if (!khoId) {
-            alert('Vui lòng chọn Kho nguồn (Xuất) trước khi chọn Seri!');
+            Swal.fire({
+                icon: 'warning',
+                title: 'Thông báo',
+                text: 'Vui lòng chọn Kho nguồn (Xuất) trước khi chọn Seri!',
+                confirmButtonText: 'Đóng'
+            });
             return;
         }
         if (!row.thietBiId) {
-            alert('Vui lòng chọn Thiết bị trước!');
+            Swal.fire({
+                icon: 'warning',
+                title: 'Thông báo',
+                text: 'Vui lòng chọn Thiết bị trước!',
+                confirmButtonText: 'Đóng'
+            });
             return;
         }
         activePickerIndex = idx;

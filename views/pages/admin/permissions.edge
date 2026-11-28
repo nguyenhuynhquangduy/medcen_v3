@@ -183,7 +183,7 @@
                                 @end
                                 @if(can('phanquyen', 'delete'))
                                 <form action="/admin/permissions/quyens/{{ q.id }}/delete" method="POST" class="d-inline"
-                                    onsubmit="return confirm('Xóa quyền {{ q.tenQuyen }} ({{ q.maQuyen }})? Thao tác này cũng gỡ quyền khỏi các nhóm và user liên quan.');">
+                                    data-confirm="Xóa quyền {{ q.tenQuyen }} ({{ q.maQuyen }})? Thao tác này cũng gỡ quyền khỏi các nhóm và user liên quan.">
                                     <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                                     <button type="submit" class="btn btn-sm btn-outline-danger">
                                         <i class="ti ti-trash"></i>
@@ -258,7 +258,7 @@
                                 @end
                                 @if(can('phanquyen', 'delete') && !nq.isSystem)
                                 <form action="/admin/permissions/nhomquyens/{{ nq.id }}/delete" method="POST" class="d-inline"
-                                    onsubmit="return confirm('Xóa nhóm quyền {{ nq.tenNhom }}? Quyền của các thành viên trong nhóm sẽ được tính lại.');">
+                                    data-confirm="Xóa nhóm quyền {{ nq.tenNhom }}? Quyền của các thành viên trong nhóm sẽ được tính lại.">
                                     <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                                     <button type="submit" class="btn btn-sm btn-outline-danger">
                                         <i class="ti ti-trash"></i>
@@ -709,7 +709,7 @@
             <div class="modal-footer justify-content-between">
                 <button type="submit" formaction="/admin/permissions/users/{{ u.MATK }}/sync-roles"
                     class="btn btn-outline-warning"
-                    onclick="return confirm('Khôi phục toàn bộ quyền của {{ u.username }} theo mặc định các nhóm đang tham gia?');">
+                    data-confirm="Khôi phục toàn bộ quyền của {{ u.username }} theo mặc định các nhóm đang tham gia?">
                     <i class="ti ti-refresh me-1"></i>Khôi phục theo nhóm
                 </button>
                 <div class="d-flex gap-2">

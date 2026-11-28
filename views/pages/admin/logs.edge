@@ -157,7 +157,7 @@
                             <i class="ti ti-download me-1"></i>Tải file log
                         </a>
                         <form action="/admin/logs/clear" method="POST" class="d-inline"
-                              onsubmit="return confirm('Bạn có chắc muốn xóa toàn bộ nội dung trong file {{ selectedFile }}?')">
+                              data-confirm="Bạn có chắc muốn xóa toàn bộ nội dung trong file {{ selectedFile }}?">
                             <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                             <input type="hidden" name="file" value="{{ selectedFile }}">
                             <button type="submit" class="btn btn-outline-danger btn-sm">
