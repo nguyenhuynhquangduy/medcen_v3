@@ -84,14 +84,14 @@
                         <th class="text-end">Thao tác</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody style="font-size: 14px;" >
                     @if(phieuKhos && phieuKhos.length)
                     @each(p in phieuKhos)
                     <tr>
                         <td>
-                            <a href="/kho/phieu-kho/{{ p.id }}" class="fw-bold text-decoration-none">{{ p.maPhieu }}</a>
+                            <a href="/kho/phieu-kho/{{ p.id }}"   style="font-size: 12px;"  class="fw-normal  text-decoration-none">{{ p.maPhieu }}</a>
                         </td>
-                        <td>
+                        <td style="font-size: 14px;" >
                             @if(p.loaiPhieu === 'NHAP_MUA')
                             <span class="badge bg-green-lt">Nhập mua</span>
                             @elseif(p.loaiPhieu === 'XUAT_BAN')
@@ -102,7 +102,7 @@
                             <span class="badge bg-purple-lt">Tồn đầu kỳ</span>
                             @end
                         </td>
-                        <td>{{ moment(p.ngayChungTu).format('DD/MM/YYYY') }}</td>
+                        <td >{{ moment(p.ngayChungTu).format('DD/MM/YYYY') }}</td>
                         <td>{{ p.soHoaDon || '-' }}</td>
                         <td>
                             @if(p.loaiPhieu === 'NHAP_MUA' || p.loaiPhieu === 'TON_DAU_KY')

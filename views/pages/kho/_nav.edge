@@ -37,7 +37,7 @@
                 </a>
             </li>
             @end
-            @if(isAdmin || can('thiebikho', 'read'))
+            @if(isAdmin || can('thietbikho', 'read'))
             <li class="nav-item">
                 <a class="nav-link {{ currentPath && currentPath.startsWith('/kho/thiet-bi') ? 'active' : '' }}" href="/kho/thiet-bi">
                     <i class="ti ti-devices me-1"></i>Thiết bị &amp; Đơn giá
@@ -61,7 +61,7 @@
                 </a>
             </li>
             @end
-            @if(isAdmin || can('baocaoKho', 'read'))
+            @if(isAdmin || can('baocaokho', 'read'))
             <li class="nav-item">
                 <a class="nav-link {{ currentPath && currentPath.startsWith('/kho/bao-cao') ? 'active' : '' }}" href="/kho/bao-cao">
                     <i class="ti ti-file-spreadsheet me-1"></i>Báo cáo &amp; Excel
