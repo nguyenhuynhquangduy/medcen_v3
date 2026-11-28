@@ -91,6 +91,97 @@
     @include('partials/footer')
 
     <script src="/tabler/js/tabler.min.js"></script>
+    <script>
+        (function () {
+            function formatViNumber(raw) {
+                if (raw === null || raw === undefined) return '';
+                var str = String(raw).trim();
+                if (!str || str === '-' || str === '.') return '';
+                var neg = str.startsWith('-');
+                if (neg) str = str.slice(1);
+                var parts = str.split('.');
+                var intPart = parts[0].replace(/\D/g, '');
+                if (!intPart && !parts[1]) return '';
+                if (!intPart) intPart = '0';
+                intPart = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+                var decPart = parts.length > 1 ? parts[1].replace(/\D/g, '') : '';
+                return (neg ? '-' : '') + intPart + (decPart ? ',' + decPart : '');
+            }
+
+            function syncNumberPreview(input) {
+                if (!input || input.type !== 'number' || input.hasAttribute('data-no-format')) return;
+                var anchor = input.closest('.input-group') || input;
+                var parent = anchor.parentElement;
+                if (!parent) return;
+
+                var preview = input._medcenNumPreview;
+                if (!preview || !preview.isConnected) {
+                    var next = anchor.nextElementSibling;
+                    if (next && next.classList && next.classList.contains('medcen-num-preview')) {
+                        preview = next;
+                    } else {
+                        preview = document.createElement('div');
+                        preview.className = 'medcen-num-preview text-muted small mt-1';
+                        preview.style.opacity = '0.72';
+                        preview.style.fontSize = '0.78rem';
+                        preview.style.lineHeight = '1.2';
+                        preview.style.pointerEvents = 'none';
+                        anchor.insertAdjacentElement('afterend', preview);
+                    }
+                    input._medcenNumPreview = preview;
+                }
+
+                var formatted = formatViNumber(input.value);
+                if (formatted) {
+                    preview.textContent = formatted;
+                    preview.style.display = 'block';
+                } else {
+                    preview.textContent = '';
+                    preview.style.display = 'none';
+                }
+            }
+
+            function scanNumberInputs(root) {
+                var scope = root && root.querySelectorAll ? root : document;
+                scope.querySelectorAll('input[type="number"]').forEach(syncNumberPreview);
+            }
+
+            document.addEventListener('input', function (e) {
+                if (e.target && e.target.matches && e.target.matches('input[type="number"]')) {
+                    syncNumberPreview(e.target);
+                }
+            });
+
+            document.addEventListener('change', function (e) {
+                if (e.target && e.target.matches && e.target.matches('input[type="number"]')) {
+                    syncNumberPreview(e.target);
+                }
+            });
+
+            document.addEventListener('DOMContentLoaded', function () {
+                scanNumberInputs(document);
+                if (window.MutationObserver && document.body) {
+                    var observer = new MutationObserver(function (mutations) {
+                        mutations.forEach(function (m) {
+                            m.addedNodes.forEach(function (node) {
+                                if (node.nodeType !== 1) return;
+                                if (node.matches && node.matches('input[type="number"]')) {
+                                    syncNumberPreview(node);
+                                } else if (node.querySelectorAll) {
+                                    scanNumberInputs(node);
+                                }
+                            });
+                        });
+                    });
+                    observer.observe(document.body, { childList: true, subtree: true });
+                }
+            });
+
+            document.addEventListener('htmx:afterSwap', function (e) {
+                scanNumberInputs(e.target || document);
+            });
+        })();
+    </script>
     @stack('js')
 
 </body>

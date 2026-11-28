@@ -22,9 +22,12 @@
             </div>
             <div class="col-auto ms-auto d-flex gap-2">
                 @if(phieu.trangThaiPhieu === 'NHAP_NHAP')
+                @if(isAdmin || can('phieukho', 'update'))
                 <a href="/kho/phieu-kho/{{ phieu.id }}/sua" class="btn btn-outline-primary">
                     <i class="ti ti-edit me-1"></i>Sửa phiếu
                 </a>
+                @end
+                @if(isAdmin || can('phieukho', ['create', 'update']))
                 <form action="/kho/phieu-kho/{{ phieu.id }}/chot" method="POST"
                     onsubmit="return confirm('Xác nhận Chốt phiếu {{ phieu.maPhieu }}? Tồn kho và Số Seri sẽ được cập nhật ngay.')">
                     <input type="hidden" name="_csrf" value="{{ csrfToken }}">
@@ -32,15 +35,20 @@
                         <i class="ti ti-check me-1"></i>Chốt phiếu
                     </button>
                 </form>
+                @end
+                @if(isAdmin || can('phieukho', 'delete'))
                 <form action="/kho/phieu-kho/{{ phieu.id }}/delete" method="POST"
                     onsubmit="return confirm('Xóa vĩnh viễn phiếu nháp này?')">
                     <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                     <button type="submit" class="btn btn-outline-danger"><i class="ti ti-trash"></i></button>
                 </form>
+                @end
                 @elseif(phieu.trangThaiPhieu === 'DA_CHOT')
+                @if(isAdmin || can('phieukho', ['update', 'delete']))
                 <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#cancelTicketModal">
                     <i class="ti ti-rotate-2 me-1"></i>Hủy phiếu (Hoàn tác)
                 </button>
+                @end
                 @end
             </div>
         </div>
@@ -79,6 +87,7 @@
             <div class="card shadow-sm border-0 h-100">
                 <div class="card-header"><h3 class="card-title">Chứng từ đính kèm</h3></div>
                 <div class="card-body">
+                    @if(isAdmin || can('phieukho', ['create', 'update']))
                     <form action="/kho/tep-dinh-kem/PHIEU_KHO/{{ phieu.id }}?_csrf={{ csrfToken }}" method="POST"
                         enctype="multipart/form-data" class="row g-2 mb-3">
                         <div class="col-5">
@@ -98,6 +107,7 @@
                             </button>
                         </div>
                     </form>
+                    @end
 
                     @if(phieu.tepDinhKems && phieu.tepDinhKems.length)
                     <div class="list-group list-group-flush">

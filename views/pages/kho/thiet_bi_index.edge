@@ -8,11 +8,13 @@
             <div class="col">
                 <h2 class="page-title">Danh Mục Thiết Bị &amp; Đơn Giá Mặc Định</h2>
             </div>
+            @if(isAdmin || can('thiebikho', 'create'))
             <div class="col-auto ms-auto">
                 <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createTbModal">
                     <i class="ti ti-plus me-1"></i>Thêm Thiết bị mới
                 </button>
             </div>
+            @end
         </div>
     </div>
 
@@ -72,11 +74,13 @@
                             <a href="/kho/thiet-bi/{{ tb.id }}" class="btn btn-sm btn-outline-primary">
                                 <i class="ti ti-eye me-1"></i>Chi tiết &amp; Giá
                             </a>
+                            @if(isAdmin || can('thiebikho', 'delete'))
                             <form action="/kho/thiet-bi/{{ tb.id }}/delete" method="POST" class="d-inline"
                                 onsubmit="return confirm('Xóa thiết bị {{ tb.tenTB }}?')">
                                 <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                                 <button type="submit" class="btn btn-sm btn-outline-danger"><i class="ti ti-trash"></i></button>
                             </form>
+                            @end
                         </td>
                     </tr>
                     @end

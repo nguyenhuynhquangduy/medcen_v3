@@ -8,11 +8,13 @@
             <div class="col">
                 <h2 class="page-title">Danh Mục Nhà Cung Cấp</h2>
             </div>
+            @if(isAdmin || can('danhmuckho', 'create'))
             <div class="col-auto ms-auto">
                 <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createNccModal">
                     <i class="ti ti-plus me-1"></i>Thêm NCC mới
                 </button>
             </div>
+            @end
         </div>
     </div>
 
@@ -39,15 +41,19 @@
                         <td>{{ n.soDienThoai || '-' }}</td>
                         <td>{{ n.diaChi || '-' }}</td>
                         <td class="text-end">
+                            @if(isAdmin || can('danhmuckho', 'update'))
                             <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal"
                                 data-bs-target="#editNccModal{{ n.id }}">
                                 <i class="ti ti-edit"></i> Sửa
                             </button>
+                            @end
+                            @if(isAdmin || can('danhmuckho', 'delete'))
                             <form action="/kho/danh-muc/nha-cung-cap/{{ n.id }}/delete" method="POST" class="d-inline"
                                 onsubmit="return confirm('Xóa NCC {{ n.tenNCC }}?')">
                                 <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                                 <button type="submit" class="btn btn-sm btn-outline-danger"><i class="ti ti-trash"></i></button>
                             </form>
+                            @end
                         </td>
                     </tr>
 

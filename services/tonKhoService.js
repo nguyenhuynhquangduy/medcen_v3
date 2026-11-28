@@ -109,8 +109,48 @@ async function getBaoCaoNhapXuatTon({ tuNgay, denNgay, khoId = '' } = {}) {
         ]
     });
 
+    // Tính giá nhập bình quân & map giá nhập theo (phieuKhoId, thietBiId) để tính tiền vốn chính xác
+    const importPriceByPhieuItem = new Map();
+    const importStatsByEquip = new Map();
+    const xuatPhieuIdsInPeriod = new Set();
+
+    for (const ct of chiTiets) {
+        const p = ct.phieuKho;
+        const qty = Number(ct.soLuong || 0);
+        const donGia = Number(ct.donGia || 0);
+        const thanhTien = Number(ct.thanhTien || 0) || qty * donGia;
+
+        if (p.loaiPhieu === 'TON_DAU_KY' || p.loaiPhieu === 'NHAP_MUA') {
+            importPriceByPhieuItem.set(`${p.id}:${ct.thietBiId}`, qty > 0 ? thanhTien / qty : donGia);
+            const stat = importStatsByEquip.get(ct.thietBiId) || { qty: 0, amount: 0 };
+            stat.qty += qty;
+            stat.amount += thanhTien;
+            importStatsByEquip.set(ct.thietBiId, stat);
+        } else if (p.loaiPhieu === 'XUAT_BAN' && p.ngayChungTu >= startDate && p.ngayChungTu <= endDate) {
+            if (!targetKhoId || p.khoNguonId === targetKhoId) {
+                xuatPhieuIdsInPeriod.add(p.id);
+            }
+        }
+    }
+
+    // Lấy giá vốn từng số Seri đã xuất trong kỳ (nếu thiết bị quản lý theo Seri)
+    const seriCostByPhieuEquip = new Map();
+    if (xuatPhieuIdsInPeriod.size > 0) {
+        const exportedSeris = await ThietBiSeri.findAll({
+            where: { phieuXuatId: { [Op.in]: Array.from(xuatPhieuIdsInPeriod) } },
+            attributes: ['phieuXuatId', 'thietBiId', 'phieuNhapId']
+        });
+        for (const s of exportedSeris) {
+            const key = `${s.phieuXuatId}:${s.thietBiId}`;
+            if (!seriCostByPhieuEquip.has(key)) seriCostByPhieuEquip.set(key, []);
+            seriCostByPhieuEquip.get(key).push(s.phieuNhapId);
+        }
+    }
+
+    const thietBiMap = new Map();
     const map = new Map();
     for (const tb of thietBis) {
+        thietBiMap.set(tb.id, tb);
         map.set(tb.id, {
             thietBiId: tb.id,
             maTB: tb.maTB,
@@ -118,29 +158,76 @@ async function getBaoCaoNhapXuatTon({ tuNgay, denNgay, khoId = '' } = {}) {
             donViTinh: tb.donViTinh,
             tonDau: 0,
             nhapTrongKy: 0,
+            tienNhapTrongKy: 0,
             xuatTrongKy: 0,
+            tienVonXuatTrongKy: 0,
+            tienBanXuatTrongKy: 0,
             tonCuoi: 0
         });
     }
+
+    const getAvgCost = (thietBiId) => {
+        const stat = importStatsByEquip.get(thietBiId);
+        if (stat && stat.qty > 0 && stat.amount > 0) {
+            return stat.amount / stat.qty;
+        }
+        const tb = thietBiMap.get(thietBiId);
+        return tb ? Number(tb.donGiaNhapMacDinh || 0) : 0;
+    };
 
     for (const ct of chiTiets) {
         const row = map.get(ct.thietBiId);
         if (!row) continue;
         const p = ct.phieuKho;
-        const qty = ct.soLuong || 0;
+        const qty = Number(ct.soLuong || 0);
+        const donGia = Number(ct.donGia || 0);
+        const thanhTien = Number(ct.thanhTien || 0) || qty * donGia;
         const inPeriod = p.ngayChungTu >= startDate && p.ngayChungTu <= endDate;
 
         let deltaIn = 0;
         let deltaOut = 0;
+        let amountIn = 0;
+        let amountCostOut = 0;
+        let amountSaleOut = 0;
 
         if (p.loaiPhieu === 'TON_DAU_KY' || p.loaiPhieu === 'NHAP_MUA') {
-            if (!targetKhoId || p.khoDichId === targetKhoId) deltaIn = qty;
+            if (!targetKhoId || p.khoDichId === targetKhoId) {
+                deltaIn = qty;
+                amountIn = thanhTien;
+            }
         } else if (p.loaiPhieu === 'XUAT_BAN') {
-            if (!targetKhoId || p.khoNguonId === targetKhoId) deltaOut = qty;
+            if (!targetKhoId || p.khoNguonId === targetKhoId) {
+                deltaOut = qty;
+                amountSaleOut = thanhTien;
+                if (inPeriod) {
+                    const avgCost = getAvgCost(ct.thietBiId);
+                    const seriNhapIds = seriCostByPhieuEquip.get(`${p.id}:${ct.thietBiId}`);
+                    if (seriNhapIds && seriNhapIds.length > 0) {
+                        for (const phieuNhapId of seriNhapIds) {
+                            const unitCost = phieuNhapId
+                                ? importPriceByPhieuItem.get(`${phieuNhapId}:${ct.thietBiId}`)
+                                : undefined;
+                            amountCostOut += unitCost !== undefined ? unitCost : avgCost;
+                        }
+                        if (seriNhapIds.length < qty) {
+                            amountCostOut += (qty - seriNhapIds.length) * avgCost;
+                        }
+                    } else {
+                        amountCostOut = qty * avgCost;
+                    }
+                }
+            }
         } else if (p.loaiPhieu === 'CHUYEN_KHO') {
             if (targetKhoId) {
-                if (p.khoDichId === targetKhoId) deltaIn = qty;
-                if (p.khoNguonId === targetKhoId) deltaOut = qty;
+                const avgCost = getAvgCost(ct.thietBiId);
+                if (p.khoDichId === targetKhoId) {
+                    deltaIn = qty;
+                    amountIn = thanhTien > 0 ? thanhTien : qty * avgCost;
+                }
+                if (p.khoNguonId === targetKhoId) {
+                    deltaOut = qty;
+                    amountCostOut = thanhTien > 0 ? thanhTien : qty * avgCost;
+                }
             }
             // Nếu xem toàn hệ thống (không lọc kho), chuyển kho nội bộ không làm thay đổi tổng tồn
         }
@@ -149,28 +236,48 @@ async function getBaoCaoNhapXuatTon({ tuNgay, denNgay, khoId = '' } = {}) {
             row.tonDau += deltaIn - deltaOut;
         } else if (inPeriod) {
             row.nhapTrongKy += deltaIn;
+            row.tienNhapTrongKy += Math.round(amountIn);
             row.xuatTrongKy += deltaOut;
+            row.tienVonXuatTrongKy += Math.round(amountCostOut);
+            row.tienBanXuatTrongKy += Math.round(amountSaleOut);
         }
     }
 
     const rows = [];
+    const totals = {
+        tonDau: 0,
+        nhapTrongKy: 0,
+        tienNhapTrongKy: 0,
+        xuatTrongKy: 0,
+        tienVonXuatTrongKy: 0,
+        tienBanXuatTrongKy: 0,
+        tonCuoi: 0
+    };
+
     for (const r of map.values()) {
         r.tonCuoi = r.tonDau + r.nhapTrongKy - r.xuatTrongKy;
         if (r.tonDau !== 0 || r.nhapTrongKy !== 0 || r.xuatTrongKy !== 0 || r.tonCuoi !== 0) {
             rows.push(r);
+            totals.tonDau += r.tonDau;
+            totals.nhapTrongKy += r.nhapTrongKy;
+            totals.tienNhapTrongKy += r.tienNhapTrongKy;
+            totals.xuatTrongKy += r.xuatTrongKy;
+            totals.tienVonXuatTrongKy += r.tienVonXuatTrongKy;
+            totals.tienBanXuatTrongKy += r.tienBanXuatTrongKy;
+            totals.tonCuoi += r.tonCuoi;
         }
     }
 
-    return { startDate, endDate, rows };
+    return { startDate, endDate, rows, totals };
 }
 
 async function exportNhapXuatTonExcel({ tuNgay, denNgay, khoId = '' } = {}) {
-    const { startDate, endDate, rows } = await getBaoCaoNhapXuatTon({ tuNgay, denNgay, khoId });
+    const { startDate, endDate, rows, totals } = await getBaoCaoNhapXuatTon({ tuNgay, denNgay, khoId });
 
     const workbook = new ExcelJS.Workbook();
     const sheet = workbook.addWorksheet('Nhap Xuat Ton');
 
-    sheet.mergeCells('A1:H1');
+    sheet.mergeCells('A1:K1');
     sheet.getCell('A1').value = `BÁO CÁO TỔNG HỢP NHẬP - XUẤT - TỒN (${moment(startDate).format('DD/MM/YYYY')} - ${moment(endDate).format('DD/MM/YYYY')})`;
     sheet.getCell('A1').font = { bold: true, size: 14 };
     sheet.getCell('A1').alignment = { horizontal: 'center' };
@@ -182,14 +289,17 @@ async function exportNhapXuatTonExcel({ tuNgay, denNgay, khoId = '' } = {}) {
         'Tên thiết bị',
         'ĐVT',
         'Tồn đầu kỳ',
-        'Nhập trong kỳ',
-        'Xuất trong kỳ',
+        'SL Nhập',
+        'Tiền nhập (VNĐ)',
+        'SL Xuất',
+        'Tiền vốn xuất (VNĐ)',
+        'Tiền bán xuất (VNĐ)',
         'Tồn cuối kỳ'
     ]);
     headerRow.eachCell((cell) => {
         cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
         cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0B5718' } };
-        cell.alignment = { horizontal: 'center', vertical: 'middle' };
+        cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
         cell.border = {
             top: { style: 'thin' },
             left: { style: 'thin' },
@@ -206,7 +316,10 @@ async function exportNhapXuatTonExcel({ tuNgay, denNgay, khoId = '' } = {}) {
             r.donViTinh,
             r.tonDau,
             r.nhapTrongKy,
+            r.tienNhapTrongKy,
             r.xuatTrongKy,
+            r.tienVonXuatTrongKy,
+            r.tienBanXuatTrongKy,
             r.tonCuoi
         ]);
         row.eachCell((cell, colNumber) => {
@@ -220,15 +333,43 @@ async function exportNhapXuatTonExcel({ tuNgay, denNgay, khoId = '' } = {}) {
         });
     });
 
+    const totalRow = sheet.addRow([
+        '',
+        '',
+        'TỔNG CỘNG',
+        '',
+        totals.tonDau,
+        totals.nhapTrongKy,
+        totals.tienNhapTrongKy,
+        totals.xuatTrongKy,
+        totals.tienVonXuatTrongKy,
+        totals.tienBanXuatTrongKy,
+        totals.tonCuoi
+    ]);
+    totalRow.eachCell((cell, colNumber) => {
+        cell.font = { bold: true };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+        cell.border = {
+            top: { style: 'thin' },
+            left: { style: 'thin' },
+            bottom: { style: 'double' },
+            right: { style: 'thin' }
+        };
+        if (colNumber >= 5) cell.numFmt = '#,##0';
+    });
+
     sheet.columns = [
         { width: 6 },
         { width: 16 },
-        { width: 36 },
+        { width: 34 },
         { width: 10 },
-        { width: 14 },
-        { width: 14 },
-        { width: 14 },
-        { width: 14 }
+        { width: 13 },
+        { width: 12 },
+        { width: 18 },
+        { width: 12 },
+        { width: 20 },
+        { width: 20 },
+        { width: 13 }
     ];
 
     return workbook.xlsx.writeBuffer();

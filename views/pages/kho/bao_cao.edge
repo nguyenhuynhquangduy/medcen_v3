@@ -52,6 +52,41 @@
         </div>
     </div>
 
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <div class="subheader">Tổng tiền nhập trong kỳ</div>
+                    <div class="h2 mb-0 text-success">{{ Number((report.totals && report.totals.tienNhapTrongKy) || 0).toLocaleString('vi-VN') }} đ</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <div class="subheader">Tổng tiền vốn xuất</div>
+                    <div class="h2 mb-0 text-warning">{{ Number((report.totals && report.totals.tienVonXuatTrongKy) || 0).toLocaleString('vi-VN') }} đ</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <div class="subheader">Tổng tiền bán xuất</div>
+                    <div class="h2 mb-0 text-primary">{{ Number((report.totals && report.totals.tienBanXuatTrongKy) || 0).toLocaleString('vi-VN') }} đ</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <div class="subheader">Chênh lệch (Bán - Vốn)</div>
+                    <div class="h2 mb-0">{{ Number(((report.totals && report.totals.tienBanXuatTrongKy) || 0) - ((report.totals && report.totals.tienVonXuatTrongKy) || 0)).toLocaleString('vi-VN') }} đ</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="card shadow-sm border-0">
         <div class="card-header">
             <h3 class="card-title">
@@ -67,8 +102,11 @@
                         <th>Tên Thiết bị</th>
                         <th>ĐVT</th>
                         <th class="text-end">Tồn đầu kỳ</th>
-                        <th class="text-end">Nhập trong kỳ</th>
-                        <th class="text-end">Xuất trong kỳ</th>
+                        <th class="text-end">SL Nhập</th>
+                        <th class="text-end">Tiền nhập</th>
+                        <th class="text-end">SL Xuất</th>
+                        <th class="text-end">Tiền vốn xuất</th>
+                        <th class="text-end">Tiền bán xuất</th>
                         <th class="text-end">Tồn cuối kỳ</th>
                     </tr>
                 </thead>
@@ -80,18 +118,35 @@
                         <td><code>{{ r.maTB }}</code></td>
                         <td class="fw-medium">{{ r.tenTB }}</td>
                         <td>{{ r.donViTinh }}</td>
-                        <td class="text-end">{{ r.tonDau }}</td>
-                        <td class="text-end text-success fw-semibold">+{{ r.nhapTrongKy }}</td>
-                        <td class="text-end text-danger fw-semibold">-{{ r.xuatTrongKy }}</td>
-                        <td class="text-end fw-bold">{{ r.tonCuoi }}</td>
+                        <td class="text-end">{{ Number(r.tonDau || 0).toLocaleString('vi-VN') }}</td>
+                        <td class="text-end text-success fw-semibold">+{{ Number(r.nhapTrongKy || 0).toLocaleString('vi-VN') }}</td>
+                        <td class="text-end text-success">{{ Number(r.tienNhapTrongKy || 0).toLocaleString('vi-VN') }} đ</td>
+                        <td class="text-end text-danger fw-semibold">-{{ Number(r.xuatTrongKy || 0).toLocaleString('vi-VN') }}</td>
+                        <td class="text-end text-warning">{{ Number(r.tienVonXuatTrongKy || 0).toLocaleString('vi-VN') }} đ</td>
+                        <td class="text-end text-primary fw-semibold">{{ Number(r.tienBanXuatTrongKy || 0).toLocaleString('vi-VN') }} đ</td>
+                        <td class="text-end fw-bold">{{ Number(r.tonCuoi || 0).toLocaleString('vi-VN') }}</td>
                     </tr>
                     @end
                     @else
                     <tr>
-                        <td colspan="8" class="text-center text-muted py-4">Không có phát sinh trong khoảng thời gian này.</td>
+                        <td colspan="11" class="text-center text-muted py-4">Không có phát sinh trong khoảng thời gian này.</td>
                     </tr>
                     @end
                 </tbody>
+                @if(report.rows && report.rows.length && report.totals)
+                <tfoot>
+                    <tr class="table-light fw-bold">
+                        <td colspan="4" class="text-end">TỔNG CỘNG:</td>
+                        <td class="text-end">{{ Number(report.totals.tonDau || 0).toLocaleString('vi-VN') }}</td>
+                        <td class="text-end text-success">+{{ Number(report.totals.nhapTrongKy || 0).toLocaleString('vi-VN') }}</td>
+                        <td class="text-end text-success">{{ Number(report.totals.tienNhapTrongKy || 0).toLocaleString('vi-VN') }} đ</td>
+                        <td class="text-end text-danger">-{{ Number(report.totals.xuatTrongKy || 0).toLocaleString('vi-VN') }}</td>
+                        <td class="text-end text-warning">{{ Number(report.totals.tienVonXuatTrongKy || 0).toLocaleString('vi-VN') }} đ</td>
+                        <td class="text-end text-primary">{{ Number(report.totals.tienBanXuatTrongKy || 0).toLocaleString('vi-VN') }} đ</td>
+                        <td class="text-end">{{ Number(report.totals.tonCuoi || 0).toLocaleString('vi-VN') }}</td>
+                    </tr>
+                </tfoot>
+                @end
             </table>
         </div>
     </div>
