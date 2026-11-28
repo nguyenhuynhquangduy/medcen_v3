@@ -90,7 +90,7 @@
                     <select name="mapb" class="form-select">
                         <option value="">-- Tất cả phòng ban --</option>
                         @each(dept in departments)
-                        <option value="{{ dept.MAPB }}" {{ filters.mapb === dept.MAPB ? 'selected' : '' }}>
+                        <option value="{{ dept.MAPB }}" {{ filters.mapb===dept.MAPB ? 'selected' : '' }}>
                             {{ dept.tenPhongBan }} ({{ dept.MAPB }})
                         </option>
                         @end
@@ -101,7 +101,7 @@
                     <select name="status" class="form-select">
                         <option value="">-- Tất cả trạng thái --</option>
                         @each(opt in statusOptions)
-                        <option value="{{ opt.value }}" {{ filters.status === opt.value ? 'selected' : '' }}>
+                        <option value="{{ opt.value }}" {{ filters.status===opt.value ? 'selected' : '' }}>
                             {{ opt.label }}
                         </option>
                         @end
@@ -199,20 +199,18 @@
                                 @if(item.isLocked || item.failedLoginAttempts > 0)
                                 <form action="/admin/users/{{ item.MATK }}/unlock" method="POST" class="d-inline">
                                     <input type="hidden" name="_csrf" value="{{ csrfToken }}">
-                                    <button type="submit" class="btn btn-sm btn-outline-success" title="Mở khóa đăng nhập">
+                                    <button type="submit" class="btn btn-sm btn-outline-success"
+                                        title="Mở khóa đăng nhập">
                                         <i class="ti ti-lock-open"></i>
                                     </button>
                                 </form>
                                 @end
+                                @if(item && item.username !== "root")
                                 <button type="button" class="btn btn-sm btn-outline-primary btn-edit-user"
-                                    data-bs-toggle="modal" data-bs-target="#editUserModal"
-                                    data-matk="{{ item.MATK }}"
-                                    data-username="{{ item.username }}"
-                                    data-fullname="{{ item.fullname || '' }}"
-                                    data-email="{{ item.email || '' }}"
-                                    data-phone="{{ item.phone || '' }}"
-                                    data-address="{{ item.address || '' }}"
-                                    data-mapb="{{ item.MAPB || '' }}"
+                                    data-bs-toggle="modal" data-bs-target="#editUserModal" data-matk="{{ item.MATK }}"
+                                    data-username="{{ item.username }}" data-fullname="{{ item.fullname || '' }}"
+                                    data-email="{{ item.email || '' }}" data-phone="{{ item.phone || '' }}"
+                                    data-address="{{ item.address || '' }}" data-mapb="{{ item.MAPB || '' }}"
                                     data-chucvu="{{ item.chucVu || 'Nhân viên' }}"
                                     data-status="{{ item.status || 'active' }}"
                                     data-admin="{{ (item.admin === 1 || item.admin === true) ? '1' : '0' }}"
@@ -221,12 +219,11 @@
                                 </button>
                                 @if(user && Number(user.MATK) !== Number(item.MATK))
                                 <button type="button" class="btn btn-sm btn-outline-danger btn-delete-user"
-                                    data-bs-toggle="modal" data-bs-target="#deleteUserModal"
-                                    data-matk="{{ item.MATK }}"
-                                    data-username="{{ item.username }}"
-                                    title="Xóa tài khoản">
+                                    data-bs-toggle="modal" data-bs-target="#deleteUserModal" data-matk="{{ item.MATK }}"
+                                    data-username="{{ item.username }}" title="Xóa tài khoản">
                                     <i class="ti ti-trash me-1"></i>Xóa
                                 </button>
+                                @end
                                 @end
                             </div>
                         </td>
@@ -253,11 +250,13 @@
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label required">Tên đăng nhập (username)</label>
-                            <input type="text" name="username" class="form-control" required placeholder="Nhập username...">
+                            <input type="text" name="username" class="form-control" required
+                                placeholder="Nhập username...">
                         </div>
                         <div class="col-md-6">
                             <label class="form-label required">Mật khẩu (password)</label>
-                            <input type="password" name="password" class="form-control" required placeholder="Nhập mật khẩu...">
+                            <input type="password" name="password" class="form-control" required
+                                placeholder="Nhập mật khẩu...">
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Họ và tên</label>
@@ -291,13 +290,14 @@
                         </div>
                         <div class="col-md-4">
                             <label class="form-label">Chức vụ</label>
-                            <input type="text" name="chucVu" class="form-control" value="Nhân viên" placeholder="Mặc định: Nhân viên">
+                            <input type="text" name="chucVu" class="form-control" value="Nhân viên"
+                                placeholder="Mặc định: Nhân viên">
                         </div>
                         <div class="col-md-4">
                             <label class="form-label">Trạng thái</label>
                             <select name="status" class="form-select">
                                 @each(opt in statusOptions)
-                                <option value="{{ opt.value }}" {{ opt.value === 'active' ? 'selected' : '' }}>
+                                <option value="{{ opt.value }}" {{ opt.value==='active' ? 'selected' : '' }}>
                                     {{ opt.label }}
                                 </option>
                                 @end

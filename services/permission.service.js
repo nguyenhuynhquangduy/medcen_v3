@@ -3,6 +3,10 @@ const db = require('../db/models');
 /**
  * Tính lại bảng quyết định `taikhoan_quyen` cho một tài khoản từ các nhóm quyền đang tham gia (OR logic).
  * Nếu tài khoản không còn nhóm nào có quyền, các dòng quyền tương ứng sẽ được xóa.
+ * syncUserPermissionsFromGroups: tự động gộp quyền cao nhất (OR trên 4 cờ C-R-U-D) từ tất cả nhóm user đang tham gia xuống bảng taikhoan_quyen.
+ * updateUserRoles: cập nhật nhóm quyền của user (taikhoan_nhomquyen) và đồng bộ xuống taikhoan_quyen.
+ * syncRoleMembers: đồng bộ quyền của nhóm xuống toàn bộ thành viên trong nhóm.
+ * updateUserDirectPermissions: lưu chỉnh sửa CRUD chi tiết trực tiếp cho từng user.
  */
 async function syncUserPermissionsFromGroups(matk, options = {}) {
     const transaction = options.transaction || null;

@@ -2,6 +2,9 @@ const { Op } = require('sequelize');
 const db = require('../db/models');
 const permissionService = require('../services/permission.service');
 
+// Tab 1 — Danh mục Quyền (quyen): Tìm kiếm, Tạo, Sửa, Xóa quyền.
+// Tab 2 — Nhóm quyền (nhomquyen): Tìm kiếm, Tạo, Sửa, Xóa nhóm (chặn xóa nhóm isSystem: true), và cấu hình ma trận thêm/xóa/chọn CRUD từng quyền cho nhóm (kèm tùy chọn đồng bộ ngay xuống thành viên).
+// Tab 3 — Phân quyền Người dùng: Tìm kiếm tài khoản, Gán nhiều nhóm quyền cho user, Chỉnh CRUD chi tiết từng quyền của user, và nút Khôi phục theo nhóm.
 function trimOrNull(value) {
     if (value === undefined || value === null) return null;
     const trimmed = String(value).trim();
@@ -19,17 +22,21 @@ function redirectTab(res, tab = 'quyen') {
 }
 
 /**
- * Parse ma trận quyền từ form body dạng `perms[quyenId][coTheTao|coTheXem|coTheSua|coTheXoa]`.
+ * Parse ma trận quyền từ form body dạng `perms[q_<quyenId>][coTheTao|coTheXem|coTheSua|coTheXoa]`.
+ * Dùng tiền tố `q_` để tránh `qs` tự chuyển object key số thành sparse array (lệch index 0-based).
  */
 function parsePermissionMatrix(bodyPerms) {
     if (!bodyPerms || typeof bodyPerms !== 'object') return [];
-    return Object.entries(bodyPerms).map(([quyenId, flags]) => ({
-        quyenId: Number.parseInt(quyenId, 10),
-        coTheTao: isChecked(flags?.coTheTao),
-        coTheXem: isChecked(flags?.coTheXem),
-        coTheSua: isChecked(flags?.coTheSua),
-        coTheXoa: isChecked(flags?.coTheXoa)
-    })).filter(item => Number.isInteger(item.quyenId) && item.quyenId > 0);
+    return Object.entries(bodyPerms).map(([rawKey, flags]) => {
+        const cleanId = String(rawKey).replace(/^q_/, '');
+        return {
+            quyenId: Number.parseInt(cleanId, 10),
+            coTheTao: isChecked(flags?.coTheTao),
+            coTheXem: isChecked(flags?.coTheXem),
+            coTheSua: isChecked(flags?.coTheSua),
+            coTheXoa: isChecked(flags?.coTheXoa)
+        };
+    }).filter(item => Number.isInteger(item.quyenId) && item.quyenId > 0);
 }
 
 /**

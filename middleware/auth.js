@@ -126,7 +126,7 @@ function requirePermission(maQuyen, actions = 'read') {
             return res.status(403).json({ success: false, message: 'Bạn không có quyền thực hiện thao tác này.' });
         }
         req.flash('error', 'Bạn không có quyền truy cập chức năng này.');
-        return res.redirect('/profile');
+        return res.redirect(req.get('Referrer') || '/');
     };
 }
 
