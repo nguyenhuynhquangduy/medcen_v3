@@ -144,12 +144,13 @@
 
                             @if(p.isOverdue)
                             <span class="badge bg-danger text-white ms-1">Quá hạn</span>
+                            @elseif(p.isDueToday)
+                            <span class="badge bg-warning text-dark ms-1">Đến hạn</span>
                             @end
                         </td>
                         <td class="text-nowrap">
                             @if(p.hanChot)
-                            <span class="{{ p.isOverdue ? 'text-danger fw-bold' : '' }}">
-                                {{ moment(p.hanChot).format('DD/MM/YYYY') }}
+                            <span class="{{ p.isOverdue ? 'text-danger fw-bold' : (p.isDueToday ? 'text-warning fw-bold' : '') }}"> {{ moment(p.hanChot).format('DD/MM/YYYY') }}
                             </span>
                             @else
                             <span class="text-muted">--</span>
