@@ -2,22 +2,25 @@
   "development": {
     "username": "root",
     "password": null,
-    "database": "medcen_v2",
+    "database": "medcen_v3",
     "host": "127.0.0.1",
+    "timezone": "+07:00",
     "dialect": "mysql",
     "logging": false
   },
   "test": {
     "username": "root",
     "password": null,
-    "database": "database_test",
+    "database": "medcen_v3",
     "host": "127.0.0.1",
+    "timezone": "+07:00",
     "dialect": "mysql"
   },
   "production": {
     "username": "root",
     "password": null,
-    "database": "medcen_v2",
+    "database": "medcen_v3",
+    "timezone": "+07:00",
     "host": "127.0.0.1",
     "dialect": "mysql",
     "logging": false

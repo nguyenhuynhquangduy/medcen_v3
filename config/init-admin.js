@@ -2,7 +2,7 @@
 const bcrypt = require('bcryptjs');
 const db = require('../db/models/index');
 
-const envpassword = process.env.PASS_ROOT || '123456';
+const envpassword = process.env.PASS_ROOT || 'Duy@L0cal';
 
 async function initAdminAccount() {
     try {
