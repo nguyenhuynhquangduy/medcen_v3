@@ -60,6 +60,8 @@
 
                     @if(project.isOverdue)
                     <span class="badge bg-danger text-white">QUÁ HẠN</span>
+                    @elseif(project.isDueToday)
+                    <span class="badge bg-warning text-dark">ĐẾN HẠN</span>
                     @end
                 </div>
                 <h2 class="page-title">{{ project.tenDuAn }}</h2>
@@ -135,7 +137,7 @@
                             }}</dd>
 
                         <dt class="col-5 text-muted">Hạn chót:</dt>
-                        <dd class="col-7 {{ project.isOverdue ? 'text-danger fw-bold' : '' }}">
+                        <dd class="col-7 {{ project.isOverdue ? 'text-danger fw-bold' : (project.isDueToday ? 'text-warning fw-bold' : '') }}">
                             {{ project.hanChot ? moment(project.hanChot).format('DD/MM/YYYY') : '--' }}
                         </dd>
 

@@ -12,11 +12,32 @@ class AppError extends Error {
     }
 }
 
-function isOverdue(hanChot, trangThai) {
+function toLocalDateKey(dateValue) {
+    const d = new Date(dateValue);
+    if (Number.isNaN(d.getTime())) return null;
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+}
+
+function getDeadlineStatus(hanChot, trangThai) {
     if (!hanChot || CLOSED_PROJECT_STATUSES.includes(trangThai)) {
-        return false;
+        return { isDueToday: false, isOverdue: false };
     }
-    return new Date() > new Date(hanChot);
+    const deadlineKey = toLocalDateKey(hanChot);
+    const todayKey = toLocalDateKey(new Date());
+    if (!deadlineKey || !todayKey) {
+        return { isDueToday: false, isOverdue: false };
+    }
+    return {
+        isDueToday: todayKey === deadlineKey,
+        isOverdue: todayKey > deadlineKey
+    };
+}
+
+function isOverdue(hanChot, trangThai) {
+    return getDeadlineStatus(hanChot, trangThai).isOverdue;
 }
 
 function serializeLogData(data) {
@@ -115,9 +136,12 @@ async function listProjects({ userId, isManager, q = '', trangThai = '' }) {
         const pendingReviewCount = activeMembers.filter(m => m.trangThaiCaNhan === 'PENDING_REVIEW').length;
         const myMembership = activeMembers.find(m => Number(m.nguoiDungId) === Number(userId)) || null;
 
+        const deadlineStatus = getDeadlineStatus(item.hanChot, item.trangThai);
+
         return {
             ...item,
-            isOverdue: isOverdue(item.hanChot, item.trangThai),
+            isOverdue: deadlineStatus.isOverdue,
+            isDueToday: deadlineStatus.isDueToday,
             totalMembers,
             avgProgress,
             completedCount,
@@ -242,12 +266,15 @@ async function getProjectDetail({ duAnId, userId, isManager }) {
         canDelete: Boolean(!projectClosed && Number(f.nguoiTaiLenId) === Number(userId))
     }));
 
+    const deadlineStatus = getDeadlineStatus(data.hanChot, data.trangThai);
+
     return {
         project: {
             ...data,
             baoCaos,
             tepDinhKems: projectAttachments,
-            isOverdue: isOverdue(data.hanChot, data.trangThai),
+            isOverdue: deadlineStatus.isOverdue,
+            isDueToday: deadlineStatus.isDueToday,
             isClosed: projectClosed,
             activeMembers,
             inactiveMembers: (data.thanhViens || []).filter(m => !m.isActive),
