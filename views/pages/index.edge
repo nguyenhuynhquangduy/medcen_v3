@@ -359,8 +359,7 @@
 
         <!-- Flash Error Messages -->
         @if(errorMessages && errorMessages.length)
-        <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center mb-3 py-2 px-3"
-            role="alert">
+        <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center mb-3 py-2 px-3" role="alert">
             <i class="fas fa-exclamation-circle me-2 fs-5"></i>
             <div class="flex-grow-1">
                 @each(msg in errorMessages)
@@ -373,8 +372,7 @@
 
         <!-- Flash Success Messages -->
         @if(successMessages && successMessages.length)
-        <div class="alert alert-success alert-dismissible fade show d-flex align-items-center mb-3 py-2 px-3"
-            role="alert">
+        <div class="alert alert-success alert-dismissible fade show d-flex align-items-center mb-3 py-2 px-3" role="alert">
             <i class="fas fa-check-circle me-2 fs-5"></i>
             <div class="flex-grow-1">
                 @each(msg in successMessages)
@@ -392,8 +390,7 @@
             <div class="form-floating-custom">
                 <div class="input-group">
                     <span class="input-group-text"><i class="fas fa-user"></i></span>
-                    <input type="text" class="form-control" id="username" name="username"
-                        placeholder="Tên đăng nhập (Username)" required autofocus />
+                    <input type="text" class="form-control" id="username" name="username" placeholder="Tên đăng nhập (Username)" required autofocus />
                 </div>
             </div>
 
@@ -401,8 +398,7 @@
             <div class="form-floating-custom">
                 <div class="input-group">
                     <span class="input-group-text"><i class="fas fa-lock"></i></span>
-                    <input type="password" class="form-control password with-toggle" id="password" name="password"
-                        placeholder="Mật khẩu (Password)" required />
+                    <input type="password" class="form-control password with-toggle" id="password" name="password" placeholder="Mật khẩu (Password)" required />
                     <span class="input-group-text toggle-password" title="Hiển thị / Ẩn mật khẩu">
                         <i class="fas fa-eye"></i>
                     </span>
@@ -441,8 +437,7 @@
 </section>
 
 <!-- Forgot Password Modal -->
-<div class="modal fade" id="forgotPasswordModal" tabindex="-1" aria-labelledby="forgotPasswordModalLabel"
-    aria-hidden="true">
+<div class="modal fade" id="forgotPasswordModal" tabindex="-1" aria-labelledby="forgotPasswordModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header border-0 pb-0">
@@ -524,7 +519,12 @@
                 const modal = new bootstrap.Modal(modalEl);
                 modal.show();
             } else {
-                alert('Vui lòng liên hệ Quản trị viên (Mr. Duy - nguyenhuynhquangduy@gmail.com) để được hỗ trợ cấp lại mật khẩu.');
+                Swal.fire({
+                    icon: 'info',
+                    title: 'Thông báo',
+                    text: 'Vui lòng liên hệ Quản trị viên (Mr. Duy - nguyenhuynhquangduy@gmail.com) để được hỗ trợ cấp lại mật khẩu.',
+                    confirmButtonText: 'Đóng'
+                });
             }
         });
 

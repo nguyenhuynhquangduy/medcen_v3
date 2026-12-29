@@ -122,8 +122,7 @@
             <form action="/admin/permissions" method="GET" class="row g-2 align-items-center">
                 <input type="hidden" name="tab" value="{{ activeTab }}">
                 <div class="col-md-10">
-                    <input type="text" name="q" class="form-control" value="{{ search }}"
-                        placeholder="Tìm kiếm trong tab hiện tại...">
+                    <input type="text" name="q" class="form-control" value="{{ search }}" placeholder="Tìm kiếm trong tab hiện tại...">
                 </div>
                 <div class="col-md-2 d-flex gap-2">
                     <button type="submit" class="btn btn-primary w-100">
@@ -176,14 +175,12 @@
                         <td class="text-end">
                             <div class="btn-list justify-content-end flex-nowrap">
                                 @if(can('phanquyen', 'update'))
-                                <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal"
-                                    data-bs-target="#editQuyenModal{{ q.id }}">
+                                <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editQuyenModal{{ q.id }}">
                                     <i class="ti ti-edit me-1"></i>Sửa
                                 </button>
                                 @end
                                 @if(can('phanquyen', 'delete'))
-                                <form action="/admin/permissions/quyens/{{ q.id }}/delete" method="POST" class="d-inline"
-                                    onsubmit="return confirm('Xóa quyền {{ q.tenQuyen }} ({{ q.maQuyen }})? Thao tác này cũng gỡ quyền khỏi các nhóm và user liên quan.');">
+                                <form action="/admin/permissions/quyens/{{ q.id }}/delete" method="POST" class="d-inline" data-confirm="Xóa quyền {{ q.tenQuyen }} ({{ q.maQuyen }})? Thao tác này cũng gỡ quyền khỏi các nhóm và user liên quan.">
                                     <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                                     <button type="submit" class="btn btn-sm btn-outline-danger">
                                         <i class="ti ti-trash"></i>
@@ -247,18 +244,15 @@
                         <td class="text-end">
                             <div class="btn-list justify-content-end flex-nowrap">
                                 @if(can('phanquyen', 'update'))
-                                <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal"
-                                    data-bs-target="#rolePermsModal{{ nq.id }}">
+                                <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#rolePermsModal{{ nq.id }}">
                                     <i class="ti ti-checklist me-1"></i>Quyền CRUD
                                 </button>
-                                <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal"
-                                    data-bs-target="#editNhomQuyenModal{{ nq.id }}">
+                                <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editNhomQuyenModal{{ nq.id }}">
                                     <i class="ti ti-edit"></i>
                                 </button>
                                 @end
                                 @if(can('phanquyen', 'delete') && !nq.isSystem)
-                                <form action="/admin/permissions/nhomquyens/{{ nq.id }}/delete" method="POST" class="d-inline"
-                                    onsubmit="return confirm('Xóa nhóm quyền {{ nq.tenNhom }}? Quyền của các thành viên trong nhóm sẽ được tính lại.');">
+                                <form action="/admin/permissions/nhomquyens/{{ nq.id }}/delete" method="POST" class="d-inline" data-confirm="Xóa nhóm quyền {{ nq.tenNhom }}? Quyền của các thành viên trong nhóm sẽ được tính lại.">
                                     <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                                     <button type="submit" class="btn btn-sm btn-outline-danger">
                                         <i class="ti ti-trash"></i>
@@ -330,12 +324,10 @@
                         <td class="text-end">
                             @if(can('phanquyen', 'update'))
                             <div class="btn-list justify-content-end flex-nowrap">
-                                <button type="button" class="btn btn-sm btn-outline-success" data-bs-toggle="modal"
-                                    data-bs-target="#userRolesModal{{ u.MATK }}">
+                                <button type="button" class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#userRolesModal{{ u.MATK }}">
                                     <i class="ti ti-users-group me-1"></i>Gán nhóm
                                 </button>
-                                <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal"
-                                    data-bs-target="#userPermsModal{{ u.MATK }}">
+                                <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#userPermsModal{{ u.MATK }}">
                                     <i class="ti ti-shield-check me-1"></i>Quyền CRUD
                                 </button>
                             </div>
@@ -546,24 +538,16 @@
                                     <div class="small text-muted"><code>{{ q.maQuyen }}</code> · {{ q.nhomChucNang || 'Chung' }}</div>
                                 </td>
                                 <td class="text-center">
-                                    <input type="checkbox" class="form-check-input perm-cb"
-                                        name="perms[q_{{ q.id }}][coTheTao]"
-                                        {{ nq.permMap[q.id]?.coTheTao ? 'checked' : '' }}>
+                                    <input type="checkbox" class="form-check-input perm-cb" name="perms[q_{{ q.id }}][coTheTao]" {{ nq.permMap[q.id]?.coTheTao ? 'checked' : '' }}>
                                 </td>
                                 <td class="text-center">
-                                    <input type="checkbox" class="form-check-input perm-cb"
-                                        name="perms[q_{{ q.id }}][coTheXem]"
-                                        {{ nq.permMap[q.id]?.coTheXem ? 'checked' : '' }}>
+                                    <input type="checkbox" class="form-check-input perm-cb" name="perms[q_{{ q.id }}][coTheXem]" {{ nq.permMap[q.id]?.coTheXem ? 'checked' : '' }}>
                                 </td>
                                 <td class="text-center">
-                                    <input type="checkbox" class="form-check-input perm-cb"
-                                        name="perms[q_{{ q.id }}][coTheSua]"
-                                        {{ nq.permMap[q.id]?.coTheSua ? 'checked' : '' }}>
+                                    <input type="checkbox" class="form-check-input perm-cb" name="perms[q_{{ q.id }}][coTheSua]" {{ nq.permMap[q.id]?.coTheSua ? 'checked' : '' }}>
                                 </td>
                                 <td class="text-center">
-                                    <input type="checkbox" class="form-check-input perm-cb"
-                                        name="perms[q_{{ q.id }}][coTheXoa]"
-                                        {{ nq.permMap[q.id]?.coTheXoa ? 'checked' : '' }}>
+                                    <input type="checkbox" class="form-check-input perm-cb" name="perms[q_{{ q.id }}][coTheXoa]" {{ nq.permMap[q.id]?.coTheXoa ? 'checked' : '' }}>
                                 </td>
                                 <td class="text-end">
                                     <button type="button" class="btn btn-sm btn-outline-secondary" onclick="toggleRowPerms(this)">
@@ -617,8 +601,7 @@
                     @each(nq in allNhomQuyens)
                     <label class="form-check border rounded p-2 px-3 m-0 d-flex align-items-center justify-content-between">
                         <span class="d-flex align-items-center gap-2">
-                            <input class="form-check-input m-0" type="checkbox" name="nhomQuyenIds" value="{{ nq.id }}"
-                                {{ u.roleIds.includes(nq.id) ? 'checked' : '' }}>
+                            <input class="form-check-input m-0" type="checkbox" name="nhomQuyenIds" value="{{ nq.id }}" {{ u.roleIds.includes(nq.id) ? 'checked' : '' }}>
                             <span>
                                 <span class="fw-semibold">{{ nq.tenNhom }}</span>
                                 <code class="ms-1 small">{{ nq.maNhom }}</code>
@@ -675,24 +658,16 @@
                                     <div class="small text-muted"><code>{{ q.maQuyen }}</code></div>
                                 </td>
                                 <td class="text-center">
-                                    <input type="checkbox" class="form-check-input perm-cb"
-                                        name="perms[q_{{ q.id }}][coTheTao]"
-                                        {{ u.permMap[q.id]?.coTheTao ? 'checked' : '' }}>
+                                    <input type="checkbox" class="form-check-input perm-cb" name="perms[q_{{ q.id }}][coTheTao]" {{ u.permMap[q.id]?.coTheTao ? 'checked' : '' }}>
                                 </td>
                                 <td class="text-center">
-                                    <input type="checkbox" class="form-check-input perm-cb"
-                                        name="perms[q_{{ q.id }}][coTheXem]"
-                                        {{ u.permMap[q.id]?.coTheXem ? 'checked' : '' }}>
+                                    <input type="checkbox" class="form-check-input perm-cb" name="perms[q_{{ q.id }}][coTheXem]" {{ u.permMap[q.id]?.coTheXem ? 'checked' : '' }}>
                                 </td>
                                 <td class="text-center">
-                                    <input type="checkbox" class="form-check-input perm-cb"
-                                        name="perms[q_{{ q.id }}][coTheSua]"
-                                        {{ u.permMap[q.id]?.coTheSua ? 'checked' : '' }}>
+                                    <input type="checkbox" class="form-check-input perm-cb" name="perms[q_{{ q.id }}][coTheSua]" {{ u.permMap[q.id]?.coTheSua ? 'checked' : '' }}>
                                 </td>
                                 <td class="text-center">
-                                    <input type="checkbox" class="form-check-input perm-cb"
-                                        name="perms[q_{{ q.id }}][coTheXoa]"
-                                        {{ u.permMap[q.id]?.coTheXoa ? 'checked' : '' }}>
+                                    <input type="checkbox" class="form-check-input perm-cb" name="perms[q_{{ q.id }}][coTheXoa]" {{ u.permMap[q.id]?.coTheXoa ? 'checked' : '' }}>
                                 </td>
                                 <td class="text-end">
                                     <button type="button" class="btn btn-sm btn-outline-secondary" onclick="toggleRowPerms(this)">
@@ -707,9 +682,7 @@
                 </div>
             </div>
             <div class="modal-footer justify-content-between">
-                <button type="submit" formaction="/admin/permissions/users/{{ u.MATK }}/sync-roles"
-                    class="btn btn-outline-warning"
-                    onclick="return confirm('Khôi phục toàn bộ quyền của {{ u.username }} theo mặc định các nhóm đang tham gia?');">
+                <button type="submit" formaction="/admin/permissions/users/{{ u.MATK }}/sync-roles" class="btn btn-outline-warning" data-confirm="Khôi phục toàn bộ quyền của {{ u.username }} theo mặc định các nhóm đang tham gia?">
                     <i class="ti ti-refresh me-1"></i>Khôi phục theo nhóm
                 </button>
                 <div class="d-flex gap-2">
