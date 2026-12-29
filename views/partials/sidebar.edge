@@ -260,8 +260,7 @@
     <div class="medcen-sidebar-backdrop" :class="{ 'is-open': mobileOpen }" @click="mobileOpen = false"></div>
 
     <!-- Thanh Sidebar bên phải -->
-    <aside class="medcen-right-sidebar" :class="{ 'is-collapsed': collapsed, 'is-mobile-open': mobileOpen }"
-        aria-label="Thanh nghiệp vụ bên phải">
+    <aside class="medcen-right-sidebar" :class="{ 'is-collapsed': collapsed, 'is-mobile-open': mobileOpen }" aria-label="Thanh nghiệp vụ bên phải">
         <div class="sidebar-inner">
 
             <!-- Header & nút thu gọn/mở rộng -->
@@ -269,12 +268,10 @@
                 <span class="fw-bold text-success small text-uppercase sidebar-hide-collapsed">
                     <i class="ti ti-apps me-1"></i>Nghiệp vụ
                 </span>
-                <button type="button" class="sidebar-collapse-btn d-none d-lg-inline-flex" @click="toggleCollapse()"
-                    :title="collapsed ? 'Mở rộng sidebar' : 'Thu gọn sidebar'">
+                <button type="button" class="sidebar-collapse-btn d-none d-lg-inline-flex" @click="toggleCollapse()" :title="collapsed ? 'Mở rộng sidebar' : 'Thu gọn sidebar'">
                     <i class="ti" :class="collapsed ? 'ti-chevrons-left' : 'ti-chevrons-right'"></i>
                 </button>
-                <button type="button" class="sidebar-collapse-btn d-lg-none" @click="mobileOpen = false"
-                    title="Đóng menu">
+                <button type="button" class="sidebar-collapse-btn d-lg-none" @click="mobileOpen = false" title="Đóng menu">
                     <i class="ti ti-x"></i>
                 </button>
             </div>
@@ -317,16 +314,13 @@
                     </a>
                 </li>
                 <li>
-                    <a href="/profile" class="sidebar-nav-link {{ currentPath === '/profile' ? 'active' : '' }}"
-                        title="Hồ sơ cá nhân">
+                    <a href="/profile" class="sidebar-nav-link {{ currentPath === '/profile' ? 'active' : '' }}" title="Hồ sơ cá nhân">
                         <i class="ti ti-user-circle"></i>
                         <span class="sidebar-hide-collapsed">Hồ sơ cá nhân</span>
                     </a>
                 </li>
                 <li>
-                    <a href="/du-an"
-                        class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/du-an') ? 'active' : '' }}"
-                        title="Quản lý dự án & công việc">
+                    <a href="/du-an" class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/du-an') ? 'active' : '' }}" title="Quản lý dự án & công việc">
                         <i class="ti ti-briefcase"></i>
                         <span class="sidebar-hide-collapsed">Quản lý dự án</span>
                     </a>
@@ -344,9 +338,7 @@
             <ul class="sidebar-nav">
                 @if(isAdmin || can('dashboard', 'read'))
                 <li>
-                    <a href="/admin/dashboard"
-                        class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/admin/dashboard') ? 'active' : '' }}"
-                        title="Dashboard quản trị">
+                    <a href="/admin/dashboard" class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/admin/dashboard') ? 'active' : '' }}" title="Dashboard quản trị">
                         <i class="ti ti-dashboard"></i>
                         <span class="sidebar-hide-collapsed">Dashboard</span>
                     </a>
@@ -354,9 +346,7 @@
                 @end
                 @if(can('taikhoan', 'read'))
                 <li>
-                    <a href="/admin/users"
-                        class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/admin/users') ? 'active' : '' }}"
-                        title="Quản lý tài khoản">
+                    <a href="/admin/users" class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/admin/users') ? 'active' : '' }}" title="Quản lý tài khoản">
                         <i class="ti ti-users"></i>
                         <span class="sidebar-hide-collapsed">Quản lý tài khoản</span>
                     </a>
@@ -364,9 +354,7 @@
                 @end
                 @if(can('phongban', 'read'))
                 <li>
-                    <a href="/admin/departments"
-                        class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/admin/departments') ? 'active' : '' }}"
-                        title="Quản lý phòng ban">
+                    <a href="/admin/departments" class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/admin/departments') ? 'active' : '' }}" title="Quản lý phòng ban">
                         <i class="ti ti-building"></i>
                         <span class="sidebar-hide-collapsed">Quản lý phòng ban</span>
                     </a>
@@ -374,9 +362,7 @@
                 @end
                 @if(can('phanquyen', 'read'))
                 <li>
-                    <a href="/admin/permissions"
-                        class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/admin/permissions') ? 'active' : '' }}"
-                        title="Quản trị phân quyền">
+                    <a href="/admin/permissions" class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/admin/permissions') ? 'active' : '' }}" title="Quản trị phân quyền">
                         <i class="ti ti-shield-lock"></i>
                         <span class="sidebar-hide-collapsed">Phân quyền</span>
                     </a>
@@ -384,9 +370,7 @@
                 @end
                 @if(can('migrations', 'read'))
                 <li>
-                    <a href="/admin/migrations"
-                        class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/admin/migrations') ? 'active' : '' }}"
-                        title="Migration Monitor">
+                    <a href="/admin/migrations" class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/admin/migrations') ? 'active' : '' }}" title="Migration Monitor">
                         <i class="ti ti-database"></i>
                         <span class="sidebar-hide-collapsed">Migration Monitor</span>
                     </a>
@@ -394,9 +378,7 @@
                 @end
                 @if(can('system_logs', 'read')||can('activity_logs', 'read'))
                 <li>
-                    <a href="/admin/logs"
-                        class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/admin/logs') ? 'active' : '' }}"
-                        title="Nhật ký hệ thống">
+                    <a href="/admin/logs" class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/admin/logs') ? 'active' : '' }}" title="Nhật ký hệ thống">
                         <i class="ti ti-file-analytics"></i>
                         <span class="sidebar-hide-collapsed">Nhật ký hệ thống</span>
                     </a>
@@ -404,9 +386,7 @@
                 @end
                 @if(can('activity_logs', 'read')||can('Log_User', 'read'))
                 <li>
-                    <a href="/admin/activity-logs"
-                        class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/admin/activity-logs') ? 'active' : '' }}"
-                        title="Nhật ký người dùng">
+                    <a href="/admin/activity-logs" class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/admin/activity-logs') ? 'active' : '' }}" title="Nhật ký người dùng">
                         <i class="ti ti-history"></i>
                         <span class="sidebar-hide-collapsed">Nhật ký người dùng</span>
                     </a>
@@ -417,20 +397,13 @@
 
             <!-- Footer: Chuyển theme & Đăng xuất -->
             <div class="sidebar-footer d-flex flex-column gap-2">
-                <button type="button"
-                    class="btn btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-2"
-                    x-data="{ isDark: window.medcenTheme ? window.medcenTheme.get() === 'dark' : false }"
-                    @medcen-theme-changed.window="isDark = ($event.detail.theme === 'dark')"
-                    @click="window.medcenTheme && window.medcenTheme.toggle()"
-                    :title="isDark ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối'">
+                <button type="button" class="btn btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-2" x-data="{ isDark: window.medcenTheme ? window.medcenTheme.get() === 'dark' : false }" @medcen-theme-changed.window="isDark = ($event.detail.theme === 'dark')" @click="window.medcenTheme && window.medcenTheme.toggle()" :title="isDark ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối'">
                     <i class="ti" :class="isDark ? 'ti-sun text-warning' : 'ti-moon'"></i>
                     <span class="sidebar-hide-collapsed" x-text="isDark ? 'Chế độ Sáng' : 'Chế độ Tối'"></span>
                 </button>
                 <form action="/auth/logout" method="POST" class="m-0">
                     <input type="hidden" name="_csrf" value="{{ csrfToken }}">
-                    <button type="submit"
-                        class="btn btn-outline-danger w-100 d-flex align-items-center justify-content-center gap-2"
-                        title="Đăng xuất">
+                    <button type="submit" class="btn btn-outline-danger w-100 d-flex align-items-center justify-content-center gap-2" title="Đăng xuất">
                         <i class="ti ti-logout"></i>
                         <span class="sidebar-hide-collapsed">Đăng xuất</span>
                     </button>

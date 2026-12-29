@@ -36,6 +36,23 @@
                     return next;
                 }
             };
+
+            window.medcenLeftSidebar = {
+                isOpen: function () {
+                    return localStorage.getItem('medcen_left_sidebar_open') === 'true';
+                },
+                setOpen: function (open) {
+                    var next = !!open;
+                    localStorage.setItem('medcen_left_sidebar_open', String(next));
+                    window.dispatchEvent(new CustomEvent('medcen-left-sidebar-changed', {
+                        detail: { open: next }
+                    }));
+                    return next;
+                },
+                toggle: function () {
+                    return this.setOpen(!this.isOpen());
+                }
+            };
         })();
     </script>
     <link rel="stylesheet" href="/tabler/css/tabler.min.css">
@@ -54,7 +71,9 @@
     @include('partials/header')
 
     <div class="page medcen-page-shell">
-        {{-- Left Sidebar: chỉ hiển thị khi trang con truyền @slot('leftSidebar') --}}
+        {{-- Left Sidebar: Menu nghiệp vụ (mặc định ẩn, mở khi bấm nút Menu nghiệp vụ) --}}
+        @include('partials/sidebar-left')
+        {{-- Left Sidebar slot tùy chọn của trang con --}}
         @if($slots.leftSidebar)
         {{{ await $slots.leftSidebar() }}}
         @end

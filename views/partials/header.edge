@@ -34,22 +34,24 @@
         <a class="navbar-brand px-4" href="/">
           <img src="/images/ico/favicon.ico" alt="Logo" height="40" class="brand-logo me-2 rounded">
           <span>CÔNG TY CỔ PHẦN MEDCEN </span></a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
-          aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation"><span
-            class="navbar-toggler-icon"></span></button>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
         <div class="collapse navbar-collapse" id="mainNav">
           <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center gap-2 px-3">
             <!-- Nút chuyển Dark / Light Mode -->
-            <li class="nav-item" x-data="{ isDark: window.medcenTheme ? window.medcenTheme.get() === 'dark' : false }"
-              @medcen-theme-changed.window="isDark = ($event.detail.theme === 'dark')">
-              <button type="button" class="btn btn-outline-light btn-sm d-inline-flex align-items-center gap-1"
-                @click="window.medcenTheme && window.medcenTheme.toggle()"
-                :title="isDark ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối'">
+            <li class="nav-item" x-data="{ isDark: window.medcenTheme ? window.medcenTheme.get() === 'dark' : false }" @medcen-theme-changed.window="isDark = ($event.detail.theme === 'dark')">
+              <button type="button" class="btn btn-outline-light btn-sm d-inline-flex align-items-center gap-1" @click="window.medcenTheme && window.medcenTheme.toggle()" :title="isDark ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối'">
                 <i class="ti" :class="isDark ? 'ti-sun' : 'ti-moon'"></i>
                 <span class="d-none d-md-inline" x-text="isDark ? 'Sáng' : 'Tối'"></span>
               </button>
             </li>
             @if(isAuthenticated && user)
+            <!-- Nút đóng/mở Menu nghiệp vụ (sidebar-left) cho mọi user -->
+            <li class="nav-item" x-data="{ leftOpen: window.medcenLeftSidebar ? window.medcenLeftSidebar.isOpen() : false }" @medcen-left-sidebar-changed.window="leftOpen = $event.detail.open">
+              <button type="button" class="btn btn-outline-light btn-sm d-inline-flex align-items-center gap-1" :class="{ 'active': leftOpen }" @click="window.medcenLeftSidebar && window.medcenLeftSidebar.toggle()" title="Đóng/mở Menu nghiệp vụ">
+                <i class="ti" :class="leftOpen ? 'ti-layout-sidebar-left-collapse' : 'ti-layout-sidebar-left-expand'"></i>
+                <span>Menu nghiệp vụ</span>
+              </button>
+            </li>
             @if(user.admin === 1 || user.admin === true)
             <span class="badge bg-warning-lt text-warning">{{user.username}}</span>
             <li class="nav-item">
