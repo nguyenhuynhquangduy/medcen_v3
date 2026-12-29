@@ -7,6 +7,8 @@ const session = require('express-session');
 require('dotenv').config();
 const flash = require('connect-flash');
 const favicon = require('serve-favicon');
+const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
 const PORT = process.env.PORT || 3000;
 const db = require('./db/models');
 const passport = require('passport');
@@ -20,6 +22,16 @@ const initAdminAccount = require('./config/init-admin');
 // Xữ lý storage cho session
 const SequelizeStore = require('connect-session-sequelize')(session.Store);
 const SECRET = process.env.SECRET || 'congtymedcen';
+
+// Tin cậy 1 lớp reverse proxy (Nginx/Cloudflare) để lấy đúng req.ip và protocol
+app.set('trust proxy', 1);
+
+// Bảo mật HTTP headers (tắt CSP mặc định để không chặn inline script/Alpine.js/HTMX trong Edge)
+app.use(helmet({
+    contentSecurityPolicy: false,
+    crossOriginEmbedderPolicy: false,
+}));
+
 
 const allowedOrigins = process.env.CORS_ORIGIN
     ? process.env.CORS_ORIGIN.split(',').map((origin) => origin.trim()).filter(Boolean)
@@ -160,12 +172,56 @@ app.set('view engine', 'edge');
 
 app.locals.pretty = true;
 
+// Health check cho PM2 / Nginx / Load Balancer
+app.get('/health', async (req, res) => {
+    try {
+        await db.sequelize.authenticate();
+        return res.status(200).json({
+            status: 'ok',
+            uptime: Math.round(process.uptime()),
+            timestamp: new Date().toISOString(),
+            database: 'connected'
+        });
+    } catch (error) {
+        systemLogger.logError('HEALTHCHECK', 'Health check thất bại: mất kết nối database', error);
+        return res.status(503).json({
+            status: 'error',
+            uptime: Math.round(process.uptime()),
+            timestamp: new Date().toISOString(),
+            database: 'disconnected'
+        });
+    }
+});
+
+// Giới hạn tốc độ request cho các route xác thực (/auth)
+const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 20,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    handler: (req, res) => {
+        systemLogger.logWarn('SECURITY', `Quá nhiều yêu cầu xác thực từ IP ${req.ip}: ${req.method} ${req.originalUrl}`, {
+            method: req.method,
+            url: req.originalUrl,
+            ip: req.ip
+        });
+        if (req.xhr || req.headers.accept?.includes('application/json')) {
+            return res.status(429).json({
+                success: false,
+                message: 'Quá nhiều lần thử đăng nhập. Vui lòng thử lại sau 15 phút.'
+            });
+        }
+        req.flash('error', 'Quá nhiều lần thử đăng nhập. Vui lòng thử lại sau 15 phút.');
+        return res.status(429).redirect(req.get('Referer') || '/');
+    }
+});
+
 //khởi tạo route
 app.get('/test', (req, res) => {
     res.render('./pages/home');
 });
 app.use('/', require('./routes/home'));
-app.use('/auth', require('./routes/auth'));
+app.use('/auth', authLimiter, require('./routes/auth'));
 app.use('/admin', require('./routes/admin'));
 app.use('/profile', require('./routes/profile'));
 app.use('/du-an', require('./routes/project'));
