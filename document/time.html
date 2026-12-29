@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cơ chế xử lý thời gian UTC &amp; GMT+7 trong hệ thống</title>
+    <style>
+        :root {
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --accent: #2563eb;
+            --accent-bg: #eff6ff;
+            --code-bg: #0f172a;
+            --code-text: #e2e8f0;
+            --success: #15803d;
+            --success-bg: #f0fdf4;
+            --warn: #b45309;
+            --warn-bg: #fffbeb;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.65;
+            margin: 0;
+            padding: 32px 16px;
+        }
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+        }
+        h1 {
+            font-size: 1.75rem;
+            margin-bottom: 8px;
+            color: #0f172a;
+        }
+        .subtitle {
+            color: var(--muted);
+            margin-bottom: 28px;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+        }
+        .card h2 {
+            font-size: 1.15rem;
+            margin-top: 0;
+            margin-bottom: 12px;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .badge {
+            display: inline-block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: var(--accent-bg);
+            color: var(--accent);
+        }
+        .flow {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 12px;
+            margin: 16px 0 8px;
+        }
+        .flow-step {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 14px;
+            background: #f8fafc;
+        }
+        .flow-step strong {
+            display: block;
+            font-size: 0.9rem;
+            margin-bottom: 4px;
+        }
+        .flow-step span {
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+        pre {
+            background: var(--code-bg);
+            color: var(--code-text);
+            padding: 14px 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 0.86rem;
+            line-height: 1.5;
+            margin: 10px 0;
+        }
+        code {
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 0.88em;
+            background: #e2e8f0;
+            color: #0f172a;
+            padding: 1px 5px;
+            border-radius: 4px;
+        }
+        pre code {
+            background: transparent;
+            color: inherit;
+            padding: 0;
+        }
+        .note {
+            border-left: 4px solid var(--accent);
+            background: var(--accent-bg);
+            padding: 12px 16px;
+            border-radius: 0 8px 8px 0;
+            margin: 12px 0;
+        }
+        .warn {
+            border-left: 4px solid var(--warn);
+            background: var(--warn-bg);
+            padding: 12px 16px;
+            border-radius: 0 8px 8px 0;
+            margin: 12px 0;
+        }
+        .success {
+            border-left: 4px solid var(--success);
+            background: var(--success-bg);
+            padding: 12px 16px;
+            border-radius: 0 8px 8px 0;
+            margin: 12px 0;
+        }
+        ul {
+            margin: 8px 0;
+            padding-left: 20px;
+        }
+        li { margin-bottom: 6px; }
+        .file-ref {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Cơ chế lưu UTC (+00:00) và hiển thị GMT+7 (+07:00)</h1>
+        <p class="subtitle">
+            Giải thích luồng dữ liệu từ lúc gọi <code>writeAuditLog</code> lưu <code>2026-11-30 02:21:15.446 +00:00</code> vào DB
+            cho đến khi hiển thị <code>30/11/2026 09:21</code> trên trang chi tiết dự án.
+        </p>
+
+        <div class="card">
+            <h2>1. Tóm tắt luồng hoạt động</h2>
+            <div class="note">
+                <strong>Bản chất:</strong> Hệ thống <strong>không</strong> tự viết code cộng/trừ 7 tiếng thủ công.
+                Thay vào đó, <strong>Sequelize</strong> mặc định lưu thời gian theo chuẩn <strong>UTC (+00:00)</strong>,
+                còn khi render ra view, thư viện <strong>Moment.js</strong> tự động quy đổi mốc UTC đó sang múi giờ local
+                của server Node.js (<code>TZ=Asia/Ho_Chi_Minh</code>, tức <strong>+07:00</strong>).
+            </div>
+            <div class="flow">
+                <div class="flow-step">
+                    <strong>Bước 1: Tạo bản ghi</strong>
+                    <span><code>writeAuditLog</code> gọi Sequelize <code>create()</code> &rarr; tự sinh <code>createdAt</code> ở múi giờ UTC (<code>02:21:15 +00:00</code>).</span>
+                </div>
+                <div class="flow-step">
+                    <strong>Bước 2: Lưu vào SQLite</strong>
+                    <span>Sequelize format thành chuỗi <code>2026-11-30 02:21:15.446 +00:00</code> vì không cấu hình <code>timezone</code> khác.</span>
+                </div>
+                <div class="flow-step">
+                    <strong>Bước 3: Đọc từ DB</strong>
+                    <span><code>getProjectDetail</code> đọc lại thành JS <code>Date</code> mang mốc UTC (<code>2026-11-30T02:21:15.446Z</code>).</span>
+                </div>
+                <div class="flow-step">
+                    <strong>Bước 4: Render ra View</strong>
+                    <span><code>moment(log.createdAt).format('DD/MM/YYYY HH:mm')</code> đổi sang <code>TZ=Asia/Ho_Chi_Minh</code> &rarr; <code>30/11/2026 09:21</code>.</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>2. Lúc GHI vào DB: Tại sao lại là <code>+00:00</code> (UTC)?</h2>
+            <p class="file-ref">Tệp liên quan: <code>services/project.service.js</code>, <code>db/models/lichsuduan.js</code>, <code>config/config.js</code></p>
+            <ul>
+                <li>
+                    Trong <code>services/project.service.js</code> (dòng 28–37), hàm <code>writeAuditLog</code> gọi
+                    <code>db.lichSuDuAn.create(...)</code> mà không truyền <code>createdAt</code>:
+                    <pre><code>async function writeAuditLog(transaction, { duAnId, nguoiThaoTacId, hanhDong, duLieuCu = null, duLieuMoi = null, ghiChu = null }) {
+    return db.lichSuDuAn.create({
+        duAnId,
+        nguoiThaoTacId,
+        hanhDong,
+        duLieuCu: serializeLogData(duLieuCu),
+        duLieuMoi: serializeLogData(duLieuMoi),
+        ghiChu
+    }, { transaction });
+}</code></pre>
+                </li>
+                <li>
+                    Trong <code>db/models/lichsuduan.js</code> (dòng 24–34), model <code>lichSuDuAn</code> dùng cấu hình mặc định
+                    <code>timestamps: true</code> của Sequelize, nên Sequelize tự động gán <code>createdAt = new Date()</code> khi tạo dòng mới.
+                </li>
+                <li>
+                    Trong <code>config/config.js</code> (dòng 12–30), cấu hình Sequelize cho SQLite (và MySQL) <strong>không đặt thuộc tính <code>timezone</code></strong>:
+                    <pre><code>return {
+  dialect: 'sqlite',
+  storage: storagePath,
+  logging: false,
+  retry: { max: 5 },
+};</code></pre>
+                    Khi không khai báo <code>timezone</code>, Sequelize mặc định sử dụng <code>timezone: '+00:00'</code> (giờ UTC).
+                    Vì vậy, thời điểm <code>09:21:15</code> giờ Việt Nam (+07:00) được Sequelize chuẩn hóa về UTC để lưu xuống SQLite thành
+                    <code>2026-11-30 02:21:15.446 +00:00</code>.
+                </li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>3. Lúc ĐỌC ra và truyền sang View</h2>
+            <p class="file-ref">Tệp liên quan: <code>services/project.service.js</code>, <code>controllers/projectController.js</code></p>
+            <ul>
+                <li>
+                    Trong <code>services/project.service.js</code> (dòng 167–186), hàm <code>getProjectDetail</code> lấy dự án kèm theo
+                    <code>lichSus</code> (<code>db.lichSuDuAn</code>) và gọi <code>project.toJSON()</code>.
+                    Sequelize đọc chuỗi <code>2026-11-30 02:21:15.446 +00:00</code> trong SQLite và chuyển lại thành đối tượng JavaScript <code>Date</code>
+                    (vẫn giữ nguyên giá trị thời điểm tuyệt đối là <code>02:21:15.446Z</code>).
+                </li>
+                <li>
+                    Trong <code>controllers/projectController.js</code> (dòng 75–90), hàm <code>show</code> truyền trực tiếp dữ liệu này vào view:
+                    <pre><code>return res.render('pages/projects/detail', {
+    title: `${detail.project.tenDuAn} - Quản lý dự án`,
+    ...detail,
+    isManager: manager,
+    currentUserId: userId
+});</code></pre>
+                </li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>4. Lúc HIỂN THỊ ra View: Code nào tự động cộng +7?</h2>
+            <p class="file-ref">Tệp liên quan: <code>.env</code>, <code>app.js</code>, <code>views/pages/projects/detail.edge</code></p>
+            <ul>
+                <li>
+                    <strong>Thiết lập múi giờ của server Node.js:</strong> Trong tệp <code>.env</code> (dòng 5) có khai báo:
+                    <pre><code>TZ=Asia/Ho_Chi_Minh</code></pre>
+                    Và <code>app.js</code> (dòng 8) gọi <code>require('dotenv').config();</code> để nạp biến môi trường này vào tiến trình Node.js.
+                    Nhờ đó, mọi hàm xử lý ngày giờ local của Node.js (bao gồm <code>moment(...)</code>) đều hiểu múi giờ địa phương của server là <strong>UTC+7</strong>.
+                </li>
+                <li>
+                    <strong>Đưa <code>moment</code> vào toàn bộ View Edge:</strong> Trong <code>app.js</code> (dòng 4 &amp; dòng 150):
+                    <pre><code>const moment = require('moment');
+...
+app.use((req, res, next) => {
+    ...
+    res.locals.moment = moment;
+    ...
+    next();
+});</code></pre>
+                </li>
+                <li>
+                    <strong>Format ngày giờ ngay tại template:</strong> Trong <code>views/pages/projects/detail.edge</code> (dòng 469):
+                    <pre><code>&lt;span class="text-muted text-nowrap ms-2"&gt;{{ moment(log.createdAt).format('DD/MM/YYYY HH:mm') }}&lt;/span&gt;</code></pre>
+                    Hàm <code>moment(log.createdAt)</code> (chế độ local time, khác với <code>moment.utc(...)</code>) nhận vào đối tượng <code>Date</code>
+                    mang mốc <code>02:21:15 UTC</code>, tự động áp dụng offset <code>+07:00</code> của <code>Asia/Ho_Chi_Minh</code> và định dạng thành:
+                    <strong><code>30/11/2026 09:21</code></strong>.
+                </li>
+            </ul>
+
+            <div class="success">
+                <strong>Tại sao thiết kế này lại chuẩn (Best Practice)?</strong><br>
+                Lưu UTC (<code>+00:00</code>) trong database giúp dữ liệu thời gian luôn nhất quán, không bị lệch khi đổi server hoặc chuyển múi giờ,
+                còn việc quy đổi sang <code>+07:00</code> chỉ diễn ra ở tầng hiển thị (<code>moment(...).format(...)</code>).
+            </div>
+
+            <div class="warn">
+                <strong>Lưu ý nhỏ khi bảo trì:</strong><br>
+                <ul>
+                    <li>Nếu xem dữ liệu trực tiếp bằng công cụ SQLite browser, bạn sẽ thấy giờ UTC (nhỏ hơn giờ VN 7 tiếng) — đây là hành vi bình thường.</li>
+                    <li>Nếu sau này chuyển sang MySQL/PostgreSQL hoặc muốn Sequelize tự convert lúc query raw SQL, cần chú ý đồng bộ cấu hình <code>timezone</code> trong <code>config/config.js</code> để tránh bị lệch 2 lần.</li>
+                    <li>Trong <code>services/project.service.js</code> (dòng 45–52), hàm <code>generateProjectCode()</code> dùng <code>new Date().getFullYear/Month/Date()</code> theo múi giờ local của Node.js (<code>TZ=Asia/Ho_Chi_Minh</code>), nên mã dự án <code>DAyymmdd-xxxx</code> cũng ăn theo ngày Việt Nam.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
