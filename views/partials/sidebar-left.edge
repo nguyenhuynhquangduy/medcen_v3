@@ -60,18 +60,30 @@
         color: #ffffff;
     }
 
-    .medcen-left-sidebar .sidebar-section-title {
+    .medcen-left-sidebar .sidebar-group-toggle {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px 8px;
+        background: transparent;
+        border: 0;
         font-size: 11px;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.06em;
-        color: #94a3b8;
-        padding: 14px 16px 6px;
-        white-space: nowrap;
+        color: #64748b;
+        cursor: pointer;
+        text-align: left;
+        transition: color 0.15s ease;
+    }
+
+    .medcen-left-sidebar .sidebar-group-toggle:hover {
+        color: #0b5718;
     }
 
     .medcen-left-sidebar .sidebar-nav {
-        padding: 4px 10px;
+        padding: 2px 10px 8px;
         list-style: none;
         margin: 0;
         display: flex;
@@ -150,6 +162,12 @@
 
 <div x-data="{
         open: window.medcenLeftSidebar ? window.medcenLeftSidebar.isOpen() : false,
+        groupDuAnOpen: localStorage.getItem('medcen_left_group_du_an') !== 'false',
+        groupKhoOpen: localStorage.getItem('medcen_left_group_kho') !== 'false',
+        toggleGroup(key, prop) {
+            this[prop] = !this[prop];
+            localStorage.setItem(key, String(this[prop]));
+        },
         close() {
             if (window.medcenLeftSidebar) {
                 window.medcenLeftSidebar.setOpen(false);
@@ -175,55 +193,71 @@
                 </button>
             </div>
 
-            <!-- Nhóm menu: Quản lý dự án -->
-            <div class="sidebar-section-title">
-                <span>Dự án &amp; Công việc</span>
+            <!-- Nhóm menu drop-down: Dự án & Công việc -->
+            <div>
+                <button type="button" class="sidebar-group-toggle" @click="toggleGroup('medcen_left_group_du_an', 'groupDuAnOpen')" :aria-expanded="groupDuAnOpen">
+                    <span>Dự án &amp; Công việc</span>
+                    <i class="ti fs-5" :class="groupDuAnOpen ? 'ti-chevron-down' : 'ti-chevron-right'"></i>
+                </button>
+                <ul class="sidebar-nav" x-show="groupDuAnOpen" x-transition.opacity.duration.150ms>
+                    <li>
+                        <a href="/du-an" class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/du-an') ? 'active' : '' }}" title="Quản lý dự án &amp; công việc">
+                            <i class="ti ti-briefcase"></i>
+                            <span>Quản lý dự án</span>
+                        </a>
+                    </li>
+                </ul>
             </div>
-            <ul class="sidebar-nav">
-                <li>
-                    <a href="/du-an" class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/du-an') ? 'active' : '' }}" title="Quản lý dự án &amp; công việc">
-                        <i class="ti ti-briefcase"></i>
-                        <span>Quản lý dự án</span>
-                    </a>
-                </li>
-            </ul>
 
-            <!-- Nhóm menu: Quản lý Kho & Thiết bị -->
-            <div class="sidebar-section-title">
-                <span>Kho &amp; Thiết bị</span>
+            <!-- Nhóm menu drop-down: Kho & Thiết bị -->
+            @if(isAdmin || can('quanlykho', 'read'))
+            <div>
+                <button type="button" class="sidebar-group-toggle" @click="toggleGroup('medcen_left_group_kho', 'groupKhoOpen')" :aria-expanded="groupKhoOpen">
+                    <span>Kho &amp; Thiết bị</span>
+                    <i class="ti fs-5" :class="groupKhoOpen ? 'ti-chevron-down' : 'ti-chevron-right'"></i>
+                </button>
+                <ul class="sidebar-nav" x-show="groupKhoOpen" x-transition.opacity.duration.150ms>
+                    <li>
+                        <a href="/kho" class="sidebar-nav-link {{ currentPath === '/kho' ? 'active' : '' }}" title="Tồn kho &amp; Tra cứu Seri">
+                            <i class="ti ti-packages"></i>
+                            <span>Tồn kho &amp; Seri</span>
+                        </a>
+                    </li>
+                    @if(isAdmin || can('phieukho', 'read'))
+                    <li>
+                        <a href="/kho/phieu-kho" class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/kho/phieu-kho') ? 'active' : '' }}" title="Phiếu Nhập / Xuất / Chuyển kho">
+                            <i class="ti ti-file-invoice"></i>
+                            <span>Phiếu Kho</span>
+                        </a>
+                    </li>
+                    @end
+                    @if(isAdmin || can('thietbikho', 'read'))
+                    <li>
+                        <a href="/kho/thiet-bi" class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/kho/thiet-bi') ? 'active' : '' }}" title="Danh mục Thiết bị">
+                            <i class="ti ti-devices"></i>
+                            <span>Thiết bị</span>
+                        </a>
+                    </li>
+                    @end
+                    @if(isAdmin || can('danhmuckho', 'read'))
+                    <li>
+                        <a href="/kho/danh-muc/kho" class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/kho/danh-muc') ? 'active' : '' }}" title="Kho / NCC / Khách hàng">
+                            <i class="ti ti-building-warehouse"></i>
+                            <span>Danh mục Kho/Đối tác</span>
+                        </a>
+                    </li>
+                    @end
+                    @if(isAdmin || can('baocaokho', 'read'))
+                    <li>
+                        <a href="/kho/bao-cao" class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/kho/bao-cao') ? 'active' : '' }}" title="Báo cáo Nhập - Xuất - Tồn &amp; Excel">
+                            <i class="ti ti-file-spreadsheet"></i>
+                            <span>Báo cáo &amp; Excel</span>
+                        </a>
+                    </li>
+                    @end
+                </ul>
             </div>
-            <ul class="sidebar-nav">
-                <li>
-                    <a href="/kho" class="sidebar-nav-link {{ currentPath === '/kho' ? 'active' : '' }}" title="Tồn kho &amp; Tra cứu Seri">
-                        <i class="ti ti-packages"></i>
-                        <span>Tồn kho &amp; Seri</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="/kho/phieu-kho" class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/kho/phieu-kho') ? 'active' : '' }}" title="Phiếu Nhập / Xuất / Chuyển kho">
-                        <i class="ti ti-file-invoice"></i>
-                        <span>Phiếu Kho</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="/kho/thiet-bi" class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/kho/thiet-bi') ? 'active' : '' }}" title="Danh mục Thiết bị">
-                        <i class="ti ti-devices"></i>
-                        <span>Thiết bị</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="/kho/danh-muc/kho" class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/kho/danh-muc') ? 'active' : '' }}" title="Kho / NCC / Khách hàng">
-                        <i class="ti ti-building-warehouse"></i>
-                        <span>Danh mục Kho/Đối tác</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="/kho/bao-cao" class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/kho/bao-cao') ? 'active' : '' }}" title="Báo cáo Nhập - Xuất - Tồn &amp; Excel">
-                        <i class="ti ti-file-spreadsheet"></i>
-                        <span>Báo cáo &amp; Excel</span>
-                    </a>
-                </li>
-            </ul>
+            @end
         </div>
     </aside>
 </div>

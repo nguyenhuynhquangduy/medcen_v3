@@ -24,6 +24,27 @@
   #mainNav.collapse {
     visibility: visible;
   }
+
+  .btn-menu-nghiep-vu.is-open {
+    background-color: rgba(34, 19, 19, 0.18);
+    border-color: rgba(18, 163, 62, 0.65);
+    color: #c9c3c3;
+  }
+
+  .btn-menu-nghiep-vu:hover {
+    background-color: rgba(194, 166, 166, 0.12);
+    color: #ccb3b3;
+  }
+
+  /* Nguyên nhân là do nút dùng btn-outline-light kết hợp với class .active của Bootstrap,
+   khi mở menu sẽ tự động tô nền trắng đặc (#f8f9fa).
+
+Mình đã sửa lại trong header.edge và header.edge:
+
+Thay :class="{ 'active': leftOpen }" bằng :class="{ 'is-open': leftOpen }".
+Thêm style .btn-menu-nghiep-vu.is-open và .btn-menu-nghiep-vu:hover với nền 
+trắng mờ nhẹ (rgba(255, 255, 255, 0.18)) và chữ trắng để dịu mắt trên nền xanh. 
+Nếu muốn chỉnh lại màu, bạn sửa trực tiếp ở class .btn-menu-nghiep-vu.is-open trong header.edge. */
 </style>
 @end
 <!--header-->
@@ -47,7 +68,7 @@
             @if(isAuthenticated && user)
             <!-- Nút đóng/mở Menu nghiệp vụ (sidebar-left) cho mọi user -->
             <li class="nav-item" x-data="{ leftOpen: window.medcenLeftSidebar ? window.medcenLeftSidebar.isOpen() : false }" @medcen-left-sidebar-changed.window="leftOpen = $event.detail.open">
-              <button type="button" class="btn btn-outline-light btn-sm d-inline-flex align-items-center gap-1" :class="{ 'active': leftOpen }" @click="window.medcenLeftSidebar && window.medcenLeftSidebar.toggle()" title="Đóng/mở Menu nghiệp vụ">
+              <button type="button" class="btn btn-outline-light btn-sm d-inline-flex align-items-center gap-1 btn-menu-nghiep-vu" :class="{ 'is-open': leftOpen }" @click="window.medcenLeftSidebar && window.medcenLeftSidebar.toggle()" title="Đóng/mở Menu nghiệp vụ">
                 <i class="ti" :class="leftOpen ? 'ti-layout-sidebar-left-collapse' : 'ti-layout-sidebar-left-expand'"></i>
                 <span>Menu nghiệp vụ</span>
               </button>
