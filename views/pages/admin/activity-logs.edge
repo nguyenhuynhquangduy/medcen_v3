@@ -145,7 +145,7 @@
                     <i class="ti ti-file-spreadsheet me-1"></i>Xuất Excel
                 </a>
                 <form action="/admin/activity-logs/clear" method="POST" class="d-inline"
-                      data-confirm="Xóa các bản ghi nhật ký cũ hơn 30 ngày?">
+                      onsubmit="return confirm('Xóa các bản ghi nhật ký cũ hơn 30 ngày?')">
                     <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                     <input type="hidden" name="mode" value="30d">
                     <button type="submit" class="btn btn-outline-warning btn-sm">
@@ -153,7 +153,7 @@
                     </button>
                 </form>
                 <form action="/admin/activity-logs/clear" method="POST" class="d-inline"
-                      data-confirm="Bạn có chắc muốn xóa TOÀN BỘ nhật ký hành vi người dùng?">
+                      onsubmit="return confirm('Bạn có chắc muốn xóa TOÀN BỘ nhật ký hành vi người dùng?')">
                     <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                     <input type="hidden" name="mode" value="all">
                     <button type="submit" class="btn btn-outline-danger btn-sm">

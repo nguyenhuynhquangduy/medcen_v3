@@ -897,16 +897,9 @@ html.dark .medcen-right-sidebar {
     border-left-color: #334155
 }
 
-html.dark .medcen-left-sidebar {
-    color: #e2e8f0;
-    background-color: #1e293b;
-    border-right-color: #334155
-}
-
 html.dark .medcen-right-sidebar .sidebar-header,
 html.dark .medcen-right-sidebar .sidebar-user-box,
-html.dark .medcen-right-sidebar .sidebar-footer,
-html.dark .medcen-left-sidebar .sidebar-header {
+html.dark .medcen-right-sidebar .sidebar-footer {
     border-color: #334155
 }
 
@@ -914,26 +907,22 @@ html.dark .medcen-right-sidebar .sidebar-user-box {
     background: linear-gradient(135deg, #10b9811a 0%, #0a835024 100%)
 }
 
-html.dark .medcen-right-sidebar .sidebar-collapse-btn,
-html.dark .medcen-left-sidebar .sidebar-close-btn {
+html.dark .medcen-right-sidebar .sidebar-collapse-btn {
     color: #cbd5e1;
     background-color: #0f172a;
     border-color: #334155
 }
 
-html.dark .medcen-right-sidebar .sidebar-nav-link,
-html.dark .medcen-left-sidebar .sidebar-nav-link {
+html.dark .medcen-right-sidebar .sidebar-nav-link {
     color: #cbd5e1
 }
 
-html.dark .medcen-right-sidebar .sidebar-nav-link:hover,
-html.dark .medcen-left-sidebar .sidebar-nav-link:hover {
+html.dark .medcen-right-sidebar .sidebar-nav-link:hover {
     color: #34d399;
     background-color: #334155
 }
 
-html.dark .medcen-right-sidebar .sidebar-nav-link.active,
-html.dark .medcen-left-sidebar .sidebar-nav-link.active {
+html.dark .medcen-right-sidebar .sidebar-nav-link.active {
     color: #34d399;
     background-color: #10b9812e
 }

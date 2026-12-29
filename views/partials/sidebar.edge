@@ -267,7 +267,7 @@
             <!-- Header & nút thu gọn/mở rộng -->
             <div class="sidebar-header">
                 <span class="fw-bold text-success small text-uppercase sidebar-hide-collapsed">
-                    <i class="ti ti-apps me-1"></i> Menu
+                    <i class="ti ti-apps me-1"></i>Nghiệp vụ
                 </span>
                 <button type="button" class="sidebar-collapse-btn d-none d-lg-inline-flex" @click="toggleCollapse()"
                     :title="collapsed ? 'Mở rộng sidebar' : 'Thu gọn sidebar'">
@@ -310,17 +310,6 @@
                 <span class="d-none" :class="{ 'd-inline': collapsed }">Chung</span>
             </div>
             <ul class="sidebar-nav">
-                <li x-data="{ leftOpen: window.medcenLeftSidebar ? window.medcenLeftSidebar.isOpen() : false }"
-                    @medcen-left-sidebar-changed.window="leftOpen = $event.detail.open">
-                    <button type="button"
-                        class="sidebar-nav-link w-100 border-0 bg-transparent text-start"
-                        :class="{ 'active': leftOpen }"
-                        @click="window.medcenLeftSidebar && window.medcenLeftSidebar.toggle()"
-                        title="Menu nghiệp vụ">
-                        <i class="ti" :class="leftOpen ? 'ti-layout-sidebar-left-collapse' : 'ti-layout-sidebar-left-expand'"></i>
-                        <span class="sidebar-hide-collapsed">Menu nghiệp vụ</span>
-                    </button>
-                </li>
                 <li>
                     <a href="/" class="sidebar-nav-link {{ currentPath === '/' ? 'active' : '' }}" title="Trang chủ">
                         <i class="ti ti-home"></i>
@@ -334,6 +323,15 @@
                         <span class="sidebar-hide-collapsed">Hồ sơ cá nhân</span>
                     </a>
                 </li>
+                <li>
+                    <a href="/du-an"
+                        class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/du-an') ? 'active' : '' }}"
+                        title="Quản lý dự án & công việc">
+                        <i class="ti ti-briefcase"></i>
+                        <span class="sidebar-hide-collapsed">Quản lý dự án</span>
+                    </a>
+                </li>
+                {{-- Có thể bổ sung thêm các nghiệp vụ chung tại đây sau này --}}
             </ul>
 
             <!-- Nhóm menu: Quản trị viên -->

@@ -61,7 +61,7 @@
                     {{-- Nút Run All --}}
                     @if(stats.pending > 0)
                         <form action="/admin/migrations/run" method="POST" class="d-inline"
-                              data-confirm="Chạy tất cả {{ stats.pending }} migration đang chờ?">
+                              onsubmit="return confirm('Chạy tất cả {{ stats.pending }} migration đang chờ?')">
                             <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                             <button type="submit" class="btn btn-success btn-sm">
                                 <i class="fas fa-play me-1"></i>Run All Pending ({{ stats.pending }})
@@ -71,7 +71,7 @@
                     {{-- Nút Rollback Last --}}
                     @if(stats.executed > 0)
                         <form action="/admin/migrations/rollback" method="POST" class="d-inline"
-                              data-confirm="Rollback migration được thực thi gần nhất?">
+                              onsubmit="return confirm('Rollback migration được thực thi gần nhất?')">
                             <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                             <button type="submit" class="btn btn-outline-danger btn-sm">
                                 <i class="fas fa-undo me-1"></i>Rollback Last
@@ -192,7 +192,7 @@
                                     @if(migration.status === 'pending')
                                         <form action="/admin/migrations/{{ migration.name }}/run"
                                               method="POST" class="d-inline"
-                                              data-confirm="Chạy migration: {{ migration.name }}?">
+                                              onsubmit="return confirm('Chạy migration: {{ migration.name }}?')">
                                             <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                                             <button type="submit" class="btn btn-sm btn-success action-btn">
                                                 <i class="fas fa-play me-1"></i>Run
@@ -201,7 +201,7 @@
                                     @else
                                         <form action="/admin/migrations/{{ migration.name }}/rollback"
                                               method="POST" class="d-inline"
-                                              data-confirm="Rollback migration: {{ migration.name }}?">
+                                              onsubmit="return confirm('Rollback migration: {{ migration.name }}?')">
                                             <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                                             <button type="submit" class="btn btn-sm btn-outline-danger action-btn">
                                                 <i class="fas fa-undo me-1"></i>Rollback

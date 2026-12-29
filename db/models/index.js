@@ -10,15 +10,6 @@ const config = require(__dirname + '/../../config/config.json')[env];
 const db = {};
 
 let sequelize;
-config.pool = {
-  max: 80,//số kết nối tối đa
-  min: 0,
-  idle: 10000, // thời gian (ms) một kết nối có thể nhàn rỗi trước khi bị đóng
-  acquire: 30000,// thời gian tối đa 30s (ms) Sequelize chờ để lấy kết nối trước khi timeout
-};
-
-config.timezone = '+07:00'; // hoặc 'Asia/Ho_Chi_Minh' nếu dùng moment/tz
-
 if (config.use_env_variable) {
   sequelize = new Sequelize(process.env[config.use_env_variable], config);
 } else {

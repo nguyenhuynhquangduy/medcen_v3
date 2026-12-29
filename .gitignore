@@ -4,6 +4,3 @@ storage/
 logs/
 npm-debug.log*
 *.rar
-/dist
-/backups
-/storage
