@@ -11,10 +11,21 @@ module.exports = (sequelize, DataTypes) => {
      */
     static associate(models) {
       // define association here
+      qc_kho_hoatchat.hasMany(models.qc_phieu_nhap_hoachat_ct, {
+        foreignKey: 'hoatChatId',
+        as: 'chiTietNhap',
+      });
+      qc_kho_hoatchat.hasMany(models.qc_phieu_xuat_hoachat_ct, {
+        foreignKey: 'hoatChatId',
+        as: 'chiTietXuat',
+      });
     }
   }
   qc_kho_hoatchat.init({
-    tenHoaChat: DataTypes.STRING,
+    tenHoaChat: {
+      type: DataTypes.STRING(255),
+      allowNull: false
+    },
     congThucHoaHoc: DataTypes.STRING,
     maSoTheKho: DataTypes.STRING,
     casCode: DataTypes.STRING,
@@ -26,7 +37,10 @@ module.exports = (sequelize, DataTypes) => {
     hanDung: DataTypes.STRING,
     ngayNhan: DataTypes.DATEONLY,
     soLuongNhapKho: DataTypes.DECIMAL,
-    tonKho: DataTypes.DECIMAL,
+    tonKho: {
+      type: DataTypes.DECIMAL(18, 4),
+      defaultValue: 0
+    },
     ngayMoNap: DataTypes.DATEONLY,
     ghiChu: DataTypes.TEXT,
     phanLoai: DataTypes.STRING,
