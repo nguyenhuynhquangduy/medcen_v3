@@ -1,0 +1,65 @@
+@component('layouts/main', { title: title || 'Phiếu xuất hóa chất - MEDCEN' })
+@slot('main')
+<div class="container-fluid py-4" data-qc-screen="phieu-xuat" data-csrf="{{ csrfToken }}" data-can-create="{{ canCreate }}" data-can-update="{{ canUpdate }}">
+    <div id="qc-message" class="alert" role="alert" hidden></div>
+    <div class="page-header mb-4">
+        <div class="row align-items-center">
+            <div class="col"><div class="page-pretitle text-primary fw-bold">QUẢN LÝ CHẤT LƯỢNG</div><h2 class="page-title">Lập phiếu xuất hóa chất</h2></div>
+            <div class="col-auto"><a href="/qc/phieu-xuat" class="btn btn-outline-primary me-1"><i class="ti ti-plus me-1"></i>Phiếu mới</a><a href="/qc/kho-hoachat" class="btn btn-outline-secondary"><i class="ti ti-arrow-left me-1"></i>Về kho hóa chất</a></div>
+        </div>
+    </div>
+    <div class="card shadow-sm border-0 mb-3">
+        <div class="card-header"><h3 class="card-title">Phiếu xuất gần đây</h3></div>
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+                <thead><tr><th>Số phiếu</th><th>Ngày xuất</th><th>Trạng thái</th><th></th></tr></thead>
+                <tbody id="voucher-list"><tr><td colspan="4" class="text-center text-muted">Đang tải...</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card shadow-sm border-0">
+        <div class="card-header d-flex justify-content-between"><h3 class="card-title">Thông tin phiếu</h3><span id="voucher-status" class="badge bg-secondary-lt">Phiếu mới (DRAFT)</span></div>
+        <form id="voucher-form" enctype="multipart/form-data">
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-3"><label class="form-label">Số phiếu (tự động)</label><input class="form-control" name="soPhieu" placeholder="Tự tạo khi lưu" readonly maxlength="50"></div>
+                    <div class="col-md-3"><label class="form-label required">Ngày xuất</label><input class="form-control" name="ngayXuat" type="date" required></div>
+                    <div class="col-md-3"><label class="form-label">Loại xuất</label><select class="form-select" name="loaiXuat"><option value="THU_NGHIEM">Thử nghiệm</option><option value="SAN_XUAT">Sản xuất</option><option value="KHAC">Khác</option></select></div>
+                    <div class="col-md-3"><label class="form-label">Bộ phận nhận</label><input class="form-control" name="boPhanNhan"></div>
+                    <div class="col-md-3"><label class="form-label">Người nhận</label><input class="form-control" name="nguoiNhan"></div>
+                    <div class="col-md-3"><label class="form-label">Người xuất</label><input class="form-control" name="nguoiXuat"></div>
+                    <div class="col-md-3"><label class="form-label">Lý do xuất</label><input class="form-control" name="lyDoXuat"></div>
+                    <div class="col-md-3"><label class="form-label">Ghi chú</label><input class="form-control" name="ghiChu"></div>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h3 class="mb-0">Chi tiết xuất</h3>
+                    <button id="add-detail" type="button" class="btn btn-sm btn-outline-primary"><i class="ti ti-plus me-1"></i>Thêm dòng</button>
+                </div>
+                <div class="table-responsive qc-detail-scroll">
+                    <table class="table table-bordered table-sm align-middle text-nowrap qc-detail-table">
+                        <thead><tr><th>Hoạt chất / lô tồn</th><th>Mã thẻ kho</th><th>CAS</th><th>Công thức</th><th>Mã hóa chất</th><th>Số lô</th><th>Quy cách</th><th>Số kiểm soát</th><th>Hạn dùng</th><th>ĐVT</th><th>Số lượng</th><th>Tồn khả dụng</th><th>Ngày mở nắp (nếu mới mở)</th><th>Ghi chú</th><th>Chứng từ (tối đa 5)</th><th></th></tr></thead>
+                        <tbody id="details-body"></tbody>
+                    </table>
+                </div>
+                <div class="alert alert-info py-2 mb-0">Mỗi dòng xuất có 5 ô chứng từ (PDF/JPG/PNG/XLSX/XLS, tối đa 10MB/tệp); khi bổ sung vượt quá 5, hệ thống giữ 5 tệp mới nhất.</div>
+            </div>
+            <div class="card-footer d-flex justify-content-between">
+                <button id="cancel-voucher" type="button" class="btn btn-outline-danger" hidden>Hủy phiếu</button>
+                <div class="ms-auto d-flex gap-2">
+                    <button id="save-draft" type="button" class="btn btn-outline-primary"><i class="ti ti-device-floppy me-1"></i>Lưu nháp</button>
+                    <button id="save-post" type="button" class="btn btn-primary"><i class="ti ti-check me-1"></i>Lưu và ghi sổ</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<datalist id="qc-quy-cach-options"></datalist>
+@pushTo('js')
+<script src="/js/qc-chemical.js"></script>
+@end
+@pushTo('css')
+<link rel="stylesheet" href="/css/qc-chemical.css">
+@end
+@end
+@end

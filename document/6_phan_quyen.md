@@ -126,3 +126,9 @@ Expose helper `can(maQuyen, action)` qua `res.locals`:
   <button>Thêm tài khoản</button>
 @endif
 ```
+
+## 5. Phân quyền kho hóa chất QC
+
+- Dùng quyền riêng `QC_KHO_HOACHAT` cho màn hình kho, phiếu nhập/xuất và tệp chứng từ; quyền `QC` hiện hữu tiếp tục dành cho quản lý danh mục QC.
+- Quyền đọc bảo vệ các trang, danh sách và tải chứng từ; quyền tạo cho phép lập phiếu; quyền sửa cho phép cập nhật nháp, ghi sổ và hủy phiếu.
+- Seed mặc định gán quyền xem/tạo/sửa cho các nhóm `IT`, `BGD` và `kho`.

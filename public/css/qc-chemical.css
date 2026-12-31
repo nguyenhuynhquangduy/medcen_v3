@@ -1,0 +1,43 @@
+.qc-detail-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+.qc-detail-table {
+    min-width: 1900px;
+}
+
+.qc-chemical-picker {
+    position: relative;
+    min-width: 260px;
+}
+
+.qc-chemical-suggestions {
+    position: relative;
+    max-height: 220px;
+    overflow-y: auto;
+    white-space: normal;
+}
+
+.qc-file-slots {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(120px, 1fr));
+    gap: 0.4rem;
+    min-width: 700px;
+}
+
+.qc-file-slot {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+}
+
+.qc-file-slot input[type="file"] {
+    max-width: 150px;
+}
+
+.qc-detail-documents {
+    max-width: 700px;
+}

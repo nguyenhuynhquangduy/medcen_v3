@@ -34,6 +34,13 @@
       "nhomChucNang": "Chất lượng",
       "moTa": "Xem, tạo, sửa, xóa danh mục chất chuẩn và hóa chất",
       "isActive": true
+    },
+    {
+      "maQuyen": "QC_KHO_HOACHAT",
+      "tenQuyen": "Quản lý kho hóa chất QC",
+      "nhomChucNang": "Chất lượng",
+      "moTa": "Xem kho, lập/sửa phiếu nhập xuất, ghi sổ và hủy phiếu hóa chất",
+      "isActive": true
     }
   ],
   "nhomquyens": [
@@ -94,6 +101,30 @@
     {
       "maNhom": "duan",
       "maQuyen": "duan"
+    },
+    {
+      "maNhom": "IT",
+      "maQuyen": "QC_KHO_HOACHAT",
+      "coTheTao": true,
+      "coTheXem": true,
+      "coTheSua": true,
+      "coTheXoa": false
+    },
+    {
+      "maNhom": "BGD",
+      "maQuyen": "QC_KHO_HOACHAT",
+      "coTheTao": true,
+      "coTheXem": true,
+      "coTheSua": true,
+      "coTheXoa": false
+    },
+    {
+      "maNhom": "kho",
+      "maQuyen": "QC_KHO_HOACHAT",
+      "coTheTao": true,
+      "coTheXem": true,
+      "coTheSua": true,
+      "coTheXoa": false
     }
   ]
 }

@@ -1,0 +1,94 @@
+@component('layouts/main', { title: title || 'Kho hóa chất QC - MEDCEN' })
+@slot('main')
+<div class="container-xl py-4" data-qc-screen="kho-hoachat" data-csrf="{{ csrfToken }}" data-can-create="{{ canCreate }}" data-can-update="{{ canUpdate }}">
+    <div id="qc-message" class="alert" role="alert" hidden></div>
+    <div class="page-header mb-4">
+        <div class="row align-items-center">
+            <div class="col">
+                <div class="page-pretitle text-primary fw-bold">QUẢN LÝ CHẤT LƯỢNG</div>
+                <h2 class="page-title">Kho hóa chất</h2>
+            </div>
+            <div class="col-auto">
+                <a class="btn btn-outline-primary" href="/qc/phieu-nhap"><i class="ti ti-file-import me-1"></i>Phiếu nhập</a>
+                <a class="btn btn-outline-primary" href="/qc/phieu-xuat"><i class="ti ti-file-export me-1"></i>Phiếu xuất</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-3">
+        <div class="card-header"><h3 class="card-title">Tìm kiếm và lọc kho</h3></div>
+        <div class="card-body">
+            <form id="stock-filter" class="row g-2 align-items-end">
+                <div class="col-12"><div class="form-hint">Số lượng tồn chỉ thay đổi khi ghi sổ hoặc hủy phiếu nhập/xuất.</div></div>
+                <div class="col-lg-4 col-md-6">
+                    <label class="form-label">Tìm tên, mã thẻ kho, CAS, số lô hoặc phân loại</label>
+                    <input class="form-control" name="q" type="search" placeholder="Nhập từ khóa">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Tồn kho</label>
+                    <select class="form-select" name="hetTon">
+                        <option value="">Tất cả</option>
+                        <option value="false">Còn tồn</option>
+                        <option value="true">Hết tồn</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Hạn dùng</label>
+                    <select class="form-select" name="sapHetHan">
+                        <option value="">Tất cả</option>
+                        <option value="true">Sắp hết hạn (90 ngày)</option>
+                    </select>
+                </div>
+                <div class="col-auto"><button class="btn btn-primary" type="submit"><i class="ti ti-search me-1"></i>Lọc</button></div>
+                <div class="col-auto"><button class="btn btn-outline-secondary" type="reset">Xóa lọc</button></div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h3 class="card-title mb-0"><i class="ti ti-flask me-2 text-primary"></i>Danh sách hóa chất</h3>
+            <span id="stock-page-info" class="text-muted small"></span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table table-hover text-nowrap">
+                <thead><tr>
+                    <th>ID</th><th>Tên hóa chất</th><th>Công thức</th><th>Mã thẻ kho</th><th>CAS</th><th>Số lô</th>
+                    <th>Số kiểm soát</th><th>Mã hóa chất</th><th>Nhà sản xuất</th><th>Quy cách</th><th>Hạn dùng</th><th>Ngày nhận</th>
+                    <th>Số lượng nhập kho</th><th>Tồn kho</th><th>Ngày mở nắp</th><th>Phân loại</th><th>Vị trí lưu trữ</th><th>Ghi chú</th>
+                    <th>Người sửa cuối</th><th>Trạng thái</th><th>Chứng từ</th><th>Thao tác</th>
+                </tr></thead>
+                <tbody id="stock-rows"><tr><td colspan="22" class="text-center text-muted py-4">Đang tải...</td></tr></tbody>
+            </table>
+        </div>
+        <div class="card-footer d-flex justify-content-between align-items-center">
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="stock-prev" disabled><i class="ti ti-chevron-left me-1"></i>Trước</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="stock-next" disabled>Sau<i class="ti ti-chevron-right ms-1"></i></button>
+        </div>
+    </div>
+</div>
+<div class="modal modal-blur fade" id="quick-operation-modal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="quick-operation-form">
+                <input type="hidden" name="quickType"><input type="hidden" name="stockId">
+                <div class="modal-header"><h3 class="modal-title" id="quick-operation-title">Thao tác nhanh</h3><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+                <div class="modal-body">
+                    <div class="alert alert-info py-2" id="quick-stock-available"></div>
+                    <div class="mb-3"><label class="form-label">Số phiếu (tự động)</label><input class="form-control" name="number" placeholder="Tự tạo khi lưu" readonly></div>
+                    <div class="mb-3"><label class="form-label required">Ngày</label><input class="form-control" name="date" type="date" required></div>
+                    <div class="mb-3"><label class="form-label required">Số lượng</label><input class="form-control" name="quantity" type="number" min="0.0001" step="0.0001" required></div>
+                    <div class="mb-3"><label class="form-label">Đơn vị tính</label><input class="form-control" name="unit"></div>
+                    <div class="mb-3" id="quick-open-date-field" hidden><label class="form-label">Ngày mở nắp</label><input class="form-control" name="ngayMoNap" type="date"></div>
+                    <div class="form-text">Thao tác nhanh sẽ tạo và ghi sổ phiếu ngay; xuất kho sẽ bị chặn nếu không đủ tồn.</div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-link" data-bs-dismiss="modal">Đóng</button><button type="submit" class="btn btn-primary">Tạo và ghi sổ</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+@pushTo('js')
+<script src="/js/qc-chemical.js"></script>
+@end
+@end
+@end

@@ -211,7 +211,7 @@
             </div>
             @end
             <!-- Nhóm menu drop-down: QC & Kho QC -->
-            @if(isAdmin || can('QC', 'read'))
+            @if(isAdmin || can('QC', 'read') || can('QC_KHO_HOACHAT', 'read'))
             <div>
                 <button type="button" class="sidebar-group-toggle" @click="toggleGroup('medcen_left_group_kho', 'groupKhoOpen')" :aria-expanded="groupKhoOpen">
                     <span>QC </span>
@@ -238,33 +238,23 @@
                         </a>
                     </li>
                     @end
+                    @if(isAdmin || can('QC_KHO_HOACHAT', 'read'))
                     <li>
-                        <a href="/kho" class="sidebar-nav-link {{ currentPath === '/kho' ? 'active' : '' }}" title="Tồn kho &amp; Tra cứu Seri">
-                            <i class="ti ti-packages"></i>
-                            <span>Tồn kho &amp; Seri</span>
+                        <a href="/qc/kho-hoachat" class="sidebar-nav-link {{ currentPath === '/qc/kho-hoachat' ? 'active' : '' }}" title="Kho hóa chất QC">
+                            <i class="ti ti-flask-2"></i>
+                            <span>Kho hóa chất QC</span>
                         </a>
                     </li>
-                    @if(isAdmin || can('phieukho', 'read'))
                     <li>
-                        <a href="/kho/phieu-kho" class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/kho/phieu-kho') ? 'active' : '' }}" title="Phiếu Nhập / Xuất / Chuyển kho">
-                            <i class="ti ti-file-invoice"></i>
-                            <span>Phiếu Kho</span>
+                        <a href="/qc/phieu-nhap" class="sidebar-nav-link {{ currentPath === '/qc/phieu-nhap' ? 'active' : '' }}" title="Phiếu nhập hóa chất">
+                            <i class="ti ti-file-import"></i>
+                            <span>Phiếu nhập hóa chất</span>
                         </a>
                     </li>
-                    @end
-                    @if(isAdmin || can('danhmuckho', 'read'))
                     <li>
-                        <a href="/kho/danh-muc/kho" class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/kho/danh-muc') ? 'active' : '' }}" title="Kho / NCC / Khách hàng">
-                            <i class="ti ti-building-warehouse"></i>
-                            <span>Danh mục </span>
-                        </a>
-                    </li>
-                    @end
-                    @if(isAdmin || can('baocaokho', 'read'))
-                    <li>
-                        <a href="/kho/bao-cao" class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/kho/bao-cao') ? 'active' : '' }}" title="Báo cáo Nhập - Xuất - Tồn &amp; Excel">
-                            <i class="ti ti-file-spreadsheet"></i>
-                            <span>Báo cáo &amp; Excel</span>
+                        <a href="/qc/phieu-xuat" class="sidebar-nav-link {{ currentPath === '/qc/phieu-xuat' ? 'active' : '' }}" title="Phiếu xuất hóa chất">
+                            <i class="ti ti-file-export"></i>
+                            <span>Phiếu xuất hóa chất</span>
                         </a>
                     </li>
                     @end

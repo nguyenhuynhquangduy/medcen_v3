@@ -19,6 +19,7 @@ async function initPermissions() {
         let createdQuyens = 0;
         let createdNhoms = 0;
         let createdLinks = 0;
+        const newChemicalStockLinks = [];
 
         const quyenMap = new Map();
         for (const item of quyens) {
@@ -68,7 +69,48 @@ async function initPermissions() {
                     coTheXoa: Boolean(link.coTheXoa),
                 },
             });
-            if (created) createdLinks += 1;
+            if (created) {
+                createdLinks += 1;
+                if (link.maQuyen === 'QC_KHO_HOACHAT') {
+                    newChemicalStockLinks.push({
+                        nhomQuyenId,
+                        quyenId,
+                        flags: {
+                            coTheTao: Boolean(link.coTheTao),
+                            coTheXem: Boolean(link.coTheXem),
+                            coTheSua: Boolean(link.coTheSua),
+                            coTheXoa: Boolean(link.coTheXoa)
+                        }
+                    });
+                }
+            }
+        }
+
+        for (const rolePermission of newChemicalStockLinks) {
+            const members = await db.taikhoan_nhomquyen.findAll({
+                where: { nhomQuyenId: rolePermission.nhomQuyenId },
+                attributes: ['MATK'],
+                raw: true
+            });
+            for (const { MATK } of members) {
+                const existing = await db.taikhoan_quyen.findOne({
+                    where: { MATK, quyenId: rolePermission.quyenId }
+                });
+                const current = existing ? existing.toJSON() : {};
+                const flags = Object.fromEntries(
+                    Object.entries(rolePermission.flags).map(([field, value]) => [field, Boolean(current[field] || value)])
+                );
+                if (existing) {
+                    await existing.update({ ...flags, capNhatLanCuoi: new Date() });
+                } else {
+                    await db.taikhoan_quyen.create({
+                        MATK,
+                        quyenId: rolePermission.quyenId,
+                        ...flags,
+                        capNhatLanCuoi: new Date()
+                    });
+                }
+            }
         }
 
         if (createdQuyens || createdNhoms || createdLinks) {

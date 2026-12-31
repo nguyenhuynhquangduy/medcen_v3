@@ -36,6 +36,11 @@ module.exports = (sequelize, DataTypes) => {
     donGia: { type: DataTypes.DECIMAL(18, 4), defaultValue: 0 },
     thanhTien: { type: DataTypes.DECIMAL(18, 4), defaultValue: 0 },
     viTriLuuTru: DataTypes.STRING,
+    fileChungTu1: DataTypes.STRING,
+    fileChungTu2: DataTypes.STRING,
+    fileChungTu3: DataTypes.STRING,
+    fileChungTu4: DataTypes.STRING,
+    fileChungTu5: DataTypes.STRING,
     ghiChu: DataTypes.TEXT,
   }, {
     sequelize,

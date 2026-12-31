@@ -57,6 +57,21 @@ module.exports = {
       ghiChu: {
         type: Sequelize.TEXT
       },
+      fileChungTu1: {
+        type: Sequelize.STRING
+      },
+      fileChungTu2: {
+        type: Sequelize.STRING
+      },
+      fileChungTu3: {
+        type: Sequelize.STRING
+      },
+      fileChungTu4: {
+        type: Sequelize.STRING
+      },
+      fileChungTu5: {
+        type: Sequelize.STRING
+      },
       createdAt: {
         allowNull: false,
         type: Sequelize.DATE

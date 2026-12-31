@@ -23,14 +23,22 @@ npx sequelize model:generate  --name qc_danhmuc_quycach --attributes tenQuyCach:
 
 11. qc_kho_hoatchats
 npx sequelize-cli model:generate  --name qc_kho_hoatchat --attributes tenHoaChat:string,congThucHoaHoc:string,maSoTheKho:string,casCode:string,soLo:string,soKiemSoat:string,maHoaChat:string,nsx:string,quyCach:string,hanDung:string,ngayNhan:dateonly,soLuongNhapKho:decimal,tonKho:decimal,ngayMoNap:dateonly,ghiChu:text,phanLoai:string,viTriLuuTru:string,fileChungTu1:string,fileChungTu2:string,fileChungTu3:string,fileChungTu4:string,fileChungTu5:string,nguoiChinhSuaCuoi:string
-# Phiếu nhập kho hóa chất (Header)
-npx sequelize-cli model:generate --name qc_phieu_nhap_hoachat --attributes soPhieu:string,ngayNhap:dateonly,nhaCungCap:string,soHoaDon:string,soChungTu:string,nguoiGiao:string,nguoiNhan:string,trangThai:string,ghiChu:text,fileChungTu1:string,fileChungTu2:string,fileChungTu3:string,fileChungTu4:string,fileChungTu5:string,nguoiChinhSuaCuoi:string
+# Phiếu nhập hóa chất (Header - bỏ 5 cột chứng từ)
+npx sequelize-cli model:generate 
+  --name qc_phieu_nhap_hoachat 
+  --attributes soPhieu:string,ngayNhap:dateonly,nhaCungCap:string,soHoaDon:string,soChungTu:string,nguoiGiao:string,nguoiNhan:string,trangThai:string,ghiChu:text,nguoiChinhSuaCuoi:string
 
-# Chi tiết phiếu nhập kho hóa chất (Detail - quản lý theo lô + quy cách)
-npx sequelize-cli model:generate --name qc_phieu_nhap_hoachat_ct --attributes phieuNhapId:integer,hoatChatId:integer,maSoTheKho:string,casCode:string,soLo:string,quyCach:string,soKiemSoat:string,hanDung:string,donViTinh:string,soLuong:decimal,donGia:decimal,thanhTien:decimal,viTriLuuTru:string,ghiChu:text
+# Chi tiết phiếu nhập hóa chất (Detail - chứng từ đi theo lô + quy cách)
+npx sequelize-cli model:generate 
+  --name qc_phieu_nhap_hoachat_ct 
+  --attributes phieuNhapId:integer,hoatChatId:integer,maSoTheKho:string,casCode:string,soLo:string,quyCach:string,soKiemSoat:string,hanDung:string,donViTinh:string,soLuong:decimal,donGia:decimal,thanhTien:decimal,viTriLuuTru:string,ghiChu:text,fileChungTu1:string,fileChungTu2:string,fileChungTu3:string,fileChungTu4:string,fileChungTu5:string
 
-# Phiếu xuất kho hóa chất (Header)
-npx sequelize-cli model:generate --name qc_phieu_xuat_hoachat --attributes soPhieu:string,ngayXuat:dateonly,loaiXuat:string,boPhanNhan:string,nguoiNhan:string,nguoiXuat:string,lyDoXuat:text,trangThai:string,ghiChu:text,fileChungTu1:string,fileChungTu2:string,fileChungTu3:string,fileChungTu4:string,fileChungTu5:string,nguoiChinhSuaCuoi:string
+# Phiếu xuất hóa chất (Header - bỏ 5 cột chứng từ)
+npx sequelize-cli model:generate 
+  --name qc_phieu_xuat_hoachat 
+  --attributes soPhieu:string,ngayXuat:dateonly,loaiXuat:string,boPhanNhan:string,nguoiNhan:string,nguoiXuat:string,lyDoXuat:text,trangThai:string,ghiChu:text,nguoiChinhSuaCuoi:string
 
-# Chi tiết phiếu xuất kho hóa chất (Detail - quản lý theo lô + quy cách)
-npx sequelize-cli model:generate --name qc_phieu_xuat_hoachat_ct --attributes phieuXuatId:integer,hoatChatId:integer,maSoTheKho:string,casCode:string,soLo:string,quyCach:string,soKiemSoat:string,hanDung:string,donViTinh:string,soLuong:decimal,viTriLuuTru:string,ghiChu:text
+# Chi tiết phiếu xuất hóa chất (Detail - chứng từ đi theo lô + quy cách)
+npx sequelize-cli model:generate 
+  --name qc_phieu_xuat_hoachat_ct 
+  --attributes phieuXuatId:integer,hoatChatId:integer,maSoTheKho:string,casCode:string,soLo:string,quyCach:string,soKiemSoat:string,hanDung:string,donViTinh:string,soLuong:decimal,viTriLuuTru:string,ghiChu:text,fileChungTu1:string,fileChungTu2:string,fileChungTu3:string,fileChungTu4:string,fileChungTu5:string

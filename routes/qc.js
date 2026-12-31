@@ -2,9 +2,14 @@ const router = require('express').Router();
 const qcController = require('../controllers/qcController');
 const { ensureAuthenticated, requirePermission } = require('../middleware/auth');
 const logs = require('../utils/log');
+const qcChemicalController = require('../controllers/qcChemicalController');
 
 router.use(ensureAuthenticated);
 router.use(logs);
+
+router.get('/kho-hoachat', requirePermission('QC_KHO_HOACHAT', 'read'), qcChemicalController.pages.stock);
+router.get('/phieu-nhap', requirePermission('QC_KHO_HOACHAT', 'read'), qcChemicalController.pages.inbound);
+router.get('/phieu-xuat', requirePermission('QC_KHO_HOACHAT', 'read'), qcChemicalController.pages.outbound);
 
 router.get('/danh-muc/chat-chuan', requirePermission('QC', 'read'), qcController.chatChuan.index);
 router.post('/danh-muc/chat-chuan', requirePermission('QC', 'create'), qcController.chatChuan.create);

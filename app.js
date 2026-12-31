@@ -229,6 +229,7 @@ app.use('/profile', require('./routes/profile'));
 app.use('/du-an', require('./routes/project'));
 app.use('/tep-dinh-kem', require('./routes/attachment'));
 app.use('/qc', require('./routes/qc'));
+app.use('/api/qc', require('./routes/qcChemicalApi'));
 // Đặt trước middleware bắt 404 / error handler trong app.js
 app.get('/.well-known/appspecific/com.chrome.devtools.json', (req, res) => {
     res.status(204).end();

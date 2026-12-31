@@ -39,11 +39,6 @@ module.exports = (sequelize, DataTypes) => {
       defaultValue: 'DRAFT'
     },
     ghiChu: DataTypes.TEXT,
-    fileChungTu1: DataTypes.STRING,
-    fileChungTu2: DataTypes.STRING,
-    fileChungTu3: DataTypes.STRING,
-    fileChungTu4: DataTypes.STRING,
-    fileChungTu5: DataTypes.STRING,
     nguoiChinhSuaCuoi: DataTypes.STRING
   }, {
     sequelize,
