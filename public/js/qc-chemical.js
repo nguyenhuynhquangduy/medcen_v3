@@ -63,6 +63,14 @@
         return value === undefined || value === null || value === '' ? '-' : String(value);
     }
 
+    function appendWordWrappedText(node, value, wordLimit) {
+        const words = escapeText(value).trim().split(/\s+/);
+        for (let index = 0; index < words.length; index += wordLimit) {
+            if (index > 0) node.appendChild(document.createElement('br'));
+            node.appendChild(document.createTextNode(words.slice(index, index + wordLimit).join(' ')));
+        }
+    }
+
     function stockDocuments(record) {
         return [
             ...(record.chiTietNhap || []).flatMap((detail) => fileFields
@@ -123,7 +131,17 @@
             record.soLuongNhapKho, record.tonKho, record.ngayMoNap, record.phanLoai,
             record.viTriLuuTru, record.ghiChu, record.nguoiChinhSuaCuoi
         ];
-        fields.forEach((value) => tr.appendChild(element('td', escapeText(value))));
+        fields.forEach((value, index) => {
+            const cell = document.createElement('td');
+            const hyphenatedToken = typeof value === 'string' && /^[^\s-]+(?:-[^\s-]+)+$/.test(value);
+            if ([0, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14].includes(index) || hyphenatedToken) {
+                cell.classList.add('qc-stock-no-break', 'text-nowrap');
+                cell.textContent = escapeText(value);
+            } else {
+                appendWordWrappedText(cell, value, 30);
+            }
+            tr.appendChild(cell);
+        });
 
         const statusCell = element('td');
         const badge = element('span', Number(record.tonKho) > 0 ? 'Còn tồn' : 'Hết tồn',
@@ -154,21 +172,6 @@
         });
         tr.appendChild(docs);
 
-        const actions = element('td', null, 'text-nowrap');
-        if (canCreate && canUpdate) {
-            ['nhap', 'xuat'].forEach((type) => {
-                const label = type === 'nhap' ? 'Nhập' : 'Xuất';
-                const button = element('button', label, `btn btn-sm ${type === 'nhap' ? 'btn-primary' : 'btn-outline-primary'} me-1`);
-                button.type = 'button';
-                button.dataset.quickType = type;
-                button.dataset.stockId = record.id;
-                button.addEventListener('click', () => openQuickOperation(type, record.id));
-                actions.appendChild(button);
-            });
-        } else {
-            actions.appendChild(element('span', 'Chỉ xem', 'text-muted small'));
-        }
-        tr.appendChild(actions);
         return tr;
     }
 
@@ -181,7 +184,7 @@
         if (!result.items.length) {
             const row = element('tr');
             const cell = element('td', 'Không có dữ liệu phù hợp.', 'text-center text-muted py-4');
-            cell.colSpan = 22;
+            cell.colSpan = 21;
             row.appendChild(cell);
             body.appendChild(row);
         } else {
@@ -196,69 +199,47 @@
     }
 
     function initStockScreen() {
+        const filter = document.getElementById('stock-filter');
         document.getElementById('stock-filter').addEventListener('submit', (event) => {
             event.preventDefault();
             renderStock(1).catch((error) => showMessage(error.message, 'danger'));
         });
-        document.getElementById('stock-filter').addEventListener('reset', () => {
+        filter.addEventListener('reset', () => {
             setTimeout(() => renderStock(1).catch((error) => showMessage(error.message, 'danger')), 0);
         });
-        document.getElementById('quick-operation-form').addEventListener('submit', async (event) => {
-            event.preventDefault();
-            const formData = new FormData(event.currentTarget);
-            const type = formData.get('quickType');
-            const stockId = Number(formData.get('stockId'));
-            const stock = stockItems.find((item) => item.id === stockId);
-            const quantity = Number(formData.get('quantity'));
-            if (!stock || !Number.isFinite(quantity) || quantity <= 0) {
-                showMessage('Chọn hóa chất và nhập số lượng lớn hơn 0.', 'danger');
-                return;
-            }
-            const isInbound = type === 'nhap';
-            const chemical = chemicalItems.find((item) => item.tenHoaChat === stock.tenHoaChat);
-            if (!chemical) {
-                showMessage(`Hoạt chất "${stock.tenHoaChat}" chưa có trong danh mục hóa chất.`, 'danger');
-                return;
-            }
-            const date = formData.get('date');
-            const voucherData = {
-                soPhieu: formData.get('number'),
-                [isInbound ? 'ngayNhap' : 'ngayXuat']: date,
-                ...(isInbound ? {} : { loaiXuat: 'THU_NGHIEM' }),
-                chiTiet: [{
-                    danhMucHoaChatId: chemical.id,
-                    tenHoaChat: chemical.tenHoaChat,
-                    ...(isInbound ? {} : { hoatChatId: stock.id }),
-                    maSoTheKho: stock.maSoTheKho,
-                    casCode: stock.casCode,
-                    congThucHoaHoc: chemical.congThucHoaHoc,
-                    maHoaChat: chemical.Code,
-                    soLo: stock.soLo || '',
-                    quyCach: stock.quyCach || '',
-                    soKiemSoat: stock.soKiemSoat,
-                    hanDung: stock.hanDung,
-                    donViTinh: formData.get('unit'),
-                    soLuong: quantity,
-                    ...(isInbound ? {
-                        donGia: 0,
-                        viTriLuuTru: stock.viTriLuuTru
-                    } : {
-                        ngayMoNap: formData.get('ngayMoNap')
-                    })
-                }]
-            };
-            const path = isInbound ? 'nhap' : 'xuat';
-            const endpoint = `${apiRoot}/phieu-${path}`;
+        document.getElementById('stock-export').addEventListener('click', async () => {
+            const query = new URLSearchParams(new FormData(filter));
+            [...query.entries()].forEach(([key, value]) => {
+                if (!value) query.delete(key);
+            });
             try {
-                const voucher = await request(endpoint, { method: 'POST', body: JSON.stringify(voucherData) });
-                await request(`${endpoint}/${voucher.id}/post`, {
-                    method: 'POST',
-                    body: JSON.stringify({ chiTiet: voucherData.chiTiet })
+                const response = await fetch(`${apiRoot}/kho-hoachat/export${query.toString() ? `?${query}` : ''}`, {
+                    headers: { Accept: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }
                 });
-                bootstrap.Modal.getOrCreateInstance(document.getElementById('quick-operation-modal')).hide();
-                event.currentTarget.reset();
-                showMessage(`Đã ghi sổ phiếu ${voucher.soPhieu}.`, 'success');
-                await renderStock(1);
+                const contentType = response.headers.get('content-type') || '';
+                if (!response.ok || !contentType.includes('spreadsheetml')) {
+                    const text = await response.text();
+                    let message = `Không thể xuất Excel (HTTP ${response.status}).`;
+                    try {
+                        const payload = JSON.parse(text);
+                        message = payload.message || message;
+                    } catch {
+                        if (text && response.ok) message = 'Máy chủ không trả về tệp Excel hợp lệ.';
+                    }
+                    throw new Error(message);
+                }
+                const blob = await response.blob();
+                if (!blob.size) throw new Error('Tệp Excel xuất ra đang rỗng.');
+                const disposition = response.headers.get('content-disposition') || '';
+                const filename = /filename="([^"]+)"/i.exec(disposition);
+                const link = document.createElement('a');
+                const objectUrl = URL.createObjectURL(blob);
+                link.href = objectUrl;
+                link.download = filename ? filename[1] : 'qc-chemical-stock.xlsx';
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
             } catch (error) {
                 showMessage(error.message, 'danger');
             }
@@ -269,25 +250,7 @@
         document.getElementById('stock-next').addEventListener('click', (event) => {
             renderStock(Number(event.currentTarget.dataset.page)).catch((error) => showMessage(error.message, 'danger'));
         });
-        Promise.all([loadStock(), loadCatalogs(), renderStock(1)])
-            .catch((error) => showMessage(error.message, 'danger'));
-    }
-
-    function openQuickOperation(type, stockId) {
-        const form = document.getElementById('quick-operation-form');
-        const stock = stockItems.find((item) => item.id === Number(stockId));
-        if (!stock) return;
-        form.elements.namedItem('quickType').value = type;
-        form.elements.namedItem('stockId').value = stock.id;
-        form.elements.namedItem('number').value = '';
-        form.elements.namedItem('date').value = today;
-        form.elements.namedItem('unit').value = '';
-        form.elements.namedItem('quantity').value = '';
-        document.getElementById('quick-operation-title').textContent =
-            `${type === 'nhap' ? 'Nhập nhanh' : 'Xuất nhanh'}: ${stock.tenHoaChat} · ${stock.soLo || 'Chưa có lô'}`;
-        document.getElementById('quick-stock-available').textContent = `Tồn khả dụng: ${stock.tonKho || 0}`;
-        document.getElementById('quick-open-date-field').hidden = type !== 'xuat';
-        bootstrap.Modal.getOrCreateInstance(document.getElementById('quick-operation-modal')).show();
+        renderStock(1).catch((error) => showMessage(error.message, 'danger'));
     }
 
     function renderDetailDocuments(row, detail) {
@@ -312,37 +275,45 @@
         const row = document.createElement('tr');
         row.className = 'qc-detail-row';
         const chemCell = document.createElement('td');
-        const chemicalPicker = element('div', null, 'qc-chemical-picker');
-        const chemicalInput = element('input');
-        chemicalInput.type = 'search';
-        chemicalInput.className = 'form-control form-control-sm';
-        chemicalInput.placeholder = 'Gõ tên hoạt chất...';
-        chemicalInput.autocomplete = 'off';
-        chemicalInput.required = true;
-        chemicalInput.setAttribute('role', 'combobox');
-        chemicalInput.setAttribute('aria-autocomplete', 'list');
-        chemicalInput.setAttribute('aria-expanded', 'false');
-        chemicalPicker.appendChild(chemicalInput);
-        const suggestions = element('div', null, 'qc-chemical-suggestions list-group shadow-sm');
-        suggestions.hidden = true;
-        chemicalPicker.appendChild(suggestions);
-        chemCell.appendChild(chemicalPicker);
         const chemicalId = element('input');
         chemicalId.type = 'hidden';
         chemicalId.name = 'danhMucHoaChatId';
-        chemCell.appendChild(chemicalId);
         const chemicalName = element('input');
         chemicalName.type = 'hidden';
         chemicalName.name = 'tenHoaChat';
-        chemCell.appendChild(chemicalName);
-
-        let batchSelect = null;
+        let chemicalInput = null;
+        let suggestions = null;
+        let stockSelect = null;
         if (type === 'xuat') {
-            batchSelect = element('select', null, 'form-select form-select-sm');
-            batchSelect.name = 'hoatChatId';
-            batchSelect.required = true;
-            batchSelect.appendChild(new Option('Chọn lô còn tồn', ''));
-            chemCell.appendChild(batchSelect);
+            stockSelect = element('select', null, 'form-select form-select-sm');
+            stockSelect.name = 'hoatChatId';
+            stockSelect.required = true;
+            stockSelect.appendChild(new Option('Chọn hóa chất tồn kho', ''));
+            stockItems.filter((stock) => Number(stock.tonKho) > 0).forEach((stock) => {
+                stockSelect.appendChild(new Option(
+                    `${stock.tenHoaChat} · ${stock.soLo || '(trống lô)'} · ${stock.quyCach || '(trống quy cách)'} · tồn ${stock.tonKho}`,
+                    stock.id
+                ));
+            });
+            chemCell.appendChild(stockSelect);
+            chemCell.append(chemicalId, chemicalName);
+        } else {
+            const chemicalPicker = element('div', null, 'qc-chemical-picker');
+            chemicalInput = element('input');
+            chemicalInput.type = 'search';
+            chemicalInput.className = 'form-control form-control-sm';
+            chemicalInput.placeholder = 'Gõ tên hoạt chất...';
+            chemicalInput.autocomplete = 'off';
+            chemicalInput.required = true;
+            chemicalInput.setAttribute('role', 'combobox');
+            chemicalInput.setAttribute('aria-autocomplete', 'list');
+            chemicalInput.setAttribute('aria-expanded', 'false');
+            chemicalPicker.appendChild(chemicalInput);
+            suggestions = element('div', null, 'qc-chemical-suggestions list-group shadow-sm');
+            suggestions.hidden = true;
+            chemicalPicker.appendChild(suggestions);
+            chemCell.appendChild(chemicalPicker);
+            chemCell.append(chemicalId, chemicalName);
         }
         row.appendChild(chemCell);
 
@@ -350,15 +321,19 @@
             'maSoTheKho', 'casCode', 'congThucHoaHoc', 'maHoaChat',
             'soLo', 'quyCach', 'soKiemSoat', 'hanDung', 'donViTinh'
         ];
+        if (type === 'nhap') dataFields.splice(dataFields.indexOf('donViTinh'), 0, 'ngayMoNap');
         dataFields.forEach((field) => {
             const cell = document.createElement('td');
             const input = element('input');
             input.className = 'form-control form-control-sm';
             input.name = field;
-            if (field === 'hanDung') input.type = 'date';
-            if (field === 'donViTinh') input.placeholder = 'ĐVT';
+            if (field === 'hanDung' || field === 'ngayMoNap') input.type = 'date';
+            if (field === 'donViTinh') {
+                input.placeholder = 'ĐVT';
+                input.classList.add('qc-unit-input');
+            }
             if (field === 'quyCach') input.setAttribute('list', 'qc-quy-cach-options');
-            if (type === 'xuat' && (field === 'soLo' || field === 'quyCach')) input.readOnly = true;
+            if (type === 'xuat') input.readOnly = true;
             cell.appendChild(input);
             row.appendChild(cell);
         });
@@ -369,8 +344,12 @@
         quantity.min = '0.0001';
         quantity.required = true;
         quantity.name = 'soLuong';
-        quantity.className = 'form-control form-control-sm';
+        quantity.className = 'form-control form-control-sm qc-quantity-input';
+        quantityCell.className = 'qc-quantity-cell';
         quantityCell.appendChild(quantity);
+        if (type === 'xuat') {
+            quantityCell.appendChild(element('div', 'Chọn hóa chất tồn kho', 'qc-available-stock form-hint small mt-1'));
+        }
         row.appendChild(quantityCell);
 
         if (type === 'nhap') {
@@ -378,7 +357,7 @@
             price.type = 'hidden';
             price.name = 'donGia';
             price.value = '0';
-            row.appendChild(price);
+            quantityCell.appendChild(price);
             const locationCell = document.createElement('td');
             const location = element('input');
             location.name = 'viTriLuuTru';
@@ -386,14 +365,16 @@
             locationCell.appendChild(location);
             row.appendChild(locationCell);
         } else {
-            const stockCell = element('td', 'Chọn hóa chất');
-            stockCell.className = 'qc-available-stock text-nowrap';
-            row.appendChild(stockCell);
+            const location = element('input');
+            location.type = 'hidden';
+            location.name = 'viTriLuuTru';
+            chemCell.appendChild(location);
             const openCell = document.createElement('td');
             const openedDate = element('input');
             openedDate.type = 'date';
             openedDate.name = 'ngayMoNap';
             openedDate.className = 'form-control form-control-sm';
+            openedDate.readOnly = true;
             openCell.appendChild(openedDate);
             row.appendChild(openCell);
         }
@@ -404,24 +385,26 @@
         note.className = 'form-control form-control-sm';
         noteCell.appendChild(note);
         row.appendChild(noteCell);
-        const filesCell = document.createElement('td');
-        const documents = element('div', null, 'qc-detail-documents mb-2');
-        filesCell.appendChild(documents);
-        const fileSlots = element('div', null, 'qc-file-slots');
-        for (let slot = 0; slot < 5; slot += 1) {
-            const slotWrapper = element('label', null, 'qc-file-slot');
-            slotWrapper.appendChild(element('span', `Tệp ${slot + 1}`, 'small text-muted'));
-            const picker = element('input');
-            picker.type = 'file';
-            picker.accept = '.pdf,.jpg,.jpeg,.png,.xlsx,.xls';
-            picker.className = 'form-control form-control-sm qc-detail-file';
-            picker.dataset.fileSlot = String(slot);
-            picker.title = `Chọn chứng từ ${slot + 1}`;
-            slotWrapper.appendChild(picker);
-            fileSlots.appendChild(slotWrapper);
+        if (type === 'nhap') {
+            const filesCell = document.createElement('td');
+            const documents = element('div', null, 'qc-detail-documents mb-2');
+            filesCell.appendChild(documents);
+            const fileSlots = element('div', null, 'qc-file-slots');
+            for (let slot = 0; slot < 5; slot += 1) {
+                const slotWrapper = element('label', null, 'qc-file-slot');
+                slotWrapper.appendChild(element('span', `Tệp ${slot + 1}`, 'small text-muted'));
+                const picker = element('input');
+                picker.type = 'file';
+                picker.accept = '.pdf,.jpg,.jpeg,.png,.xlsx,.xls';
+                picker.className = 'form-control form-control-sm qc-detail-file';
+                picker.dataset.fileSlot = String(slot);
+                picker.title = `Chọn chứng từ ${slot + 1}`;
+                slotWrapper.appendChild(picker);
+                fileSlots.appendChild(slotWrapper);
+            }
+            filesCell.appendChild(fileSlots);
+            row.appendChild(filesCell);
         }
-        filesCell.appendChild(fileSlots);
-        row.appendChild(filesCell);
         const removeCell = document.createElement('td');
         const removeButton = element('button', 'Xóa', 'btn btn-sm btn-outline-danger');
         removeButton.type = 'button';
@@ -443,72 +426,73 @@
             row.querySelector('[name="casCode"]').value = chemical.Cas || '';
             row.querySelector('[name="congThucHoaHoc"]').value = chemical.congThucHoaHoc || '';
             row.querySelector('[name="maHoaChat"]').value = chemical.Code || '';
-            if (batchSelect) {
-                batchSelect.replaceChildren(new Option('Chọn lô còn tồn', ''));
-                stockItems.filter((stock) =>
-                    stock.tenHoaChat === chemical.tenHoaChat &&
-                    (Number(stock.tonKho) > 0 || String(stock.id) === batchSelect.dataset.selectedId)
-                ).forEach((stock) => {
-                    batchSelect.appendChild(new Option(
-                        `${stock.soLo || '(trống lô)'} · ${stock.quyCach || '(trống quy cách)'} · tồn ${stock.tonKho || 0}`,
-                        stock.id
-                    ));
-                });
-                if (batchSelect.dataset.selectedId) {
-                    batchSelect.value = batchSelect.dataset.selectedId;
-                    batchSelect.dispatchEvent(new Event('change'));
-                    delete batchSelect.dataset.selectedId;
-                }
-            }
-            updateStockWarnings();
         }
-        row.selectChemical = selectChemical;
 
-        chemicalInput.addEventListener('input', () => {
-            chemicalId.value = '';
-            chemicalName.value = '';
-            const query = chemicalInput.value.trim().toLocaleLowerCase('vi');
-            suggestions.replaceChildren();
-            if (!query) {
-                chemicalInput.setCustomValidity('');
-                suggestions.hidden = true;
-                chemicalInput.setAttribute('aria-expanded', 'false');
-                return;
-            }
-            const matches = chemicalItems.filter((item) =>
-                String(item.tenHoaChat || '').toLocaleLowerCase('vi').startsWith(query)
-            );
-            chemicalInput.setCustomValidity('Hãy chọn đúng hoạt chất trong danh sách gợi ý.');
-            matches.forEach((chemical) => {
-                const option = element('button', null, 'list-group-item list-group-item-action py-2');
-                option.type = 'button';
-                option.appendChild(element('span', chemical.tenHoaChat, 'd-block fw-semibold'));
-                const extra = [chemical.maSoTheKho, chemical.Cas, chemical.Code].filter(Boolean).join(' · ');
-                if (extra) option.appendChild(element('small', extra, 'd-block text-muted'));
-                option.addEventListener('mousedown', (event) => event.preventDefault());
-                option.addEventListener('click', () => selectChemical(chemical));
-                suggestions.appendChild(option);
-            });
-            if (!matches.length) suggestions.appendChild(element('div', 'Không tìm thấy hoạt chất phù hợp.', 'list-group-item small text-muted'));
-            suggestions.hidden = false;
-            chemicalInput.setAttribute('aria-expanded', 'true');
-        });
-        chemicalInput.addEventListener('blur', () => {
-            window.setTimeout(() => {
-                suggestions.hidden = true;
-                chemicalInput.setAttribute('aria-expanded', 'false');
-            }, 120);
-        });
-        if (batchSelect) {
-            batchSelect.addEventListener('change', () => {
-                const stock = stockItems.find((item) => String(item.id) === batchSelect.value);
-                if (!stock) return;
-                ['maSoTheKho', 'casCode', 'soLo', 'quyCach', 'soKiemSoat', 'hanDung'].forEach((field) => {
-                    const input = row.querySelector(`[name="${field}"]`);
-                    if (input) input.value = stock[field] || '';
-                });
+        if (type === 'xuat') {
+            row.selectStock = (stock) => {
+                const chemical = chemicalItems.find((item) => item.tenHoaChat === stock.tenHoaChat);
+                chemicalId.value = chemical ? String(chemical.id) : '';
+                chemicalName.value = stock.tenHoaChat || '';
+                ['maSoTheKho', 'casCode', 'congThucHoaHoc', 'maHoaChat', 'soLo', 'quyCach', 'soKiemSoat', 'hanDung', 'donViTinh', 'viTriLuuTru', 'ngayMoNap']
+                    .forEach((field) => {
+                        const input = row.querySelector(`[name="${field}"]`);
+                        if (input) input.value = stock[field] || '';
+                    });
                 row.querySelector('.qc-available-stock').textContent = `Tồn khả dụng: ${stock.tonKho || 0}`;
                 updateStockWarnings();
+            };
+            stockSelect.addEventListener('change', () => {
+                const stock = stockItems.find((item) => String(item.id) === stockSelect.value);
+                if (stock) {
+                    row.selectStock(stock);
+                    return;
+                }
+                chemicalId.value = '';
+                chemicalName.value = '';
+                ['maSoTheKho', 'casCode', 'congThucHoaHoc', 'maHoaChat', 'soLo', 'quyCach', 'soKiemSoat', 'hanDung', 'donViTinh', 'viTriLuuTru', 'ngayMoNap']
+                    .forEach((field) => {
+                        const input = row.querySelector(`[name="${field}"]`);
+                        if (input) input.value = '';
+                    });
+                row.querySelector('.qc-available-stock').textContent = 'Chọn hóa chất tồn kho';
+                updateStockWarnings();
+            });
+        } else {
+            row.selectChemical = selectChemical;
+            chemicalInput.addEventListener('input', () => {
+                chemicalId.value = '';
+                chemicalName.value = '';
+                const query = chemicalInput.value.trim().toLocaleLowerCase('vi');
+                suggestions.replaceChildren();
+                if (!query) {
+                    chemicalInput.setCustomValidity('');
+                    suggestions.hidden = true;
+                    chemicalInput.setAttribute('aria-expanded', 'false');
+                    return;
+                }
+                const matches = chemicalItems.filter((item) =>
+                    String(item.tenHoaChat || '').toLocaleLowerCase('vi').startsWith(query)
+                );
+                chemicalInput.setCustomValidity('Hãy chọn đúng hoạt chất trong danh sách gợi ý.');
+                matches.forEach((chemical) => {
+                    const option = element('button', null, 'list-group-item list-group-item-action py-2');
+                    option.type = 'button';
+                    option.appendChild(element('span', chemical.tenHoaChat, 'd-block fw-semibold'));
+                    const extra = [chemical.maSoTheKho, chemical.Cas, chemical.Code].filter(Boolean).join(' · ');
+                    if (extra) option.appendChild(element('small', extra, 'd-block text-muted'));
+                    option.addEventListener('mousedown', (event) => event.preventDefault());
+                    option.addEventListener('click', () => selectChemical(chemical));
+                    suggestions.appendChild(option);
+                });
+                if (!matches.length) suggestions.appendChild(element('div', 'Không tìm thấy hoạt chất phù hợp.', 'list-group-item small text-muted'));
+                suggestions.hidden = false;
+                chemicalInput.setAttribute('aria-expanded', 'true');
+            });
+            chemicalInput.addEventListener('blur', () => {
+                window.setTimeout(() => {
+                    suggestions.hidden = true;
+                    chemicalInput.setAttribute('aria-expanded', 'false');
+                }, 120);
             });
         }
         row.addEventListener('input', (event) => {
@@ -522,29 +506,38 @@
         document.getElementById('details-body').appendChild(row);
         if (data) {
             if (data.id) row.dataset.detailId = String(data.id);
-            const name = data.tenHoaChat || (data.hoatChat && data.hoatChat.tenHoaChat) || '';
-            const maSoTheKho = data.maSoTheKho || (data.hoatChat && data.hoatChat.maSoTheKho);
-            const chemical = chemicalItems.find((item) =>
-                item.tenHoaChat === name && (!maSoTheKho || item.maSoTheKho === maSoTheKho)
-            ) || chemicalItems.find((item) => item.tenHoaChat === name);
-            if (chemical) {
-                const batchSelect = row.querySelector('[name="hoatChatId"]');
-                if (batchSelect) batchSelect.dataset.selectedId = String(data.hoatChatId || '');
-                row.selectChemical(chemical);
-                if (data.hoatChat) {
-                    ['congThucHoaHoc', 'maHoaChat'].forEach((field) => {
-                        const input = row.querySelector(`[name="${field}"]`);
-                        if (input && data.hoatChat[field] !== undefined && data.hoatChat[field] !== null) {
-                            input.value = data.hoatChat[field];
-                        }
-                    });
+            if (type === 'xuat') {
+                const stockId = String(data.hoatChatId || (data.hoatChat && data.hoatChat.id) || '');
+                const stock = stockItems.find((item) => String(item.id) === stockId);
+                const stockSelect = row.querySelector('[name="hoatChatId"]');
+                if (stock && ![...stockSelect.options].some((option) => option.value === stockId)) {
+                    stockSelect.appendChild(new Option(
+                        `${stock.tenHoaChat} · ${stock.soLo || '(trống lô)'} · ${stock.quyCach || '(trống quy cách)'} · tồn ${stock.tonKho || 0}`,
+                        stock.id
+                    ));
                 }
+                if (stock) {
+                    stockSelect.value = stockId;
+                    row.selectStock(stock);
+                }
+                for (const field of ['soLuong', 'ghiChu']) {
+                    const input = row.querySelector(`[name="${field}"]`);
+                    if (input && data[field] !== null && data[field] !== undefined) input.value = data[field];
+                }
+            } else {
+                const name = data.tenHoaChat || (data.hoatChat && data.hoatChat.tenHoaChat) || '';
+                const maSoTheKho = data.maSoTheKho || (data.hoatChat && data.hoatChat.maSoTheKho);
+                const chemical = chemicalItems.find((item) =>
+                    item.tenHoaChat === name && (!maSoTheKho || item.maSoTheKho === maSoTheKho)
+                ) || chemicalItems.find((item) => item.tenHoaChat === name);
+                if (chemical) row.selectChemical(chemical);
+                Object.keys(data).forEach((name) => {
+                    const input = row.querySelector(`[name="${name}"]`);
+                    if (input && data[name] !== null && data[name] !== undefined) input.value = data[name];
+                });
+                renderDetailDocuments(row, data);
             }
-            Object.keys(data).forEach((name) => {
-                const input = row.querySelector(`[name="${name}"]`);
-                if (input && data[name] !== null && data[name] !== undefined) input.value = data[name];
-            });
-            renderDetailDocuments(row, data);
+            updateStockWarnings();
         }
         return row;
     }
@@ -603,7 +596,6 @@
         }
         showMessage(`Đã lưu phiếu ${saved.soPhieu} ở trạng thái DRAFT.`, 'success');
         if (!id) window.history.replaceState({}, '', `${window.location.pathname}?id=${encodeURIComponent(saved.id)}`);
-        await loadVoucherList(type);
         await loadVoucher(type, saved.id);
     }
 
@@ -624,34 +616,6 @@
         document.getElementById('save-post').disabled = locked;
         document.getElementById('cancel-voucher').hidden = voucher.trangThai === 'CANCELLED' || !canUpdate;
         document.getElementById('cancel-voucher').disabled = voucher.trangThai === 'CANCELLED' || !canUpdate;
-    }
-
-    async function loadVoucherList(type) {
-        const path = type === 'nhap' ? 'nhap' : 'xuat';
-        const result = await request(`${apiRoot}/phieu-${path}?limit=20`);
-        const body = document.getElementById('voucher-list');
-        body.replaceChildren();
-        if (!result.items.length) {
-            const row = element('tr');
-            const cell = element('td', 'Chưa có phiếu.', 'text-center text-muted py-3');
-            cell.colSpan = 4;
-            row.appendChild(cell);
-            body.appendChild(row);
-            return;
-        }
-        result.items.forEach((voucher) => {
-            const row = document.createElement('tr');
-            row.appendChild(element('td', voucher.soPhieu));
-            row.appendChild(element('td', voucher[type === 'nhap' ? 'ngayNhap' : 'ngayXuat']));
-            row.appendChild(element('td', voucher.trangThai));
-            const action = document.createElement('td');
-            const link = element('a', voucher.trangThai === 'DRAFT' ? 'Mở / sửa' : 'Xem');
-            link.className = 'btn btn-sm btn-outline-primary';
-            link.href = `${window.location.pathname}?id=${encodeURIComponent(voucher.id)}`;
-            action.appendChild(link);
-            row.appendChild(action);
-            body.appendChild(row);
-        });
     }
 
     function initVoucherScreen(type) {
@@ -675,7 +639,6 @@
                 const endpoint = `${apiRoot}/phieu-${type === 'nhap' ? 'nhap' : 'xuat'}/${loadedVoucher.id}/cancel`;
                 await request(endpoint, { method: 'POST', body: JSON.stringify({}) });
                 showMessage('Đã hủy phiếu; tồn kho đã được hoàn tác nếu phiếu đã ghi sổ.', 'success');
-                await loadVoucherList(type);
                 await loadVoucher(type, loadedVoucher.id);
             } catch (error) {
                 showMessage(error.message, 'danger');
@@ -683,7 +646,7 @@
         });
         form.addEventListener('submit', (event) => event.preventDefault());
 
-        Promise.all([loadStock(), loadCatalogs(), loadVoucherList(type)])
+        Promise.all([loadStock(), loadCatalogs()])
             .then(async () => {
                 const id = params.get('id');
                 if (id) {
@@ -699,7 +662,78 @@
             .catch((error) => showMessage(error.message, 'danger'));
     }
 
+    function initVoucherManagement(type) {
+        const filter = document.getElementById('voucher-filter');
+        const body = document.getElementById('voucher-rows');
+        const pageInfo = document.getElementById('voucher-page-info');
+        const dateField = type === 'nhap' ? 'ngayNhap' : 'ngayXuat';
+        const endpoint = `${apiRoot}/phieu-${type}`;
+        const formPath = `/qc/phieu-${type}/tao`;
+        let currentPage = 1;
+
+        async function render(page) {
+            currentPage = page;
+            const query = new URLSearchParams(new FormData(filter));
+            query.set('page', String(page));
+            query.set('limit', '25');
+            const result = await request(`${endpoint}?${query}`);
+            body.replaceChildren();
+            if (!result.items.length) {
+                const row = element('tr');
+                const cell = element('td', 'Không có phiếu phù hợp.', 'text-center text-muted py-4');
+                cell.colSpan = type === 'nhap' ? 6 : 7;
+                row.appendChild(cell);
+                body.appendChild(row);
+            } else {
+                result.items.forEach((voucher) => {
+                    const row = document.createElement('tr');
+                    row.appendChild(element('td', escapeText(voucher.soPhieu)));
+                    row.appendChild(element('td', String(voucher[dateField] || '').slice(0, 10)));
+                    if (type === 'nhap') {
+                        row.appendChild(element('td', escapeText(voucher.nhaCungCap)));
+                        row.appendChild(element('td', escapeText(voucher.nguoiNhan)));
+                    } else {
+                        row.appendChild(element('td', escapeText(voucher.loaiXuat)));
+                        row.appendChild(element('td', escapeText(voucher.boPhanNhan)));
+                        row.appendChild(element('td', escapeText(voucher.nguoiNhan)));
+                    }
+                    const statusClass = voucher.trangThai === 'POSTED'
+                        ? 'badge bg-success-lt'
+                        : (voucher.trangThai === 'CANCELLED' ? 'badge bg-danger-lt' : 'badge bg-warning-lt');
+                    row.appendChild(element('td', escapeText(voucher.trangThai), statusClass));
+                    const action = document.createElement('td');
+                    const link = element('a', voucher.trangThai === 'DRAFT' ? 'Mở / sửa' : 'Xem', 'btn btn-sm btn-outline-primary');
+                    link.href = `${formPath}?id=${encodeURIComponent(voucher.id)}`;
+                    action.appendChild(link);
+                    row.appendChild(action);
+                    body.appendChild(row);
+                });
+            }
+            const pagination = result.pagination;
+            pageInfo.textContent = `Trang ${pagination.page} / ${Math.max(pagination.totalPages, 1)} · ${pagination.total} phiếu`;
+            document.getElementById('voucher-prev').disabled = pagination.page <= 1;
+            document.getElementById('voucher-next').disabled = pagination.page >= pagination.totalPages;
+        }
+
+        filter.addEventListener('submit', (event) => {
+            event.preventDefault();
+            render(1).catch((error) => showMessage(error.message, 'danger'));
+        });
+        filter.addEventListener('reset', () => {
+            setTimeout(() => render(1).catch((error) => showMessage(error.message, 'danger')), 0);
+        });
+        document.getElementById('voucher-prev').addEventListener('click', () => {
+            render(Math.max(1, currentPage - 1)).catch((error) => showMessage(error.message, 'danger'));
+        });
+        document.getElementById('voucher-next').addEventListener('click', () => {
+            render(currentPage + 1).catch((error) => showMessage(error.message, 'danger'));
+        });
+        render(1).catch((error) => showMessage(error.message, 'danger'));
+    }
+
     if (screen === 'kho-hoachat') initStockScreen();
     if (screen === 'phieu-nhap') initVoucherScreen('nhap');
     if (screen === 'phieu-xuat') initVoucherScreen('xuat');
+    if (screen === 'quan-ly-phieu-nhap') initVoucherManagement('nhap');
+    if (screen === 'quan-ly-phieu-xuat') initVoucherManagement('xuat');
 })();

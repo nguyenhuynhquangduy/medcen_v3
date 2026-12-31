@@ -5,16 +5,7 @@
     <div class="page-header mb-4">
         <div class="row align-items-center">
             <div class="col"><div class="page-pretitle text-primary fw-bold">QUẢN LÝ CHẤT LƯỢNG</div><h2 class="page-title">Lập phiếu xuất hóa chất</h2></div>
-            <div class="col-auto"><a href="/qc/phieu-xuat" class="btn btn-outline-primary me-1"><i class="ti ti-plus me-1"></i>Phiếu mới</a><a href="/qc/kho-hoachat" class="btn btn-outline-secondary"><i class="ti ti-arrow-left me-1"></i>Về kho hóa chất</a></div>
-        </div>
-    </div>
-    <div class="card shadow-sm border-0 mb-3">
-        <div class="card-header"><h3 class="card-title">Phiếu xuất gần đây</h3></div>
-        <div class="table-responsive">
-            <table class="table table-vcenter card-table">
-                <thead><tr><th>Số phiếu</th><th>Ngày xuất</th><th>Trạng thái</th><th></th></tr></thead>
-                <tbody id="voucher-list"><tr><td colspan="4" class="text-center text-muted">Đang tải...</td></tr></tbody>
-            </table>
+            <div class="col-auto"><a href="/qc/phieu-xuat" class="btn btn-outline-secondary me-1"><i class="ti ti-list me-1"></i>Quản lý phiếu xuất</a><a href="/qc/kho-hoachat" class="btn btn-outline-secondary"><i class="ti ti-arrow-left me-1"></i>Về kho hóa chất</a></div>
         </div>
     </div>
     <div class="card shadow-sm border-0">
@@ -38,11 +29,10 @@
                 </div>
                 <div class="table-responsive qc-detail-scroll">
                     <table class="table table-bordered table-sm align-middle text-nowrap qc-detail-table">
-                        <thead><tr><th>Hoạt chất / lô tồn</th><th>Mã thẻ kho</th><th>CAS</th><th>Công thức</th><th>Mã hóa chất</th><th>Số lô</th><th>Quy cách</th><th>Số kiểm soát</th><th>Hạn dùng</th><th>ĐVT</th><th>Số lượng</th><th>Tồn khả dụng</th><th>Ngày mở nắp (nếu mới mở)</th><th>Ghi chú</th><th>Chứng từ (tối đa 5)</th><th></th></tr></thead>
+                        <thead><tr><th>Hoạt chất tồn kho</th><th>Mã thẻ kho</th><th>CAS</th><th>Công thức</th><th>Mã hóa chất</th><th>Số lô</th><th>Quy cách</th><th>Số kiểm soát</th><th>Hạn dùng</th><th>ĐVT</th><th>Số lượng xuất<br><small class="text-muted fw-normal">Tồn khả dụng hiển thị bên dưới</small></th><th>Ngày mở nắp</th><th>Ghi chú</th><th></th></tr></thead>
                         <tbody id="details-body"></tbody>
                     </table>
                 </div>
-                <div class="alert alert-info py-2 mb-0">Mỗi dòng xuất có 5 ô chứng từ (PDF/JPG/PNG/XLSX/XLS, tối đa 10MB/tệp); khi bổ sung vượt quá 5, hệ thống giữ 5 tệp mới nhất.</div>
             </div>
             <div class="card-footer d-flex justify-content-between">
                 <button id="cancel-voucher" type="button" class="btn btn-outline-danger" hidden>Hủy phiếu</button>

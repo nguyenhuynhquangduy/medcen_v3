@@ -246,15 +246,15 @@
                         </a>
                     </li>
                     <li>
-                        <a href="/qc/phieu-nhap" class="sidebar-nav-link {{ currentPath === '/qc/phieu-nhap' ? 'active' : '' }}" title="Phiếu nhập hóa chất">
+                        <a href="/qc/phieu-nhap" class="sidebar-nav-link {{ currentPath.startsWith('/qc/phieu-nhap') ? 'active' : '' }}" title="Quản lý phiếu nhập hóa chất">
                             <i class="ti ti-file-import"></i>
-                            <span>Phiếu nhập hóa chất</span>
+                            <span>Quản lý phiếu nhập</span>
                         </a>
                     </li>
                     <li>
-                        <a href="/qc/phieu-xuat" class="sidebar-nav-link {{ currentPath === '/qc/phieu-xuat' ? 'active' : '' }}" title="Phiếu xuất hóa chất">
+                        <a href="/qc/phieu-xuat" class="sidebar-nav-link {{ currentPath.startsWith('/qc/phieu-xuat') ? 'active' : '' }}" title="Quản lý phiếu xuất hóa chất">
                             <i class="ti ti-file-export"></i>
-                            <span>Phiếu xuất hóa chất</span>
+                            <span>Quản lý phiếu xuất</span>
                         </a>
                     </li>
                     @end

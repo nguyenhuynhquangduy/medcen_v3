@@ -8,6 +8,10 @@
     min-width: 1900px;
 }
 
+.qc-detail-table td {
+    vertical-align: top !important;
+}
+
 .qc-chemical-picker {
     position: relative;
     min-width: 260px;
@@ -18,6 +22,64 @@
     max-height: 220px;
     overflow-y: auto;
     white-space: normal;
+}
+
+.qc-unit-input {
+    width: 8ch;
+    min-width: 8ch;
+}
+
+.qc-stock-table {
+    table-layout: auto;
+    width: max-content;
+    min-width: 100%;
+}
+
+.qc-stock-table th,
+.qc-stock-table td {
+    white-space: normal;
+    vertical-align: top;
+}
+
+.qc-stock-table .qc-stock-no-break {
+    white-space: nowrap !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+}
+
+.qc-quantity-input {
+    display: block;
+    width: 100%;
+}
+
+.qc-available-stock {
+    text-align: left;
+    white-space: normal !important;
+}
+
+.qc-detail-table input.form-control {
+    min-width: 9rem;
+}
+
+.qc-detail-table input[type="date"].form-control {
+    min-width: 10rem;
+}
+
+.qc-detail-table input[name="maSoTheKho"],
+.qc-detail-table input[name="casCode"],
+.qc-detail-table input[name="soLo"],
+.qc-detail-table input[name="soKiemSoat"],
+.qc-detail-table input[name="maHoaChat"] {
+    min-width: 12rem;
+}
+
+.qc-detail-table .qc-unit-input {
+    width: 8ch;
+    min-width: 8ch;
+}
+
+.qc-detail-table select[name="hoatChatId"] {
+    min-width: 260px;
 }
 
 .qc-file-slots {

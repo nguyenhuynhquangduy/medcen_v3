@@ -50,6 +50,7 @@ function validateDetails(value, type) {
             : Number(row.id);
         const soLuong = Number(row.soLuong);
         const donGia = type === 'nhap' ? Number(row.donGia || 0) : 0;
+        const ngayMoNap = cleanText(row.ngayMoNap);
         if (!Number.isSafeInteger(danhMucHoaChatId) || danhMucHoaChatId <= 0) {
             throw Object.assign(new Error(`Dòng ${index + 1}: vui lòng chọn hoạt chất từ danh mục.`), { status: 400 });
         }
@@ -67,6 +68,9 @@ function validateDetails(value, type) {
         }
         if (type === 'nhap' && (!Number.isFinite(donGia) || donGia < 0)) {
             throw Object.assign(new Error(`Dòng ${index + 1}: đơn giá không hợp lệ.`), { status: 400 });
+        }
+        if (type === 'nhap' && ngayMoNap && !validDateOnly(ngayMoNap)) {
+            throw Object.assign(new Error(`Dòng ${index + 1}: ngày mở nắp không hợp lệ.`), { status: 400 });
         }
         return {
             ...(detailId ? { id: detailId } : {}),
@@ -87,6 +91,7 @@ function validateDetails(value, type) {
                 donGia,
                 thanhTien: Number((soLuong * donGia).toFixed(4)),
                 viTriLuuTru: cleanText(row.viTriLuuTru),
+                ngayMoNap,
                 ghiChu: cleanText(row.ghiChu),
                 nsx: cleanText(row.nsx),
                 phanLoai: cleanText(row.phanLoai)

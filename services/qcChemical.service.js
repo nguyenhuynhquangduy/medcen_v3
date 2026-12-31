@@ -50,7 +50,7 @@ function mergeInboundDetails(details) {
         current.soLuong = Number((current.soLuong + detail.soLuong).toFixed(4));
         current.thanhTien = Number((previousAmount + incomingAmount).toFixed(4));
         setDetailFiles(current, [...detailFiles(current), ...detailFiles(detail)]);
-        for (const field of ['viTriLuuTru', 'soKiemSoat']) {
+        for (const field of ['viTriLuuTru', 'soKiemSoat', 'ngayMoNap']) {
             if (detail[field]) current[field] = detail[field];
         }
         current.donGia = current.soLuong ? Number((current.thanhTien / current.soLuong).toFixed(4)) : 0;
@@ -73,8 +73,7 @@ function dateString(date) {
     return `${year}-${month}-${day}`;
 }
 
-async function listStock(query) {
-    const { page, limit, offset } = pagination(query);
+function stockWhere(query) {
     const where = {};
     const searchFields = ['tenHoaChat', 'maSoTheKho', 'casCode', 'soLo', 'phanLoai'];
     const search = String(query.q || '').trim();
@@ -89,30 +88,39 @@ async function listStock(query) {
         const limitDate = dateString(horizon);
         where.hanDung = { [Op.and]: [{ [Op.gte]: today }, { [Op.lte]: limitDate }] };
     }
+    return where;
+}
+
+function stockIncludes() {
+    return [
+        {
+            model: db.qc_phieu_nhap_hoachat_ct,
+            as: 'chiTietNhap',
+            attributes: ['id', 'phieuNhapId', 'hoatChatId', ...FILE_FIELDS],
+            include: [{
+                model: db.qc_phieu_nhap_hoachat,
+                as: 'phieuNhap',
+                attributes: ['id', 'soPhieu', 'ngayNhap', 'trangThai']
+            }]
+        },
+        {
+            model: db.qc_phieu_xuat_hoachat_ct,
+            as: 'chiTietXuat',
+            attributes: ['id', 'phieuXuatId', 'hoatChatId', ...FILE_FIELDS],
+            include: [{
+                model: db.qc_phieu_xuat_hoachat,
+                as: 'phieuXuat',
+                attributes: ['id', 'soPhieu', 'ngayXuat', 'trangThai']
+            }]
+        }
+    ];
+}
+
+async function listStock(query) {
+    const { page, limit, offset } = pagination(query);
     const result = await db.qc_kho_hoatchat.findAndCountAll({
-        where,
-        include: [
-            {
-                model: db.qc_phieu_nhap_hoachat_ct,
-                as: 'chiTietNhap',
-                attributes: ['id', 'phieuNhapId', 'hoatChatId', ...FILE_FIELDS],
-                include: [{
-                    model: db.qc_phieu_nhap_hoachat,
-                    as: 'phieuNhap',
-                    attributes: ['id', 'soPhieu', 'ngayNhap', 'trangThai']
-                }]
-            },
-            {
-                model: db.qc_phieu_xuat_hoachat_ct,
-                as: 'chiTietXuat',
-                attributes: ['id', 'phieuXuatId', 'hoatChatId', ...FILE_FIELDS],
-                include: [{
-                    model: db.qc_phieu_xuat_hoachat,
-                    as: 'phieuXuat',
-                    attributes: ['id', 'soPhieu', 'ngayXuat', 'trangThai']
-                }]
-            }
-        ],
+        where: stockWhere(query),
+        include: stockIncludes(),
         distinct: true,
         limit, offset, order: [['hanDung', 'ASC'], ['id', 'DESC']]
     });
@@ -120,6 +128,15 @@ async function listStock(query) {
         items: result.rows,
         pagination: { page, limit, total: result.count, totalPages: Math.ceil(result.count / limit) }
     };
+}
+
+async function exportStock(query) {
+    return db.qc_kho_hoatchat.findAll({
+        where: stockWhere(query),
+        include: stockIncludes(),
+        distinct: true,
+        order: [['hanDung', 'ASC'], ['id', 'DESC']]
+    });
 }
 
 async function getStock(id) {
@@ -239,7 +256,10 @@ async function listVouchers(type, query) {
     const search = String(query.q || '').trim();
     if (search) where[Op.or] = [
         { soPhieu: { [Op.like]: `%${search}%` } },
-        { nguoiNhan: { [Op.like]: `%${search}%` } }
+        { nguoiNhan: { [Op.like]: `%${search}%` } },
+        type === 'nhap'
+            ? { nhaCungCap: { [Op.like]: `%${search}%` } }
+            : { boPhanNhan: { [Op.like]: `%${search}%` } }
     ];
     const result = await config.Header.findAndCountAll({
         attributes: config.headerAttributes,
@@ -433,9 +453,10 @@ async function createVoucher(type, body, files, user) {
                 const rows = type === 'nhap' ? mergeInboundDetails(details) : details;
                 await config.Detail.bulkCreate(rows.map((detail) => {
                     const {
-                        ngayMoNap, danhMucHoaChatId, tenHoaChat, congThucHoaHoc, maHoaChat, nsx, phanLoai, id,
+                        danhMucHoaChatId, tenHoaChat, congThucHoaHoc, maHoaChat, nsx, phanLoai, id,
                         ...row
                     } = detail;
+                    if (type === 'xuat') delete row.ngayMoNap;
                     return { ...row, [config.idField]: voucher.id };
                 }), { transaction });
                 await voucher.save({ transaction });
@@ -482,9 +503,10 @@ async function updateVoucher(type, id, body, files, user) {
         const normalized = type === 'nhap' ? mergeInboundDetails(details) : details;
         await config.Detail.bulkCreate(normalized.map((detail) => {
             const {
-                ngayMoNap, danhMucHoaChatId, tenHoaChat, congThucHoaHoc, maHoaChat, nsx, phanLoai, id,
+                danhMucHoaChatId, tenHoaChat, congThucHoaHoc, maHoaChat, nsx, phanLoai, id,
                 ...row
             } = detail;
+            if (type === 'xuat') delete row.ngayMoNap;
             return { ...row, [config.idField]: voucher.id };
         }), { transaction });
         await voucher.save({ transaction });
@@ -550,7 +572,7 @@ async function postVoucher(type, id, body, user) {
                 update.ngayNhan = voucher.ngayNhap;
                 const lines = voucher[config.detailAlias].filter((line) => line.hoatChatId === stockId);
                 const lastLine = lines[lines.length - 1];
-                for (const field of ['viTriLuuTru', 'hanDung', 'soKiemSoat']) {
+                for (const field of ['viTriLuuTru', 'hanDung', 'soKiemSoat', 'ngayMoNap']) {
                     if (lastLine[field]) update[field] = lastLine[field];
                 }
             } else {
@@ -623,6 +645,6 @@ async function cancelVoucher(type, id, user) {
 module.exports = {
     FILE_FIELDS, actorName, detailFiles, setDetailFiles, mergeInboundDetails,
     formatVoucherNumber, nextVoucherNumber,
-    listStock, getStock, listChemicalCatalog, listPackageCatalog, listVouchers, getVoucher,
+    listStock, exportStock, getStock, listChemicalCatalog, listPackageCatalog, listVouchers, getVoucher,
     createVoucher, updateVoucher, postVoucher, cancelVoucher
 };

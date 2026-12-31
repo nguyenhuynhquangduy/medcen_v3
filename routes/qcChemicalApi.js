@@ -12,6 +12,7 @@ const STOCK_PERMISSION = 'QC_KHO_HOACHAT';
 router.get('/chung-tu', requirePermission(STOCK_PERMISSION, 'read'), controller.files.download);
 router.get('/danh-muc/hoa-chat', requirePermission(STOCK_PERMISSION, 'read'), controller.catalog.chemicals);
 router.get('/danh-muc/quy-cach', requirePermission(STOCK_PERMISSION, 'read'), controller.catalog.packages);
+router.get('/kho-hoachat/export', requirePermission(STOCK_PERMISSION, 'read'), controller.stock.export);
 router.get('/kho-hoachat', requirePermission(STOCK_PERMISSION, 'read'), controller.stock.list);
 router.get('/kho-hoachat/:id', requirePermission(STOCK_PERMISSION, 'read'), controller.stock.show);
 

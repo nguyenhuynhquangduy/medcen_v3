@@ -48,17 +48,20 @@
     <div class="card shadow-sm border-0">
         <div class="card-header d-flex justify-content-between align-items-center">
             <h3 class="card-title mb-0"><i class="ti ti-flask me-2 text-primary"></i>Danh sách hóa chất</h3>
-            <span id="stock-page-info" class="text-muted small"></span>
+            <div class="d-flex align-items-center gap-2">
+                <span id="stock-page-info" class="text-muted small"></span>
+                <button type="button" class="btn btn-sm btn-success" id="stock-export"><i class="ti ti-file-spreadsheet me-1"></i>Xuất Excel</button>
+            </div>
         </div>
         <div class="table-responsive">
-            <table class="table table-vcenter card-table table-hover text-nowrap">
+            <table class="table table-vcenter card-table table-hover qc-stock-table">
                 <thead><tr>
                     <th>ID</th><th>Tên hóa chất</th><th>Công thức</th><th>Mã thẻ kho</th><th>CAS</th><th>Số lô</th>
                     <th>Số kiểm soát</th><th>Mã hóa chất</th><th>Nhà sản xuất</th><th>Quy cách</th><th>Hạn dùng</th><th>Ngày nhận</th>
                     <th>Số lượng nhập kho</th><th>Tồn kho</th><th>Ngày mở nắp</th><th>Phân loại</th><th>Vị trí lưu trữ</th><th>Ghi chú</th>
-                    <th>Người sửa cuối</th><th>Trạng thái</th><th>Chứng từ</th><th>Thao tác</th>
+                    <th>Người sửa cuối</th><th>Trạng thái</th><th>Chứng từ</th>
                 </tr></thead>
-                <tbody id="stock-rows"><tr><td colspan="22" class="text-center text-muted py-4">Đang tải...</td></tr></tbody>
+                <tbody id="stock-rows"><tr><td colspan="21" class="text-center text-muted py-4">Đang tải...</td></tr></tbody>
             </table>
         </div>
         <div class="card-footer d-flex justify-content-between align-items-center">
@@ -67,28 +70,11 @@
         </div>
     </div>
 </div>
-<div class="modal modal-blur fade" id="quick-operation-modal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <form id="quick-operation-form">
-                <input type="hidden" name="quickType"><input type="hidden" name="stockId">
-                <div class="modal-header"><h3 class="modal-title" id="quick-operation-title">Thao tác nhanh</h3><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
-                <div class="modal-body">
-                    <div class="alert alert-info py-2" id="quick-stock-available"></div>
-                    <div class="mb-3"><label class="form-label">Số phiếu (tự động)</label><input class="form-control" name="number" placeholder="Tự tạo khi lưu" readonly></div>
-                    <div class="mb-3"><label class="form-label required">Ngày</label><input class="form-control" name="date" type="date" required></div>
-                    <div class="mb-3"><label class="form-label required">Số lượng</label><input class="form-control" name="quantity" type="number" min="0.0001" step="0.0001" required></div>
-                    <div class="mb-3"><label class="form-label">Đơn vị tính</label><input class="form-control" name="unit"></div>
-                    <div class="mb-3" id="quick-open-date-field" hidden><label class="form-label">Ngày mở nắp</label><input class="form-control" name="ngayMoNap" type="date"></div>
-                    <div class="form-text">Thao tác nhanh sẽ tạo và ghi sổ phiếu ngay; xuất kho sẽ bị chặn nếu không đủ tồn.</div>
-                </div>
-                <div class="modal-footer"><button type="button" class="btn btn-link" data-bs-dismiss="modal">Đóng</button><button type="submit" class="btn btn-primary">Tạo và ghi sổ</button></div>
-            </form>
-        </div>
-    </div>
-</div>
 @pushTo('js')
 <script src="/js/qc-chemical.js"></script>
+@end
+@pushTo('css')
+<link rel="stylesheet" href="/css/qc-chemical.css">
 @end
 @end
 @end

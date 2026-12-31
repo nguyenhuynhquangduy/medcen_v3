@@ -56,6 +56,9 @@ module.exports = {
       viTriLuuTru: {
         type: Sequelize.STRING
       },
+      ngayMoNap: {
+        type: Sequelize.DATEONLY,
+      },
       ghiChu: {
         type: Sequelize.TEXT
       },
