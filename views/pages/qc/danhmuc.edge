@@ -1,0 +1,245 @@
+@component('layouts/main', { title: title || 'Danh mục QC - MEDCEN' })
+@slot('main')
+<div class="container-xl py-4">
+    @if(errorMessages && errorMessages.length)
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="ti ti-alert-circle me-2"></i>
+        @each(msg in errorMessages)
+        <span>{{ msg }}</span>
+        @end
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    @end
+
+    @if(successMessages && successMessages.length)
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="ti ti-circle-check me-2"></i>
+        @each(msg in successMessages)
+        <span>{{ msg }}</span>
+        @end
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    @end
+
+    <div class="page-header d-print-none mb-4">
+        <div class="row align-items-center">
+            <div class="col">
+                <div class="page-pretitle text-primary fw-bold">QUẢN LÝ CHẤT LƯỢNG</div>
+                <h2 class="page-title">{{ catalogTitle }}</h2>
+            </div>
+            @if(permissions.create)
+            <div class="col-auto ms-auto d-print-none">
+                <button type="button" class="btn btn-primary" id="createRecordButton">
+                    <i class="ti ti-plus me-1"></i>Thêm mới
+                </button>
+            </div>
+            @end
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-3">
+        <div class="card-body py-3">
+            <form action="{{ listPath }}" method="GET" class="row g-2 align-items-end">
+                <div class="col-md-10">
+                    <label class="form-label mb-1">Tìm kiếm</label>
+                    <input type="search" name="q" class="form-control" value="{{ filters.q }}"
+                        placeholder="Nhập tên, công thức, mã, CAS hoặc ghi chú...">
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="ti ti-search me-1"></i>Tìm
+                    </button>
+                    <a href="{{ listPath }}" class="btn btn-outline-secondary" title="Xóa bộ lọc">
+                        <i class="ti ti-x"></i>
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header d-flex align-items-center justify-content-between">
+            <h3 class="card-title fw-bold mb-0">
+                <i class="ti ti-list me-2 text-primary"></i>{{ catalogTitle }}
+            </h3>
+            <span class="text-muted small">{{ pagination.totalFiltered }} bản ghi</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        @each(field in columns)
+                        <th>{{ field.label }}</th>
+                        @end
+                        @if(permissions.update || permissions.delete)
+                        <th class="text-end">Thao tác</th>
+                        @end
+                    </tr>
+                </thead>
+                <tbody>
+                    @if(records.length === 0)
+                    <tr>
+                        <td colspan="{{ columns.length + (permissions.update || permissions.delete ? 2 : 1) }}"
+                            class="text-center text-muted py-4">Không có dữ liệu phù hợp.</td>
+                    </tr>
+                    @else
+                    @each(record in records)
+                    <tr>
+                        <td><span class="badge bg-light text-dark border">{{ record.id }}</span></td>
+                        @each(field in columns)
+                        <td class="{{ field.required ? 'fw-semibold' : '' }}">
+                            {{ record[field.name] || '-' }}
+                        </td>
+                        @end
+                        @if(permissions.update || permissions.delete)
+                        <td class="text-end text-nowrap">
+                            @if(permissions.update)
+                            <button type="button" class="btn btn-sm btn-outline-primary js-edit-record"
+                                data-id="{{ record.id }}" data-record="{{ record.editData }}">
+                                <i class="ti ti-edit me-1"></i>Sửa
+                            </button>
+                            @end
+                            @if(permissions.delete)
+                            <button type="button" class="btn btn-sm btn-outline-danger js-delete-record"
+                                data-id="{{ record.id }}" data-name="{{ record[fields[0].name] || '' }}">
+                                <i class="ti ti-trash me-1"></i>Xóa
+                            </button>
+                            @end
+                        </td>
+                        @end
+                    </tr>
+                    @end
+                    @end
+                </tbody>
+            </table>
+        </div>
+        @if(pagination.totalPages > 1)
+        <div class="card-footer d-flex justify-content-between align-items-center">
+            <span class="text-muted small">Trang {{ pagination.page }} / {{ pagination.totalPages }}</span>
+            <div class="btn-group">
+                @if(pagination.hasPrev)
+                <a href="{{ pagination.prevUrl }}" class="btn btn-outline-secondary">
+                    <i class="ti ti-chevron-left me-1"></i>Trước
+                </a>
+                @end
+                @if(pagination.hasNext)
+                <a href="{{ pagination.nextUrl }}" class="btn btn-outline-secondary">
+                    Sau<i class="ti ti-chevron-right ms-1"></i>
+                </a>
+                @end
+            </div>
+        </div>
+        @end
+    </div>
+</div>
+
+<div class="modal modal-blur fade" id="recordModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <form id="recordForm" method="POST" action="{{ listPath }}">
+                <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="recordModalTitle">Thêm mới</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        @each(field in fields)
+                        <div class="{{ field.type === 'textarea' ? 'col-12' : 'col-md-6' }}">
+                            <label class="form-label {{ field.required ? 'required' : '' }}">{{ field.label }}</label>
+                            @if(field.type === 'textarea')
+                            <textarea name="{{ field.name }}" class="form-control" rows="3"></textarea>
+                            @else
+                            <input type="text" name="{{ field.name }}" class="form-control"
+                                {{ field.required ? 'required' : '' }} maxlength="255">
+                            @end
+                        </div>
+                        @end
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-link link-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary" id="recordSubmitButton">Lưu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@if(permissions.delete)
+<div class="modal modal-blur fade" id="deleteRecordModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+        <div class="modal-content">
+            <form id="deleteRecordForm" method="POST">
+                <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+                <div class="modal-status bg-danger"></div>
+                <div class="modal-body text-center py-4">
+                    <i class="ti ti-alert-triangle text-danger" style="font-size: 42px;"></i>
+                    <h3 class="mt-2">Xác nhận xóa?</h3>
+                    <div class="text-muted">Xóa bản ghi <strong id="deleteRecordName"></strong>? Hành động này không thể hoàn tác.</div>
+                </div>
+                <div class="modal-footer">
+                    <div class="w-100">
+                        <div class="row">
+                            <div class="col">
+                                <button type="button" class="btn w-100" data-bs-dismiss="modal">Hủy</button>
+                            </div>
+                            <div class="col">
+                                <button type="submit" class="btn btn-danger w-100">Xóa</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@end
+
+@pushTo('js')
+<script>
+    (function () {
+        var listPath = '{{ listPath }}';
+        var recordModal = document.getElementById('recordModal');
+        var recordForm = document.getElementById('recordForm');
+        var deleteModal = document.getElementById('deleteRecordModal');
+
+        function openCreateForm() {
+            recordForm.reset();
+            recordForm.action = listPath;
+            document.getElementById('recordModalTitle').textContent = 'Thêm mới';
+            document.getElementById('recordSubmitButton').textContent = 'Tạo mới';
+            bootstrap.Modal.getOrCreateInstance(recordModal).show();
+        }
+
+        document.getElementById('createRecordButton')?.addEventListener('click', openCreateForm);
+
+        document.addEventListener('click', function (event) {
+            var editButton = event.target.closest('.js-edit-record');
+            if (editButton) {
+                recordForm.reset();
+                recordForm.action = listPath + '/' + encodeURIComponent(editButton.dataset.id) + '/update';
+                var data = JSON.parse(editButton.dataset.record);
+                Object.keys(data).forEach(function (name) {
+                    var input = recordForm.elements.namedItem(name);
+                    if (input) input.value = data[name] || '';
+                });
+                document.getElementById('recordModalTitle').textContent = 'Cập nhật';
+                document.getElementById('recordSubmitButton').textContent = 'Lưu thay đổi';
+                bootstrap.Modal.getOrCreateInstance(recordModal).show();
+            }
+
+            var deleteButton = event.target.closest('.js-delete-record');
+            if (deleteButton && deleteModal) {
+                document.getElementById('deleteRecordForm').action =
+                    listPath + '/' + encodeURIComponent(deleteButton.dataset.id) + '/delete';
+                document.getElementById('deleteRecordName').textContent = deleteButton.dataset.name || '';
+                bootstrap.Modal.getOrCreateInstance(deleteModal).show();
+            }
+        });
+    })();
+</script>
+@end
+@end
+@end

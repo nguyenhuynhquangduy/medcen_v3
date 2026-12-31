@@ -13,3 +13,7 @@ npx sequelize model:generate --name nhomquyen_quyen --attributes nhomQuyenId:int
 npx sequelize model:generate --name taikhoan_nhomquyen --attributes MATK:integer,nhomQuyenId:integer
 7. taikhoan_quyen
 npx sequelize model:generate --name taikhoan_quyen --attributes MATK:integer,quyenId:integer,coTheTao:boolean,coTheXem:boolean,coTheSua:boolean,coTheXoa:boolean,capNhatLanCuoi:date
+8. qc_danhmuc_hoachat
+npx sequelize model:generate --name qc_danhmuc_hoachat --attributes tenHoaChat:string,congThucHoaHoc:string,maSoTheKho:string,Cas:string,Code:string,ghiChu:text,capNhatLanCuoi:string
+9. qc_danhmuc_chatchuan //chat doi chieu
+npx sequelize model:generate --name qc_danhmuc_chatchuan --attributes tenChatDoiChieu:string,congThucHoaHoc:string,maSoTheKho:string,Cas:String,ghiChu:text,capNhatLanCuoi:string 

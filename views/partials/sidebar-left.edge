@@ -218,6 +218,20 @@
                     <i class="ti fs-5" :class="groupKhoOpen ? 'ti-chevron-down' : 'ti-chevron-right'"></i>
                 </button>
                 <ul class="sidebar-nav" x-show="groupKhoOpen" x-transition.opacity.duration.150ms>
+                    @if(isAdmin || can('QC', 'read'))
+                    <li>
+                        <a href="/qc/danh-muc/chat-chuan" class="sidebar-nav-link {{ currentPath === '/qc/danh-muc/chat-chuan' ? 'active' : '' }}" title="Danh mục chất chuẩn">
+                            <i class="ti ti-flask-2"></i>
+                            <span>Chất chuẩn</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/qc/danh-muc/hoa-chat" class="sidebar-nav-link {{ currentPath === '/qc/danh-muc/hoa-chat' ? 'active' : '' }}" title="Danh mục hóa chất">
+                            <i class="ti ti-flask"></i>
+                            <span>Hóa chất</span>
+                        </a>
+                    </li>
+                    @end
                     <li>
                         <a href="/kho" class="sidebar-nav-link {{ currentPath === '/kho' ? 'active' : '' }}" title="Tồn kho &amp; Tra cứu Seri">
                             <i class="ti ti-packages"></i>
