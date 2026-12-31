@@ -89,7 +89,9 @@
                         <td><span class="badge bg-light text-dark border">{{ record.id }}</span></td>
                         @each(field in columns)
                         <td class="{{ field.required ? 'fw-semibold' : '' }}">
-                            {{ record[field.name] || '-' }}
+                            {{ field.type === 'datetime'
+                                ? (record[field.name] ? moment(record[field.name]).format('DD/MM/YYYY HH:mm:ss') : '-')
+                                : (record[field.name] || '-') }}
                         </td>
                         @end
                         @if(permissions.update || permissions.delete)

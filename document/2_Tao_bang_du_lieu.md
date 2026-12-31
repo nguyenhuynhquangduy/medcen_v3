@@ -17,3 +17,9 @@ npx sequelize model:generate --name taikhoan_quyen --attributes MATK:integer,quy
 npx sequelize model:generate --name qc_danhmuc_hoachat --attributes tenHoaChat:string,congThucHoaHoc:string,maSoTheKho:string,Cas:string,Code:string,ghiChu:text,capNhatLanCuoi:string
 9. qc_danhmuc_chatchuan //chat doi chieu
 npx sequelize model:generate --name qc_danhmuc_chatchuan --attributes tenChatDoiChieu:string,congThucHoaHoc:string,maSoTheKho:string,Cas:String,ghiChu:text,capNhatLanCuoi:string 
+
+10. qc_danhmuc_quycach 
+npx sequelize model:generate  --name qc_danhmuc_quycach --attributes tenQuyCach:string,ghiChu:string,capNhatLanCuoi:string
+
+11. qc_kho_hoatchats
+npx sequelize-cli model:generate  --name qc_kho_hoatchat --attributes tenHoaChat:string,congThucHoaHoc:string,maSoTheKho:string,casCode:string,soLo:string,soKiemSoat:string,maHoaChat:string,nsx:string,quyCach:string,hanDung:string,ngayNhan:dateonly,soLuongNhapKho:decimal,tonKho:decimal,ngayMoNap:dateonly,ghiChu:text,phanLoai:string,viTriLuuTru:string,fileChungTu1:string,fileChungTu2:string,fileChungTu3:string,fileChungTu4:string,fileChungTu5:string,nguoiChinhSuaCuoi:string

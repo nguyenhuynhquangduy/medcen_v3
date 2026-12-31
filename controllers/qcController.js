@@ -4,6 +4,11 @@ const { hasPermission } = require('../middleware/auth');
 
 const PAGE_SIZE = 20;
 const LAST_UPDATED_FIELD = { name: 'capNhatLanCuoi', label: 'Cập nhật lần cuối' };
+const UPDATED_AT_FIELD = {
+    name: 'updatedAt',
+    label: 'Updated',
+    type: 'datetime'
+};
 
 const CATALOGS = {
     chatChuan: {
@@ -32,6 +37,17 @@ const CATALOGS = {
             { name: 'Cas', label: 'CAS' },
             { name: 'Code', label: 'Mã hóa chất' },
             { name: 'ghiChu', label: 'Ghi chú', type: 'textarea' }
+        ],
+        lastUpdatedField: LAST_UPDATED_FIELD
+    },
+    quyCach: {
+        model: db.qc_danhmuc_quycach,
+        path: '/qc/danh-muc/quy-cach',
+        title: 'Danh mục quy cách',
+        nameField: 'tenQuyCach',
+        fields: [
+            { name: 'tenQuyCach', label: 'Tên quy cách', required: true },
+            { name: 'ghiChu', label: 'Ghi chú' }
         ],
         lastUpdatedField: LAST_UPDATED_FIELD
     }
@@ -90,7 +106,7 @@ function createCatalogHandlers(catalog) {
                 catalogTitle: catalog.title,
                 listPath: catalog.path,
                 fields: catalog.fields,
-                columns: [...catalog.fields, catalog.lastUpdatedField],
+                columns: [...catalog.fields, catalog.lastUpdatedField, UPDATED_AT_FIELD],
                 records: records.map((record) => {
                     const data = record.toJSON();
                     return { ...data, editData: JSON.stringify(data) };
@@ -192,6 +208,7 @@ function createCatalogHandlers(catalog) {
 
 const chatChuan = createCatalogHandlers(CATALOGS.chatChuan);
 const hoaChat = createCatalogHandlers(CATALOGS.hoaChat);
+const quyCach = createCatalogHandlers(CATALOGS.quyCach);
 
-module.exports = { chatChuan, hoaChat };
+module.exports = { chatChuan, hoaChat, quyCach };
 

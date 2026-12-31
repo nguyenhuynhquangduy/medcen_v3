@@ -16,4 +16,9 @@ router.post('/danh-muc/hoa-chat', requirePermission('QC', 'create'), qcControlle
 router.post('/danh-muc/hoa-chat/:id/update', requirePermission('QC', 'update'), qcController.hoaChat.update);
 router.post('/danh-muc/hoa-chat/:id/delete', requirePermission('QC', 'delete'), qcController.hoaChat.destroy);
 
+router.get('/danh-muc/quy-cach', requirePermission('QC', 'read'), qcController.quyCach.index);
+router.post('/danh-muc/quy-cach', requirePermission('QC', 'create'), qcController.quyCach.create);
+router.post('/danh-muc/quy-cach/:id/update', requirePermission('QC', 'update'), qcController.quyCach.update);
+router.post('/danh-muc/quy-cach/:id/delete', requirePermission('QC', 'delete'), qcController.quyCach.destroy);
+
 module.exports = router;
