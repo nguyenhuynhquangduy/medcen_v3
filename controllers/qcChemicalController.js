@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const ExcelJS = require('exceljs');
 const service = require('../services/qcChemical.service');
+const uploadStorage = require('../services/uploadStorage.service');
 const { hasPermission } = require('../middleware/auth');
 
 function sendError(res, error) {
@@ -166,9 +167,16 @@ module.exports = {
             if (!/^uploads\/qc\/(nhap|xuat|hoachat)\/[A-Za-z0-9._-]+$/.test(relativePath)) {
                 return res.status(400).json({ success: false, message: 'Đường dẫn chứng từ không hợp lệ.' });
             }
-            const fullPath = path.resolve(process.cwd(), relativePath);
-            const allowedRoot = path.resolve(process.cwd(), 'uploads', 'qc') + path.sep;
-            if (!fullPath.startsWith(allowedRoot) || !fs.existsSync(fullPath) || !fs.statSync(fullPath).isFile()) {
+            const fullPath = uploadStorage.resolveStoredPath(relativePath);
+            const allowedRoots = uploadStorage.getUploadRootDirs()
+                .map((root) => path.resolve(root, 'qc'));
+            const isAllowedPath = allowedRoots.some((root) => {
+                const relative = path.relative(root, fullPath);
+                return relative && relative !== '..' &&
+                    !relative.startsWith(`..${path.sep}`) &&
+                    !path.isAbsolute(relative);
+            });
+            if (!isAllowedPath || !fs.existsSync(fullPath) || !fs.statSync(fullPath).isFile()) {
                 return res.status(404).json({ success: false, message: 'Không tìm thấy tệp chứng từ.' });
             }
             return res.sendFile(fullPath, { dotfiles: 'deny' }, (error) => {

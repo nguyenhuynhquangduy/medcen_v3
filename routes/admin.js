@@ -6,6 +6,7 @@ const activityLogController = require('../controllers/activityLogController');
 const userAdminController = require('../controllers/userAdminController');
 const departmentController = require('../controllers/departmentController');
 const permissionController = require('../controllers/permissionController');
+const storageSettingsController = require('../controllers/storageSettingsController');
 const { ensureAdmin, requirePermission } = require('../middleware/auth');
 const logs = require('../utils/log');
 
@@ -19,6 +20,8 @@ router.post('/activity-logs/clear', requirePermission('Log_User', 'delete'), act
 // Dashboard
 router.get('/dashboard', ensureAdmin, adminController.getDashboard);
 router.post('/users/:id/unlock', ensureAdmin, adminController.unlockUser);
+router.get('/settings', ensureAdmin, storageSettingsController.index);
+router.post('/settings/upload-path', ensureAdmin, storageSettingsController.saveUploadPath);
 
 router.use(logs);
 

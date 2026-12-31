@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const multer = require('multer');
+const uploadStorage = require('../services/uploadStorage.service');
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB / file
 const MAX_FILE_COUNT = 5; // Tối đa 5 file / lần tải lên
@@ -24,7 +25,7 @@ class FileUploadValidationError extends Error {
 }
 
 function getUploadBaseDir() {
-    return path.resolve(process.cwd(), 'uploads', 'du-an');
+    return uploadStorage.getUploadDirectory('du-an');
 }
 
 function resolveProjectFolder(req) {

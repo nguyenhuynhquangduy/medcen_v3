@@ -82,6 +82,26 @@
         color: #0b5718;
     }
 
+    .medcen-left-sidebar .sidebar-subgroup-toggle {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 7px 12px 7px 24px;
+        background: transparent;
+        border: 0;
+        font-size: 12px;
+        font-weight: 600;
+        color: #64748b;
+        cursor: pointer;
+        text-align: left;
+        transition: color 0.15s ease;
+    }
+
+    .medcen-left-sidebar .sidebar-subgroup-toggle:hover {
+        color: #0b5718;
+    }
+
     .medcen-left-sidebar .sidebar-nav {
         padding: 2px 10px 8px;
         list-style: none;
@@ -89,6 +109,10 @@
         display: flex;
         flex-direction: column;
         gap: 3px;
+    }
+
+    .medcen-left-sidebar .sidebar-nav-nested {
+        padding-left: 22px;
     }
 
     .medcen-left-sidebar .sidebar-nav-link {
@@ -164,6 +188,8 @@
         open: window.medcenLeftSidebar ? window.medcenLeftSidebar.isOpen() : false,
         groupDuAnOpen: localStorage.getItem('medcen_left_group_du_an') !== 'false',
         groupKhoOpen: localStorage.getItem('medcen_left_group_kho') !== 'false',
+        groupQcDanhMucOpen: localStorage.getItem('medcen_left_group_qc_danh_muc') !== 'false',
+        groupQcKhoOpen: localStorage.getItem('medcen_left_group_qc_kho') !== 'false',
         toggleGroup(key, prop) {
             this[prop] = !this[prop];
             localStorage.setItem(key, String(this[prop]));
@@ -220,42 +246,58 @@
                 <ul class="sidebar-nav" x-show="groupKhoOpen" x-transition.opacity.duration.150ms>
                     @if(isAdmin || can('QC', 'read'))
                     <li>
-                        <a href="/qc/danh-muc/chat-chuan" class="sidebar-nav-link {{ currentPath === '/qc/danh-muc/chat-chuan' ? 'active' : '' }}" title="Danh mục chất chuẩn">
-                            <i class="ti ti-flask-2"></i>
-                            <span>Danh mục chất chuẩn</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="/qc/danh-muc/hoa-chat" class="sidebar-nav-link {{ currentPath === '/qc/danh-muc/hoa-chat' ? 'active' : '' }}" title="Danh mục hóa chất">
-                            <i class="ti ti-flask"></i>
-                            <span>Danh mục hóa chất</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="/qc/danh-muc/quy-cach" class="sidebar-nav-link {{ currentPath === '/qc/danh-muc/quy-cach' ? 'active' : '' }}" title="Danh mục quy cách">
-                            <i class="ti ti-ruler"></i>
-                            <span>Danh mục quy cách</span>
-                        </a>
+                        <button type="button" class="sidebar-subgroup-toggle" @click="toggleGroup('medcen_left_group_qc_danh_muc', 'groupQcDanhMucOpen')" :aria-expanded="groupQcDanhMucOpen">
+                            <span>Danh mục</span>
+                            <i class="ti" :class="groupQcDanhMucOpen ? 'ti-chevron-down' : 'ti-chevron-right'"></i>
+                        </button>
+                        <ul class="sidebar-nav sidebar-nav-nested" x-show="groupQcDanhMucOpen" x-transition.opacity.duration.150ms>
+                            <li>
+                                <a href="/qc/danh-muc/chat-chuan" class="sidebar-nav-link {{ currentPath === '/qc/danh-muc/chat-chuan' ? 'active' : '' }}" title="Danh mục chất chuẩn">
+                                    <i class="ti ti-flask-2"></i>
+                                    <span>Danh mục chất chuẩn</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="/qc/danh-muc/hoa-chat" class="sidebar-nav-link {{ currentPath === '/qc/danh-muc/hoa-chat' ? 'active' : '' }}" title="Danh mục hóa chất">
+                                    <i class="ti ti-flask"></i>
+                                    <span>Danh mục hóa chất</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="/qc/danh-muc/quy-cach" class="sidebar-nav-link {{ currentPath === '/qc/danh-muc/quy-cach' ? 'active' : '' }}" title="Danh mục quy cách">
+                                    <i class="ti ti-ruler"></i>
+                                    <span>Danh mục quy cách</span>
+                                </a>
+                            </li>
+                        </ul>
                     </li>
                     @end
                     @if(isAdmin || can('QC_KHO_HOACHAT', 'read'))
                     <li>
-                        <a href="/qc/kho-hoachat" class="sidebar-nav-link {{ currentPath === '/qc/kho-hoachat' ? 'active' : '' }}" title="Kho hóa chất QC">
-                            <i class="ti ti-flask-2"></i>
-                            <span>Kho hóa chất QC</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="/qc/phieu-nhap" class="sidebar-nav-link {{ currentPath.startsWith('/qc/phieu-nhap') ? 'active' : '' }}" title="Quản lý phiếu nhập hóa chất">
-                            <i class="ti ti-file-import"></i>
-                            <span>Quản lý phiếu nhập</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="/qc/phieu-xuat" class="sidebar-nav-link {{ currentPath.startsWith('/qc/phieu-xuat') ? 'active' : '' }}" title="Quản lý phiếu xuất hóa chất">
-                            <i class="ti ti-file-export"></i>
-                            <span>Quản lý phiếu xuất</span>
-                        </a>
+                        <button type="button" class="sidebar-subgroup-toggle" @click="toggleGroup('medcen_left_group_qc_kho', 'groupQcKhoOpen')" :aria-expanded="groupQcKhoOpen">
+                            <span>Kho hóa chất</span>
+                            <i class="ti" :class="groupQcKhoOpen ? 'ti-chevron-down' : 'ti-chevron-right'"></i>
+                        </button>
+                        <ul class="sidebar-nav sidebar-nav-nested" x-show="groupQcKhoOpen" x-transition.opacity.duration.150ms>
+                            <li>
+                                <a href="/qc/kho-hoachat" class="sidebar-nav-link {{ currentPath === '/qc/kho-hoachat' ? 'active' : '' }}" title="Kho hóa chất QC">
+                                    <i class="ti ti-flask-2"></i>
+                                    <span>Kho hóa chất QC</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="/qc/phieu-nhap" class="sidebar-nav-link {{ currentPath.startsWith('/qc/phieu-nhap') ? 'active' : '' }}" title="Quản lý phiếu nhập hóa chất">
+                                    <i class="ti ti-file-import"></i>
+                                    <span>Quản lý phiếu nhập</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="/qc/phieu-xuat" class="sidebar-nav-link {{ currentPath.startsWith('/qc/phieu-xuat') ? 'active' : '' }}" title="Quản lý phiếu xuất hóa chất">
+                                    <i class="ti ti-file-export"></i>
+                                    <span>Quản lý phiếu xuất</span>
+                                </a>
+                            </li>
+                        </ul>
                     </li>
                     @end
                 </ul>

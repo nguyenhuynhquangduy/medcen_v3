@@ -375,6 +375,14 @@
                     </a>
                 </li>
                 @end
+                @if(isAdmin)
+                <li>
+                    <a href="/admin/settings" class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/admin/settings') ? 'active' : '' }}" title="Cài đặt hệ thống">
+                        <i class="ti ti-settings"></i>
+                        <span class="sidebar-hide-collapsed">Cài đặt</span>
+                    </a>
+                </li>
+                @end
                 @if(can('system_logs', 'read')||can('activity_logs', 'read'))
                 <li>
                     <a href="/admin/logs" class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/admin/logs') ? 'active' : '' }}" title="Nhật ký hệ thống">

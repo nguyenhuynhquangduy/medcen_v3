@@ -1,0 +1,68 @@
+@component('layouts/main', { title: title || 'Cài đặt lưu trữ - MEDCEN' })
+@slot('main')
+<div class="container-xl py-4">
+    @if(errorMessages && errorMessages.length)
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @each(msg in errorMessages)
+        <div>{{ msg }}</div>
+        @end
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+    @end
+    @if(successMessages && successMessages.length)
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @each(msg in successMessages)
+        <div>{{ msg }}</div>
+        @end
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+    @end
+
+    <div class="page-header d-print-none mb-4">
+        <div class="row align-items-center">
+            <div class="col">
+                <div class="page-pretitle text-success fw-bold">KHU VỰC QUẢN TRỊ</div>
+                <h2 class="page-title"><i class="ti ti-settings me-2 text-success"></i>Cài đặt lưu trữ</h2>
+                <p class="text-muted mb-0 small">Chọn thư mục lưu các file tải lên của dự án và kho hóa chất QC.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Thư mục uploads</h3>
+        </div>
+        <div class="card-body">
+            <form action="/admin/settings/upload-path" method="POST">
+                <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+                <div class="mb-3">
+                    <label for="uploadRoot" class="form-label fw-semibold">Đường dẫn tuyệt đối trên máy chủ</label>
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="uploadRoot"
+                        name="uploadRoot"
+                        value="{{ uploadRoot }}"
+                        placeholder="{{ defaultUploadRoot }}"
+                        autocomplete="off"
+                    >
+                    <div class="form-hint">
+                        Ví dụ Windows: <code>D:\MEDCEN-Uploads</code> hoặc <code>\\NAS\Share\MEDCEN-Uploads</code>.
+                        Mặc định: <code>{{ defaultUploadRoot }}</code>. Để trở về mặc định, xóa đường dẫn rồi lưu.
+                    </div>
+                </div>
+                <div class="alert alert-info" role="note">
+                    Ứng dụng sẽ tạo thư mục nếu cần và kiểm tra quyền ghi trước khi lưu. Các thư mục con
+                    <code>du-an</code> và <code>qc</code> được tự tạo khi upload. Thư mục cũ vẫn được dùng
+                    để đọc file đã lưu trước đây; file mới sẽ ghi vào đường dẫn đang chọn.
+                    Đường dẫn NAS cần truy cập được bằng tài khoản đang chạy tiến trình MEDCEN.
+                </div>
+                <button type="submit" class="btn btn-success">
+                    <i class="ti ti-device-floppy me-1"></i>Lưu đường dẫn
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+@end
+@end

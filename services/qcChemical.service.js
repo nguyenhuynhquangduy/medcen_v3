@@ -3,7 +3,7 @@
 const { Op } = require('sequelize');
 const db = require('../db/models');
 const { validDateOnly, validateDetails, validateHeader } = require('../validators/qcChemical.validator');
-const path = require('node:path');
+const uploadStorage = require('./uploadStorage.service');
 
 const FILE_FIELDS = Array.from({ length: 5 }, (_, index) => `fileChungTu${index + 1}`);
 
@@ -401,9 +401,7 @@ function attachDetailFiles(details, files, existingById = new Map()) {
         const indexedFiles = uploadsByIndex.get(index) || [];
         const newFiles = indexedFiles
             .sort((left, right) => left.slot - right.slot)
-            .map(({ file }) => file.path
-            .split(path.sep).join('/')
-            .replace(/^.*?uploads\//, 'uploads/'));
+            .map(({ file }) => uploadStorage.toStoredPath(file.path));
         const result = { ...detail };
         setDetailFiles(result, [...(existing ? detailFiles(existing) : []), ...newFiles]);
         delete result.id;

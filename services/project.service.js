@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { Op } = require('sequelize');
 const db = require('../db/models');
+const uploadStorage = require('./uploadStorage.service');
 
 const CLOSED_PROJECT_STATUSES = ['COMPLETED', 'CANCELLED'];
 
@@ -289,9 +290,7 @@ async function getProjectDetail({ duAnId, userId, isManager }) {
 
 function removePhysicalFile(relativeOrAbsPath) {
     if (!relativeOrAbsPath) return;
-    const absPath = path.isAbsolute(relativeOrAbsPath)
-        ? relativeOrAbsPath
-        : path.resolve(process.cwd(), relativeOrAbsPath);
+    const absPath = uploadStorage.resolveStoredPath(relativeOrAbsPath);
     try {
         if (fs.existsSync(absPath)) {
             fs.unlinkSync(absPath);
@@ -304,7 +303,7 @@ function removePhysicalFile(relativeOrAbsPath) {
 async function saveUploadedAttachments(transaction, { duAnId, baoCaoTienDoId = null, nguoiTaiLenId, files = [] }) {
     if (!Array.isArray(files) || files.length === 0) return [];
 
-    const targetDir = path.resolve(process.cwd(), 'uploads', 'du-an', String(duAnId));
+    const targetDir = uploadStorage.getUploadDirectory('du-an', String(duAnId));
     fs.mkdirSync(targetDir, { recursive: true });
 
     const rows = [];
@@ -315,7 +314,7 @@ async function saveUploadedAttachments(transaction, { duAnId, baoCaoTienDoId = n
             fs.renameSync(currentAbsPath, targetAbsPath);
         }
 
-        const relativePath = path.join('uploads', 'du-an', String(duAnId), file.filename).replace(/\\/g, '/');
+        const relativePath = uploadStorage.toStoredPath(targetAbsPath);
         rows.push({
             duAnId,
             baoCaoTienDoId,
@@ -950,7 +949,7 @@ async function getAttachmentForDownload({ attachmentId, userId, isManager }) {
         }
     }
 
-    const absPath = path.resolve(process.cwd(), file.duongDan);
+    const absPath = uploadStorage.resolveStoredPath(file.duongDan);
     if (!fs.existsSync(absPath)) {
         throw new AppError('Tệp vật lý không tồn tại trên hệ thống.', 404);
     }

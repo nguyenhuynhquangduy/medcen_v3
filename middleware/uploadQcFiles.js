@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const multer = require('multer');
+const uploadStorage = require('../services/uploadStorage.service');
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const MAX_FILES = 100;
@@ -46,7 +47,7 @@ async function rejectUploadedFiles(req, res, next, message) {
 function uploadQcFiles(category) {
     const storage = multer.diskStorage({
         destination(req, file, callback) {
-            const directory = path.resolve(process.cwd(), 'uploads', 'qc', category);
+            const directory = uploadStorage.getUploadDirectory('qc', category);
             try {
                 fs.mkdirSync(directory, { recursive: true });
                 callback(null, directory);
