@@ -374,19 +374,11 @@
         row.appendChild(quantityCell);
 
         if (type === 'nhap') {
-            const priceCell = document.createElement('td');
             const price = element('input');
-            price.type = 'number';
-            price.min = '0';
-            price.step = '0.0001';
+            price.type = 'hidden';
             price.name = 'donGia';
-            price.className = 'form-control form-control-sm';
             price.value = '0';
-            priceCell.appendChild(price);
-            row.appendChild(priceCell);
-            const totalCell = element('td', '0');
-            totalCell.className = 'qc-line-total text-end';
-            row.appendChild(totalCell);
+            row.appendChild(price);
             const locationCell = document.createElement('td');
             const location = element('input');
             location.name = 'viTriLuuTru';
@@ -520,11 +512,6 @@
             });
         }
         row.addEventListener('input', (event) => {
-            if (type === 'nhap' && (event.target.name === 'soLuong' || event.target.name === 'donGia')) {
-                const qty = Number(row.querySelector('[name="soLuong"]').value) || 0;
-                const priceValue = Number(row.querySelector('[name="donGia"]').value) || 0;
-                row.querySelector('.qc-line-total').textContent = (qty * priceValue).toFixed(4);
-            }
             updateStockWarnings();
         });
         return row;
@@ -558,11 +545,6 @@
                 if (input && data[name] !== null && data[name] !== undefined) input.value = data[name];
             });
             renderDetailDocuments(row, data);
-            if (type === 'nhap') {
-                const qty = Number(row.querySelector('[name="soLuong"]').value) || 0;
-                const price = Number(row.querySelector('[name="donGia"]').value) || 0;
-                row.querySelector('.qc-line-total').textContent = (qty * price).toFixed(4);
-            }
         }
         return row;
     }
