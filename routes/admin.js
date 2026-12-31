@@ -56,6 +56,7 @@ router.post('/permissions/users/:matk/sync-roles', requirePermission('phanquyen'
 router.get('/migrations', ensureAdmin, migrationController.index);
 router.post('/migrations/run', ensureAdmin, migrationController.runPending);
 router.post('/migrations/rollback', ensureAdmin, migrationController.rollbackLast);
+router.post('/migrations/export-permissions', ensureAdmin, migrationController.exportPermissions);
 router.post('/migrations/:name/run', ensureAdmin, migrationController.runOne);
 router.post('/migrations/:name/rollback', ensureAdmin, migrationController.rollbackOne);
 

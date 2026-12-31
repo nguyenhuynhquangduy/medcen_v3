@@ -19,6 +19,8 @@ const { isAdmin, hasPermission } = require('./middleware/auth');
 //midelleware của umzug thay vì lấy trực tiếp umzug
 const migrationService = require('./services/migration.service');
 const initAdminAccount = require('./config/init-admin');
+const initPermissions = require('./config/init-permissions');
+
 // Xữ lý storage cho session
 const SequelizeStore = require('connect-session-sequelize')(session.Store);
 const SECRET = process.env.SECRET || 'congtymedcen';
@@ -335,6 +337,8 @@ async function startServer() {
 
     await store.sync();
     await initAdminAccount();
+    await initPermissions();
+
 
     serverInstance = app.listen(PORT, () => {
         const nowTime = new Date().toLocaleString('vi-VN');

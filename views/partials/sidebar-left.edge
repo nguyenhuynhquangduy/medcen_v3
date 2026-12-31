@@ -194,6 +194,7 @@
             </div>
 
             <!-- Nhóm menu drop-down: Dự án & Công việc -->
+            @if(isAdmin || can('duan', 'read'))
             <div>
                 <button type="button" class="sidebar-group-toggle" @click="toggleGroup('medcen_left_group_du_an', 'groupDuAnOpen')" :aria-expanded="groupDuAnOpen">
                     <span>Dự án &amp; Công việc</span>
@@ -208,9 +209,50 @@
                     </li>
                 </ul>
             </div>
-
+            @end
+            <!-- Nhóm menu drop-down: QC & Kho QC -->
+            @if(isAdmin || can('QC', 'read'))
+            <div>
+                <button type="button" class="sidebar-group-toggle" @click="toggleGroup('medcen_left_group_kho', 'groupKhoOpen')" :aria-expanded="groupKhoOpen">
+                    <span>QC </span>
+                    <i class="ti fs-5" :class="groupKhoOpen ? 'ti-chevron-down' : 'ti-chevron-right'"></i>
+                </button>
+                <ul class="sidebar-nav" x-show="groupKhoOpen" x-transition.opacity.duration.150ms>
+                    <li>
+                        <a href="/kho" class="sidebar-nav-link {{ currentPath === '/kho' ? 'active' : '' }}" title="Tồn kho &amp; Tra cứu Seri">
+                            <i class="ti ti-packages"></i>
+                            <span>Tồn kho &amp; Seri</span>
+                        </a>
+                    </li>
+                    @if(isAdmin || can('phieukho', 'read'))
+                    <li>
+                        <a href="/kho/phieu-kho" class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/kho/phieu-kho') ? 'active' : '' }}" title="Phiếu Nhập / Xuất / Chuyển kho">
+                            <i class="ti ti-file-invoice"></i>
+                            <span>Phiếu Kho</span>
+                        </a>
+                    </li>
+                    @end
+                    @if(isAdmin || can('danhmuckho', 'read'))
+                    <li>
+                        <a href="/kho/danh-muc/kho" class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/kho/danh-muc') ? 'active' : '' }}" title="Kho / NCC / Khách hàng">
+                            <i class="ti ti-building-warehouse"></i>
+                            <span>Danh mục </span>
+                        </a>
+                    </li>
+                    @end
+                    @if(isAdmin || can('baocaokho', 'read'))
+                    <li>
+                        <a href="/kho/bao-cao" class="sidebar-nav-link {{ currentPath && currentPath.startsWith('/kho/bao-cao') ? 'active' : '' }}" title="Báo cáo Nhập - Xuất - Tồn &amp; Excel">
+                            <i class="ti ti-file-spreadsheet"></i>
+                            <span>Báo cáo &amp; Excel</span>
+                        </a>
+                    </li>
+                    @end
+                </ul>
+            </div>
+            @end
             <!-- Nhóm menu drop-down: Kho & Thiết bị -->
-            @if(isAdmin || can('quanlykho', 'read'))
+            <!-- @if(isAdmin || can('quanlykho', 'read'))
             <div>
                 <button type="button" class="sidebar-group-toggle" @click="toggleGroup('medcen_left_group_kho', 'groupKhoOpen')" :aria-expanded="groupKhoOpen">
                     <span>Kho &amp; Thiết bị</span>
@@ -257,7 +299,7 @@
                     @end
                 </ul>
             </div>
-            @end
+            @end -->
         </div>
     </aside>
 </div>

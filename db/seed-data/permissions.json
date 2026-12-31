@@ -1,0 +1,195 @@
+{
+  "quyens": [
+    {
+      "maQuyen": "taikhoan",
+      "tenQuyen": "Quản lý tài khoản",
+      "nhomChucNang": "Hệ thống",
+      "moTa": "Xem, tạo, sửa, xoá tài khoản",
+      "isActive": true
+    },
+    {
+      "maQuyen": "phongban",
+      "tenQuyen": "Quản lý phòng ban",
+      "nhomChucNang": "Hệ thống",
+      "moTa": "Xem, Tạo, Sửa, Xoá Phòng Ban",
+      "isActive": true
+    },
+    {
+      "maQuyen": "Log_User",
+      "tenQuyen": "Xem nhật ký người dùng",
+      "nhomChucNang": "Hệ thống",
+      "moTa": "Xem nhật ký người dùng",
+      "isActive": true
+    },
+    {
+      "maQuyen": "duan",
+      "tenQuyen": "Quản lý dự án",
+      "nhomChucNang": "Nghiệp vụ công việc",
+      "moTa": "Quán lý và lập kế hoạch công việc",
+      "isActive": true
+    },
+    {
+      "maQuyen": "quanlykho",
+      "tenQuyen": "Quản lý kho",
+      "nhomChucNang": "Kho",
+      "moTa": "Vào phân hệ kho và thiết bị",
+      "isActive": true
+    },
+    {
+      "maQuyen": "baocaokho",
+      "tenQuyen": "Xem bao cao tồn kho",
+      "nhomChucNang": "Kho",
+      "moTa": "Xem báo cáo tồn kho",
+      "isActive": true
+    },
+    {
+      "maQuyen": "danhmuckho",
+      "tenQuyen": "Danh mục kho",
+      "nhomChucNang": "Kho",
+      "moTa": "CRUD kho, nhà cung cấp, khách hàng",
+      "isActive": true
+    },
+    {
+      "maQuyen": "thietbikho",
+      "tenQuyen": "Quản lý danh mục thiết bị",
+      "nhomChucNang": "Kho",
+      "moTa": "Quản lý danh mục và giá",
+      "isActive": true
+    },
+    {
+      "maQuyen": "phieukho",
+      "tenQuyen": "Phiếu Kho",
+      "nhomChucNang": "Kho",
+      "moTa": "Nhập, Xuất, Chuyển kho",
+      "isActive": true
+    }
+  ],
+  "nhomquyens": [
+    {
+      "maNhom": "IT",
+      "tenNhom": "CNTT",
+      "moTa": "Nhóm công nghệ thông tin",
+      "isSystem": false,
+      "isActive": true
+    },
+    {
+      "maNhom": "BGD",
+      "tenNhom": "Ban giám đốc",
+      "moTa": "Xem, quản lý mọi hoạt động",
+      "isSystem": false,
+      "isActive": true
+    },
+    {
+      "maNhom": "duan",
+      "tenNhom": "Quản lý dự án",
+      "moTa": "Quản lý công việc các thành viên",
+      "isSystem": false,
+      "isActive": true
+    },
+    {
+      "maNhom": "kho",
+      "tenNhom": "Quản lý kho",
+      "moTa": null,
+      "isSystem": false,
+      "isActive": true
+    }
+  ],
+  "nhomquyen_quyens": [
+    {
+      "maNhom": "IT",
+      "maQuyen": "taikhoan",
+      "coTheTao": true,
+      "coTheXem": true,
+      "coTheSua": true,
+      "coTheXoa": true
+    },
+    {
+      "maNhom": "IT",
+      "maQuyen": "phongban",
+      "coTheTao": true,
+      "coTheXem": true,
+      "coTheSua": true,
+      "coTheXoa": true
+    },
+    {
+      "maNhom": "IT",
+      "maQuyen": "Log_User",
+      "coTheTao": true,
+      "coTheXem": true,
+      "coTheSua": true,
+      "coTheXoa": true
+    },
+    {
+      "maNhom": "BGD",
+      "maQuyen": "taikhoan",
+      "coTheTao": true,
+      "coTheXem": true,
+      "coTheSua": false,
+      "coTheXoa": false
+    },
+    {
+      "maNhom": "BGD",
+      "maQuyen": "phongban",
+      "coTheTao": false,
+      "coTheXem": false,
+      "coTheSua": true,
+      "coTheXoa": true
+    },
+    {
+      "maNhom": "BGD",
+      "maQuyen": "Log_User",
+      "coTheTao": false,
+      "coTheXem": true,
+      "coTheSua": false,
+      "coTheXoa": false
+    },
+    {
+      "maNhom": "duan",
+      "maQuyen": "duan",
+      "coTheTao": true,
+      "coTheXem": true,
+      "coTheSua": true,
+      "coTheXoa": true
+    },
+    {
+      "maNhom": "kho",
+      "maQuyen": "quanlykho",
+      "coTheTao": true,
+      "coTheXem": true,
+      "coTheSua": true,
+      "coTheXoa": true
+    },
+    {
+      "maNhom": "kho",
+      "maQuyen": "baocaokho",
+      "coTheTao": true,
+      "coTheXem": true,
+      "coTheSua": true,
+      "coTheXoa": true
+    },
+    {
+      "maNhom": "kho",
+      "maQuyen": "danhmuckho",
+      "coTheTao": true,
+      "coTheXem": true,
+      "coTheSua": true,
+      "coTheXoa": true
+    },
+    {
+      "maNhom": "kho",
+      "maQuyen": "thietbikho",
+      "coTheTao": true,
+      "coTheXem": true,
+      "coTheSua": true,
+      "coTheXoa": true
+    },
+    {
+      "maNhom": "kho",
+      "maQuyen": "phieukho",
+      "coTheTao": true,
+      "coTheXem": true,
+      "coTheSua": true,
+      "coTheXoa": true
+    }
+  ]
+}

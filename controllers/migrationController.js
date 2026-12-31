@@ -1,4 +1,5 @@
 const umzug = require('../config/umzug');
+const db = require('../db/models');
 const path = require('node:path');
 const fs = require('node:fs');
 
@@ -120,4 +121,63 @@ const rollbackOne = async (req, res) => {
     return res.redirect('/admin/migrations');
 };
 
-module.exports = { index, runPending, rollbackLast, runOne, rollbackOne };
+/** POST /admin/migrations/export-permissions — xuất quyền & nhóm quyền ra db/seed-data/permissions.json */
+const exportPermissions = async (req, res) => {
+    try {
+        const [quyenRows, nhomRows, linkRows] = await Promise.all([
+            db.quyen.findAll({ order: [['id', 'ASC']], raw: true }),
+            db.nhomquyen.findAll({ order: [['id', 'ASC']], raw: true }),
+            db.nhomquyen_quyen.findAll({ order: [['nhomQuyenId', 'ASC'], ['quyenId', 'ASC']], raw: true }),
+        ]);
+
+        const quyenById = new Map(quyenRows.map(q => [q.id, q.maQuyen]));
+        const nhomById = new Map(nhomRows.map(n => [n.id, n.maNhom]));
+
+        const quyens = quyenRows.map(q => ({
+            maQuyen: q.maQuyen,
+            tenQuyen: q.tenQuyen,
+            nhomChucNang: q.nhomChucNang || null,
+            moTa: q.moTa || null,
+            isActive: Boolean(q.isActive),
+        }));
+
+        const nhomquyens = nhomRows.map(n => ({
+            maNhom: n.maNhom,
+            tenNhom: n.tenNhom,
+            moTa: n.moTa || null,
+            isSystem: Boolean(n.isSystem),
+            isActive: Boolean(n.isActive),
+        }));
+
+        const seenLinks = new Set();
+        const nhomquyen_quyens = [];
+        for (const link of linkRows) {
+            const maNhom = nhomById.get(link.nhomQuyenId);
+            const maQuyen = quyenById.get(link.quyenId);
+            if (!maNhom || !maQuyen) continue;
+            const key = `${maNhom}::${maQuyen}`;
+            if (seenLinks.has(key)) continue;
+            seenLinks.add(key);
+            nhomquyen_quyens.push({ maNhom, maQuyen });
+        }
+
+        const outPath = path.resolve(__dirname, '../db/seed-data/permissions.json');
+        fs.mkdirSync(path.dirname(outPath), { recursive: true });
+        fs.writeFileSync(
+            outPath,
+            JSON.stringify({ quyens, nhomquyens, nhomquyen_quyens }, null, 2) + '\n',
+            'utf8'
+        );
+
+        req.flash(
+            'success',
+            `Đã xuất ${quyens.length} quyền, ${nhomquyens.length} nhóm quyền và ${nhomquyen_quyens.length} liên kết ra db/seed-data/permissions.json`
+        );
+    } catch (err) {
+        console.error('[Migration] Lỗi xuất permissions.json:', err);
+        req.flash('error', `Xuất cấu hình quyền thất bại: ${err.message}`);
+    }
+    return res.redirect('/admin/migrations');
+};
+
+module.exports = { index, runPending, rollbackLast, runOne, rollbackOne, exportPermissions };
