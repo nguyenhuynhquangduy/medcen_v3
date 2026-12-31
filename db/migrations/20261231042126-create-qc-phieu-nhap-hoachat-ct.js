@@ -53,6 +53,9 @@ module.exports = {
       thanhTien: {
         type: Sequelize.DECIMAL
       },
+      phanLoai: {
+        type: Sequelize.STRING
+      },
       viTriLuuTru: {
         type: Sequelize.STRING
       },

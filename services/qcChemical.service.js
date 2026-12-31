@@ -50,7 +50,7 @@ function mergeInboundDetails(details) {
         current.soLuong = Number((current.soLuong + detail.soLuong).toFixed(4));
         current.thanhTien = Number((previousAmount + incomingAmount).toFixed(4));
         setDetailFiles(current, [...detailFiles(current), ...detailFiles(detail)]);
-        for (const field of ['viTriLuuTru', 'soKiemSoat', 'ngayMoNap']) {
+        for (const field of ['viTriLuuTru', 'soKiemSoat', 'ngayMoNap', 'phanLoai']) {
             if (detail[field]) current[field] = detail[field];
         }
         current.donGia = current.soLuong ? Number((current.thanhTien / current.soLuong).toFixed(4)) : 0;
@@ -96,7 +96,7 @@ function stockIncludes() {
         {
             model: db.qc_phieu_nhap_hoachat_ct,
             as: 'chiTietNhap',
-            attributes: ['id', 'phieuNhapId', 'hoatChatId', ...FILE_FIELDS],
+            attributes: ['id', 'phieuNhapId', 'hoatChatId', 'donViTinh', ...FILE_FIELDS],
             include: [{
                 model: db.qc_phieu_nhap_hoachat,
                 as: 'phieuNhap',
@@ -116,6 +116,21 @@ function stockIncludes() {
     ];
 }
 
+function attachStockUnits(records) {
+    records.forEach((record) => {
+        const latestReceipt = (record.chiTietNhap || [])
+            .filter((detail) => detail.phieuNhap && detail.phieuNhap.trangThai === 'POSTED' && detail.donViTinh)
+            .sort((left, right) => {
+                const leftDate = String(left.phieuNhap.ngayNhap || '');
+                const rightDate = String(right.phieuNhap.ngayNhap || '');
+                if (leftDate !== rightDate) return rightDate.localeCompare(leftDate);
+                return Number(right.phieuNhap.id || right.id) - Number(left.phieuNhap.id || left.id);
+            })[0];
+        record.setDataValue('donViTinh', latestReceipt ? latestReceipt.donViTinh : null);
+    });
+    return records;
+}
+
 async function listStock(query) {
     const { page, limit, offset } = pagination(query);
     const result = await db.qc_kho_hoatchat.findAndCountAll({
@@ -125,18 +140,19 @@ async function listStock(query) {
         limit, offset, order: [['hanDung', 'ASC'], ['id', 'DESC']]
     });
     return {
-        items: result.rows,
+        items: attachStockUnits(result.rows),
         pagination: { page, limit, total: result.count, totalPages: Math.ceil(result.count / limit) }
     };
 }
 
 async function exportStock(query) {
-    return db.qc_kho_hoatchat.findAll({
+    const records = await db.qc_kho_hoatchat.findAll({
         where: stockWhere(query),
         include: stockIncludes(),
         distinct: true,
         order: [['hanDung', 'ASC'], ['id', 'DESC']]
     });
+    return attachStockUnits(records);
 }
 
 async function getStock(id) {
@@ -147,7 +163,7 @@ async function getStock(id) {
         ]
     });
     if (!item) throw httpError('Không tìm thấy hóa chất trong kho.', 404);
-    return item;
+    return attachStockUnits([item])[0];
 }
 
 async function listChemicalCatalog(query) {
@@ -453,7 +469,7 @@ async function createVoucher(type, body, files, user) {
                 const rows = type === 'nhap' ? mergeInboundDetails(details) : details;
                 await config.Detail.bulkCreate(rows.map((detail) => {
                     const {
-                        danhMucHoaChatId, tenHoaChat, congThucHoaHoc, maHoaChat, nsx, phanLoai, id,
+                        danhMucHoaChatId, tenHoaChat, congThucHoaHoc, maHoaChat, nsx, id,
                         ...row
                     } = detail;
                     if (type === 'xuat') delete row.ngayMoNap;
@@ -503,7 +519,7 @@ async function updateVoucher(type, id, body, files, user) {
         const normalized = type === 'nhap' ? mergeInboundDetails(details) : details;
         await config.Detail.bulkCreate(normalized.map((detail) => {
             const {
-                danhMucHoaChatId, tenHoaChat, congThucHoaHoc, maHoaChat, nsx, phanLoai, id,
+                danhMucHoaChatId, tenHoaChat, congThucHoaHoc, maHoaChat, nsx, id,
                 ...row
             } = detail;
             if (type === 'xuat') delete row.ngayMoNap;
@@ -572,7 +588,7 @@ async function postVoucher(type, id, body, user) {
                 update.ngayNhan = voucher.ngayNhap;
                 const lines = voucher[config.detailAlias].filter((line) => line.hoatChatId === stockId);
                 const lastLine = lines[lines.length - 1];
-                for (const field of ['viTriLuuTru', 'hanDung', 'soKiemSoat', 'ngayMoNap']) {
+                for (const field of ['viTriLuuTru', 'hanDung', 'soKiemSoat', 'ngayMoNap', 'phanLoai']) {
                     if (lastLine[field]) update[field] = lastLine[field];
                 }
             } else {

@@ -127,14 +127,14 @@
         const fields = [
             record.id, record.tenHoaChat, record.congThucHoaHoc, record.maSoTheKho,
             record.casCode, record.soLo, record.soKiemSoat, record.maHoaChat,
-            record.nsx, record.quyCach, record.hanDung, record.ngayNhan,
+            record.nsx, record.donViTinh, record.quyCach, record.hanDung, record.ngayNhan,
             record.soLuongNhapKho, record.tonKho, record.ngayMoNap, record.phanLoai,
             record.viTriLuuTru, record.ghiChu, record.nguoiChinhSuaCuoi
         ];
         fields.forEach((value, index) => {
             const cell = document.createElement('td');
             const hyphenatedToken = typeof value === 'string' && /^[^\s-]+(?:-[^\s-]+)+$/.test(value);
-            if ([0, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14].includes(index) || hyphenatedToken) {
+            if ([0, 2, 3, 4, 5, 6, 7, 9, 11, 12, 13, 14, 15].includes(index) || hyphenatedToken) {
                 cell.classList.add('qc-stock-no-break', 'text-nowrap');
                 cell.textContent = escapeText(value);
             } else {
@@ -184,7 +184,7 @@
         if (!result.items.length) {
             const row = element('tr');
             const cell = element('td', 'Không có dữ liệu phù hợp.', 'text-center text-muted py-4');
-            cell.colSpan = 21;
+            cell.colSpan = 22;
             row.appendChild(cell);
             body.appendChild(row);
         } else {
@@ -322,6 +322,7 @@
             'soLo', 'quyCach', 'soKiemSoat', 'hanDung', 'donViTinh'
         ];
         if (type === 'nhap') dataFields.splice(dataFields.indexOf('donViTinh'), 0, 'ngayMoNap');
+        if (type === 'nhap') dataFields.push('phanLoai');
         dataFields.forEach((field) => {
             const cell = document.createElement('td');
             const input = element('input');
@@ -609,6 +610,7 @@
         document.getElementById('details-body').replaceChildren();
         (voucher.chiTiet || []).forEach((detail) => addDetail(type, detail.toJSON ? detail.toJSON() : detail));
         const locked = voucher.trangThai !== 'DRAFT' || !canUpdate;
+        if (locked) form.querySelectorAll('.qc-file-slots').forEach((slots) => { slots.hidden = true; });
         form.querySelectorAll('input, select, textarea, button').forEach((input) => {
             if (input.id !== 'cancel-voucher') input.disabled = locked;
         });

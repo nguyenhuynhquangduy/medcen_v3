@@ -83,6 +83,7 @@ module.exports = {
                     { header: 'Số kiểm soát', key: 'soKiemSoat' },
                     { header: 'Mã hóa chất', key: 'maHoaChat' },
                     { header: 'Nhà sản xuất', key: 'nsx' },
+                    { header: 'ĐVT', key: 'donViTinh' },
                     { header: 'Quy cách', key: 'quyCach' },
                     { header: 'Hạn dùng', key: 'hanDung' },
                     { header: 'Ngày nhận', key: 'ngayNhan' },
@@ -98,14 +99,14 @@ module.exports = {
                 ];
                 const noWrapColumns = new Set([
                     'id', 'congThucHoaHoc', 'maSoTheKho', 'casCode', 'soLo', 'soKiemSoat',
-                    'maHoaChat', 'hanDung', 'ngayNhan', 'soLuongNhapKho', 'tonKho', 'ngayMoNap'
+                    'maHoaChat', 'donViTinh', 'hanDung', 'ngayNhan', 'soLuongNhapKho', 'tonKho', 'ngayMoNap'
                 ]);
                 sheet.columns = columns;
                 sheet.getRow(1).height = 30;
                 sheet.getRow(1).alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
                 sheet.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
                 sheet.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF198754' } };
-                sheet.autoFilter = { from: 'A1', to: 'U1' };
+                sheet.autoFilter = { from: 'A1', to: 'V1' };
                 const today = new Date();
                 today.setHours(0, 0, 0, 0);
                 const expiryCutoff = new Date(today);
